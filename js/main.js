@@ -1,8 +1,9 @@
-// Portfolio 2026 · Red Planet (v11). A fluid page built from the asset pack
+// Portfolio 2027 · Red Planet (v11). A fluid page built from the asset pack
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=110';
+import { Cards, Grid } from './projects.js?v=111';
+import { Skills } from './skills.js?v=111';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -93,8 +94,8 @@ const split = (el, type) => {
 
 // ---------------------------------------------------------------- nav
 const nav = $('#nav'), mark = $('.nav-mark'), links = $$('[data-nav]', nav);
-const secs = ['landing', 'about', 'services', 'work', 'projects', 'connect', 'contact', 'footer'].map((id) => document.getElementById(id));
-const navMap = { landing: 'landing', about: 'about', services: 'services', work: 'work', projects: 'work', connect: 'contact', contact: 'contact', footer: 'contact' };
+const secs = ['landing', 'about', 'services', 'work', 'projects', 'resume', 'connect', 'contact', 'footer'].map((id) => document.getElementById(id));
+const navMap = { landing: 'landing', about: 'about', services: 'services', work: 'work', projects: 'work', resume: 'resume', connect: 'contact', contact: 'contact', footer: 'contact' };
 let secTops = [], paper = [];
 const measure = () => {
   secTops = secs.map((el) => ({ el, top: docY(el) }));
@@ -165,15 +166,75 @@ class Cursor {
   state(kind, label = '') { this.forced = !!kind; this.el.classList.toggle('is-big', kind === 'big'); this.el.classList.remove('is-link'); this.lab.textContent = label; }
 }
 app.cursor = new Cursor();
-function magnet(el) {
-  if (!fine || reduced) return;
-  el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.16, y: (e.clientY - r.top - r.height / 2) * 0.28, duration: 0.6, ease: 'power3.out' }); });
-  el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1, .45)' }));
+
+// ---------------------------------------------------------------- the solar system round Saturn
+// thin tilted orbits round the ringed world, small planets gliding along
+// them; the far half of each orbit passes behind Saturn, the near half in front
+class Orbits {
+  constructor(svg) {
+    this.svg = svg; this.box = svg.parentElement;
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (n, a, p = this.svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+    const defs = el('defs', {});
+    const grads = { red: ['#ff8a6a', '#e01a00', '#4a0000'], cream: ['#fff6e6', '#e8c79a', '#6e5032'], teal: ['#cdeef0', '#4f8f98', '#12343a'], slate: ['#d9d4cc', '#7d776f', '#2a2723'], ember: ['#ffc38a', '#c4561c', '#3d1203'] };
+    for (const [k, [a, b, c]] of Object.entries(grads)) {
+      const g = el('radialGradient', { id: `orb-${k}`, cx: '35%', cy: '30%', r: '75%' }, defs);
+      el('stop', { offset: '0', 'stop-color': a }, g); el('stop', { offset: '.6', 'stop-color': b }, g); el('stop', { offset: '1', 'stop-color': c }, g);
+    }
+    this.back = el('g', {}); this.lines = el('g', { class: 'orb-lines' }, this.back);
+    this.front = document.createElementNS(NS, 'svg'); this.front.setAttribute('class', 'orbits orbits-front'); this.front.setAttribute('aria-hidden', 'true');
+    this.box.append(this.front);
+    // rx and ry as shares of the box width; speed in turns per minute
+    this.orbits = [
+      { r: 0.33, k: 0.26, sp: 1.7, size: 0.011, c: 'teal', a: 0.4 },
+      { r: 0.41, k: 0.27, sp: 1.15, size: 0.016, c: 'cream', a: 2.2, ring: true },
+      { r: 0.5, k: 0.28, sp: 0.8, size: 0.009, c: 'ember', a: 4.1 },
+      { r: 0.6, k: 0.29, sp: 0.55, size: 0.019, c: 'red', a: 1.2 },
+      { r: 0.72, k: 0.3, sp: 0.38, size: 0.008, c: 'slate', a: 5.3 },
+    ];
+    this.tilt = -9;
+    for (const o of this.orbits) {
+      o.line = el('ellipse', { class: 'orb-line' }, this.lines);
+      o.g = el('g', { class: 'orb-planet' });
+      if (o.ring) o.ringEl = el('ellipse', { fill: 'none', stroke: 'rgba(255,224,181,.55)', 'stroke-width': 1.2 }, o.g);
+      o.body = el('circle', { fill: `url(#orb-${o.c})` }, o.g);
+    }
+    this.size(); addEventListener('resize', () => this.size());
+    new IntersectionObserver(([e]) => { this.on = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(this.box);
+    if (reduced) this.frame(0); else gsap.ticker.add((t) => this.on && this.frame(t));
+  }
+  size() {
+    const W = this.svg.clientWidth || this.box.clientWidth, H = this.svg.clientHeight || this.box.clientHeight;
+    this.W = W; this.H = H; this.cx = W / 2; this.cy = H * 0.49;
+    for (const s of [this.svg, this.front]) s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const R = Math.max(W, 520);
+    for (const o of this.orbits) {
+      o.rx = R * o.r; o.ry = o.rx * o.k; o.pr = Math.max(3, R * o.size);
+      Object.entries({ cx: this.cx, cy: this.cy, rx: o.rx, ry: o.ry, transform: `rotate(${this.tilt} ${this.cx} ${this.cy})` }).forEach(([k, v]) => o.line.setAttribute(k, v));
+      o.body.setAttribute('r', o.pr);
+      if (o.ringEl) { o.ringEl.setAttribute('rx', o.pr * 2.1); o.ringEl.setAttribute('ry', o.pr * 0.55); o.ringEl.setAttribute('transform', 'rotate(-18)'); }
+    }
+    this.frame(this.t || 0);
+  }
+  frame(t) {
+    this.t = t;
+    const tr = (this.tilt * Math.PI) / 180, c = Math.cos(tr), s = Math.sin(tr);
+    for (const o of this.orbits) {
+      const a = o.a + (t / 60) * o.sp * Math.PI * 2;
+      const x = Math.cos(a) * o.rx, y = Math.sin(a) * o.ry;
+      const px = this.cx + x * c - y * s, py = this.cy + x * s + y * c;
+      o.g.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)})`);
+      // near half (sin > 0) in front of Saturn, far half behind it
+      const near = Math.sin(a) > 0;
+      if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- splash
 function splash(imgs) {
   const el = $('#splash'), pc = $('.sp-pc', el);
+  if (reduced) $('.sp-sys', el)?.pauseAnimations?.();
   const shown = { v: 0 }; let done = 0;
   const total = imgs.length || 1;
   const step = () => { done++; };
@@ -219,6 +280,8 @@ async function boot() {
   // projects: the corridor and the grid
   app.cards = new Cards(app);
   app.grid = new Grid(app, app.cards.page);
+  Skills(app);
+  if ($('.orbits')) app.orbits = new Orbits($('.orbits'));
 
   // splits (after layout is final)
   const chars = (sel) => $(sel) && split($(sel), 'chars');
@@ -252,7 +315,9 @@ async function boot() {
   lines.forEach(([el, l]) => rise(l, el, { stagger: 0.08, from: 100 }));
   pops($$('.facts li'), '.facts');
   pops($$('.xp-list li'), '.xp-list', { stagger: 0.07 });
-  pops($$('.svc'), '.svc-grid', { stagger: 0.1 });
+  pops($$('.sk-tab'), '.sk-tabs', { stagger: 0.05 });
+  pops($$('.sk-stage, .tb-head, .tb-grid li'), '.sk-stage', { stagger: 0.04 });
+  pops($$('.rs-actions, .rs-doc'), '.rs-head', { stagger: 0.12 });
   pops($$('.cn-btn'), '.cn-btn', { start: 'top 95%' });
   pops($$('.contact-card, .contact-form'), '.contact-grid', { start: 'top 75%', stagger: 0.12 });
   pops($$('.foot-grid > *'), '.foot-grid', { start: 'top 95%' });
@@ -271,7 +336,6 @@ async function boot() {
   lenis.on('scroll', (l) => { boost = Math.min(5, Math.abs(l.velocity) * 0.2); });
   gsap.ticker.add((t, dt) => { if (reduced) return; boost *= 0.94; mx -= (0.7 + boost) * (dt / 16.7); if (mx < -unitW) mx += unitW; track.style.transform = `translate3d(${mx.toFixed(2)}px,0,0)`; });
 
-  $$('.btn, .nav-contact, .topic').forEach(magnet);
   measure();
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { ScrollTrigger.refresh(); measure(); }, 120); });

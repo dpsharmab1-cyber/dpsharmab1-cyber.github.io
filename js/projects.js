@@ -1,22 +1,24 @@
-// The ten works as the "Content and cards" mockup draws them: tall slabs in a
-// corridor, each turned on its vertical axis. The nearer the middle, the more
-// edge-on; the red spine sits on each slab's near edge. Drag, swipe or use
-// the arrow keys to walk the corridor; click a slab and it glides to the
-// middle and turns to face you, showing the real work; click it again (or
-// its SEE MORE) to open the project page. Wide screens use the mockup's
-// spacing; tablets and phones a closer corridor sized to the screen.
+// The ten works as space cards in a corridor, like books on a shelf: the
+// middle card faces you, the cards beside it stand nearly edge-on with a red
+// spine, opening up toward the ends. Their spacing is
+// worked out from the 3D projection, so no two cards ever cover each other
+// at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
+// to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=110';
+import { PROJECTS } from './data.js?v=111';
 
 const { gsap, ScrollTrigger, SplitText } = window;
-const ARROW = '<svg viewBox="0 0 24 24"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg>';
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// each project's poster (assets/theme/posters, tools/v10/build_posters.py)
+// each project's card art (assets/posters-2027, 800 x 1200)
 const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app'];
-// how far a slab turns for an offset a from the middle: square-on at the very
-// middle, 72° just beside it, opening to 22° at the ends (fitted to the mockup)
+// cards drawn with live text are put inline so they use the page's fonts
+const INLINE = new Set(['10-teacher-app']);
+// how far a card turns for an offset a from the middle, like books on a
+// shelf: square-on in the middle, 72 degrees just beside it, opening to 22
+// degrees at the ends (the old corridor's curve)
 const turn = (a) => (a < 0.5 ? 144 * a : Math.max(22, 78 - 11.5 * a));
+const pad = (n) => String(n).padStart(2, '0');
 
 export class Cards {
   constructor(app) {
@@ -25,11 +27,12 @@ export class Cards {
     this.box = this.sec.querySelector('.cards');
     this.page = new ProjectPage(app, this);
     this.n = PROJECTS.length;
-    // wide: the mockup's resting view, the middle between two slabs; small
-    // screens: one slab faces you so its name shows
-    this.c = this.goal = this.box.clientWidth < 900 ? 4 : 4.5;
+    this.c = this.goal = 0;
     this.vel = 0; this.rise = { v: 0 }; this.hover = -1;
     this.items = PROJECTS.map((p, i) => this.build(p, i));
+    this.count = this.sec.querySelector('.cn-count b');
+    this.sec.querySelectorAll('.cn-arrow').forEach((b) => b.addEventListener('click', () => { this.goal = Math.round(this.goal) + +b.dataset.step; }));
+    this.sec.querySelector('.cn-open')?.addEventListener('click', () => this.page.open(this.at(), null));
     this.size();
     addEventListener('resize', () => this.size());
     this.bind();
@@ -49,55 +52,65 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const shot = p.cover ? `<img class="shot" src="${p.cover.thumb || p.cover.src}" alt="" loading="lazy" decoding="async">` : '';
-    el.innerHTML = `<div class="card-in"><img class="poster" src="assets/theme/posters/${POSTER[i]}.svg?v=100" alt="" loading="lazy" decoding="async">${shot}<i class="card-spine"></i><b class="card-no">${p.no}</b></div>`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=111`;
+    el.innerHTML = `<div class="card-in">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}<i class="card-spine"></i></div>`;
+    if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { el.firstChild.insertAdjacentHTML('afterbegin', t); el.querySelector('svg').classList.add('poster'); }).catch(() => {});
     this.box.append(el);
-    const lab = document.createElement('div');
-    lab.className = 'lab';
-    lab.innerHTML = `<b>${p.title}</b><span>${p.kind}</span><button type="button" tabindex="-1">SEE MORE <i>${ARROW}</i></button>`;
-    this.box.append(lab);
-    const it = { p, i, el, lab, last: {} };
+    const it = { p, i, el, last: {} };
     const open = () => { if (!this.dragged) this.page.open(i, null); };
     el.addEventListener('click', () => {
       if (this.dragged) return;
       const d = this.rel(i);
-      if (Math.abs(d) > 0.25) { this.goal = this.c + d; return; }
+      if (Math.abs(d) > 0.25) { this.goal = Math.round(this.c + d); return; }
       open();
     });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    el.addEventListener('focus', () => { if (Math.abs(this.rel(i)) > 0.25) this.goal = this.c + this.rel(i); });
-    lab.querySelector('button').addEventListener('click', open);
+    el.addEventListener('focus', () => { if (Math.abs(this.rel(i)) > 0.25) this.goal = Math.round(this.c + this.rel(i)); });
     el.addEventListener('pointerenter', () => { this.hover = i; if (fine) this.app.cursor?.state('big', Math.abs(this.rel(i)) < 0.25 ? 'OPEN' : 'TURN'); });
     el.addEventListener('pointerleave', () => { this.hover = -1; this.app.cursor?.state(); });
     return it;
   }
 
   rel(i) { const n = this.n; return ((((i - this.c + n / 2) % n) + n) % n) - n / 2; }
+  at() { return ((Math.round(this.goal) % this.n) + this.n) % this.n; }
 
-  // the corridor sized to its box: wide screens show the whole corridor with a
-  // label under every slab; narrow ones a closer corridor, one label at a time
+  // card size from the box, then each side card's distance from the middle,
+  // solved from the perspective projection so its near edge never reaches
+  // the card before it (plus a gap)
   size() {
     const W = this.box.clientWidth;
     this.W = W;
-    this.flow = W < 900;
-    if (this.flow) { this.bw = Math.min(W * 0.4, 230); this.bh = this.bw * 2.3; this.step = Math.min(W * 0.26, 190); this.top = 24; }
-    else { this.bw = Math.min(240, W * 0.16); this.bh = this.bw * 2.42; this.step = W * 0.1; this.top = 30; }
-    this.box.style.setProperty('--box-h', `${Math.round(this.top + this.bh + (this.flow ? 130 : 120))}px`);
+    this.flow = W < 760;
+    this.bw = this.flow ? Math.min(W * 0.6, 250) : Math.max(220, Math.min(W * 0.21, 320));
+    this.bh = this.bw * 1.5;
+    this.top = this.flow ? 20 : 34;
+    const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.04 : 0.03);
+    const pos = [0];
+    let edge = h; // right edge of the middle card on screen
+    for (let k = 1; k <= 6; k++) {
+      const th = (turn(k) * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th);
+      const dx = ((edge + gap) * (P + h * s)) / P + h * c;
+      pos.push(dx);
+      edge = ((dx + h * c) * P) / (P - h * s);
+    }
+    this.pos = pos;
+    this.box.style.setProperty('--box-h', `${Math.round(this.top + this.bh + 110)}px`);
     this.box.style.setProperty('--cw', this.bw + 'px'); this.box.style.setProperty('--ch', this.bh + 'px');
-    this.box.style.perspectiveOrigin = `${W / 2}px ${this.top + this.bh * 0.55}px`;
+    this.box.style.perspective = P + 'px';
+    this.box.style.perspectiveOrigin = `${W / 2}px ${this.top + this.bh / 2}px`;
     for (const it of this.items || []) it.last = {};
   }
 
-  // where a slab sits for an offset o from the middle (continuous)
+  // where a card sits for an offset o from the middle (continuous)
   place(o) {
-    const a = Math.abs(o), sg = Math.sign(o) || 0;
-    const x = this.W / 2 + o * this.step + sg * a * a * this.step * (this.flow ? 0.04 : 0.009);
-    return { x, ry: -sg * turn(a) };
+    const a = Math.abs(o), sg = Math.sign(o) || 0, k = Math.min(5, Math.floor(a)), f = Math.min(a, 6) - k;
+    const x = this.pos[k] + (this.pos[k + 1] - this.pos[k]) * f;
+    return { x: this.W / 2 + sg * x, ry: -sg * turn(Math.min(a, 6)), z: 0, edge: x };
   }
 
   bind() {
     let sx = 0, sc = 0, down = false, lx = 0, lt = 0;
-    const px = () => this.step;
+    const px = () => this.pos[2] - this.pos[1];
     this.box.addEventListener('pointerdown', (e) => { down = true; this.dragged = false; sx = lx = e.clientX; lt = performance.now(); sc = this.c; this.vel = 0; });
     addEventListener('pointermove', (e) => {
       if (!down) return;
@@ -125,32 +138,33 @@ export class Cards {
     if (this.away) return;
     this.c += (this.goal - this.c) * (1 - Math.exp(-dt * 5.5));
     const rise = this.rise.v;
+    const now = this.at();
+    if (now !== this.shown && this.count) { this.shown = now; this.count.textContent = pad(now + 1); }
     for (const it of this.items) {
       const o = this.rel(it.i), a = Math.abs(o);
       const g = this.place(o);
-      const r = Math.min(1, Math.max(0, rise * 1.5 - a * 0.08));
-      const drop = (1 - r) * (1 - r) * 380;
-      // a slab you point at opens a little toward you
-      const open = it.i === this.hover && a > 0.25 ? 0.72 : 1;
-      const ry = g.ry * open + (1 - r) * 30 * (Math.sign(o) || 1);
-      const fade = this.flow ? Math.max(0, Math.min(1, (3.2 - a) * 1.4)) : Math.max(0, Math.min(1, (5.2 - a) * 2.5));
+      const r = Math.min(1, Math.max(0, rise * 1.5 - a * 0.1));
+      const drop = (1 - r) * (1 - r) * 260;
+      // a side card you point at turns a little toward you; the middle one lifts
+      // eased, so pointing at a card glides instead of snapping
+      it.h = (it.h || 0) + ((it.i === this.hover ? 1 : 0) - (it.h || 0)) * (1 - Math.exp(-dt * 7));
+      const side = Math.min(1, a * 4);
+      const open = 1 - 0.12 * it.h * side;
+      const lift = -10 * it.h * (1 - side);
+      const ry = g.ry * open + (1 - r) * 24 * (Math.sign(o) || 1);
+      // fade out as a card nears the edge of the box
+      const room = this.W / 2 + this.bw * 0.85 - g.edge;
+      const fade = Math.max(0, Math.min(1, room / (this.bw * 0.5)));
       const L = it.last;
-      it.el.style.transform = `translate3d(${(g.x - this.bw / 2).toFixed(1)}px,${(this.top + drop).toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg)`;
+      it.el.style.transform = `translate3d(${(g.x - this.bw / 2).toFixed(1)}px,${(this.top + drop + lift).toFixed(1)}px,${g.z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
       it.el.style.opacity = (r * fade).toFixed(3);
-      const z = String(a < 0.5 ? 200 : 100 + Math.round(a * 10));
+      it.el.style.visibility = r * fade < 0.01 ? 'hidden' : '';
+      const z = String(200 - Math.round(a * 10));
       if (L.z !== z) { it.el.style.zIndex = z; L.z = z; }
       const right = o > 0;
       if (L.r !== right) { it.el.classList.toggle('is-right', right); L.r = right; }
       const centre = a < 0.25;
-      if (L.c !== centre) { it.el.classList.toggle('is-centre', centre); it.lab.classList.toggle('is-centre', centre); L.c = centre; }
-      if (this.flow) {
-        it.lab.style.transform = `translate3d(${(this.W / 2).toFixed(1)}px,${(this.top + this.bh + 34).toFixed(1)}px,0)`;
-        it.lab.style.opacity = (r * Math.max(0, 1 - a * 2.6)).toFixed(3);
-        it.lab.style.pointerEvents = a < 0.3 ? 'auto' : 'none';
-      } else {
-        it.lab.style.transform = `translate3d(${g.x.toFixed(1)}px,${(this.top + this.bh + 30 + drop * 0.3).toFixed(1)}px,0)`;
-        it.lab.style.opacity = (r * fade).toFixed(3);
-      }
+      if (L.c !== centre) { it.el.classList.toggle('is-centre', centre); L.c = centre; }
     }
   }
 }
