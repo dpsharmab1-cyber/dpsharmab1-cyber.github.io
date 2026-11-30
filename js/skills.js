@@ -2,7 +2,7 @@
 // behind it and the projects that show it; under them the toolbox, where a
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
-import { PROJECTS } from './data.js?v=112';
+import { PROJECTS } from './data.js?v=113';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],

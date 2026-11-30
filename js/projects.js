@@ -5,7 +5,7 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=112';
+import { PROJECTS } from './data.js?v=113';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -52,7 +52,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=112`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=113`;
     el.innerHTML = `<div class="card-in">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}<i class="card-spine"></i></div>`;
     if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { el.firstChild.insertAdjacentHTML('afterbegin', t); el.querySelector('svg').classList.add('poster'); }).catch(() => {});
     this.box.append(el);
@@ -81,7 +81,7 @@ export class Cards {
     const W = this.box.clientWidth;
     this.W = W;
     this.flow = W < 760;
-    this.bw = this.flow ? Math.min(W * 0.6, 250) : Math.max(220, Math.min(W * 0.21, 320));
+    this.bw = this.flow ? Math.min(W * 0.7, 290) : Math.max(240, Math.min(W * 0.26, 400));
     this.bh = this.bw * 1.5;
     this.top = this.flow ? 20 : 34;
     const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.04 : 0.03);
