@@ -188,3 +188,25 @@
 /* nav: no section links on desktop (brand, Contact and Resume only); phones keep the menu button */
 .nav-pill { display: none; }
 .nav-contact { margin-left: auto; }
+
+/* ---------- corridor cards as tall doors ----------
+   every size is a share of the card width (--cw), so the margins and type
+   line up the same on every door at every screen size */
+.card { --pad: calc(var(--cw) * .1); }
+.card-in { display: flex; flex-direction: column; background: #0d0b0c url(../assets/theme/elements/starfield.svg) 0 0 / calc(var(--cw) * 1.2); border-radius: calc(var(--cw) * .045); }
+.card-in::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255, 224, 181, .16); pointer-events: none; z-index: 3; }
+.card-spine { width: 4%; }
+.door-top { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: calc(var(--pad) * .9) var(--pad) 0; }
+.door-top b { font: 700 calc(var(--cw) * .05)/1 var(--font-body); color: #e8461e; letter-spacing: .02em; }
+.door-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--cw) * .032)/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 224, 181, .72); }
+.door-art { position: relative; flex: none; height: calc(var(--cw) * .94); margin-top: calc(var(--cw) * .05); overflow: hidden; }
+.door-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0d0b0c, transparent 14%, transparent 72%, #0d0b0c); pointer-events: none; }
+.door-art .poster { position: static; display: block; width: 104%; max-width: none; height: auto; margin: calc(var(--cw) * -.135) 0 0 -2%; object-fit: initial; }
+.door-foot { position: relative; z-index: 2; margin-top: auto; padding: 0 var(--pad) var(--pad); }
+.door-foot h4 { font: 400 calc(var(--cw) * .125)/.98 var(--font-display); color: var(--cream); letter-spacing: .005em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.door-rule { display: block; width: calc(var(--cw) * .1); height: 2px; margin: calc(var(--cw) * .045) 0 calc(var(--cw) * .05); background: #e8461e; }
+.door-foot ul { display: flex; flex-wrap: wrap; gap: calc(var(--cw) * .022); max-width: calc(100% - var(--cw) * .14); }
+.door-foot li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: calc(var(--cw) * .018) calc(var(--cw) * .04); border-radius: 999px; border: 1px solid rgba(185, 174, 164, .45); font: 600 calc(var(--cw) * .032)/1.2 var(--font-body); color: var(--cream); }
+.door-go { position: absolute; right: var(--pad); bottom: var(--pad); width: calc(var(--cw) * .11); height: calc(var(--cw) * .11); border-radius: 50%; display: grid; place-items: center; background: #e8461e; transition: transform .7s var(--ease); }
+.door-go svg { width: 46%; height: 46%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.card.is-centre:hover .door-go { transform: rotate(-12deg) scale(1.06); }

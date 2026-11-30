@@ -5,7 +5,7 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=113';
+import { PROJECTS } from './data.js?v=114';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -19,6 +19,7 @@ const INLINE = new Set(['10-teacher-app']);
 // degrees at the ends (the old corridor's curve)
 const turn = (a) => (a < 0.5 ? 144 * a : Math.max(22, 78 - 11.5 * a));
 const pad = (n) => String(n).padStart(2, '0');
+const TILT = 4; // the doors lean back a little, as seen from below
 
 export class Cards {
   constructor(app) {
@@ -52,9 +53,16 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=113`;
-    el.innerHTML = `<div class="card-in">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}<i class="card-spine"></i></div>`;
-    if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { el.firstChild.insertAdjacentHTML('afterbegin', t); el.querySelector('svg').classList.add('poster'); }).catch(() => {});
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=114`;
+    // a tall door: the illustration from the card art in a window, the words
+    // set as real text so every door lines up the same way
+    const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
+    el.innerHTML = `<div class="card-in">
+        <div class="door-top"><b>${p.no}</b><span>${p.kind}</span></div>
+        <div class="door-art">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}</div>
+        <div class="door-foot"><h4>${p.title}</h4><i class="door-rule"></i><ul>${tags}</ul><span class="door-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></span></div>
+        <i class="card-spine"></i></div>`;
+    if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { const a = el.querySelector('.door-art'); a.innerHTML = t; a.querySelector('svg').classList.add('poster'); }).catch(() => {});
     this.box.append(el);
     const it = { p, i, el, last: {} };
     const open = () => { if (!this.dragged) this.page.open(i, null); };
@@ -81,10 +89,10 @@ export class Cards {
     const W = this.box.clientWidth;
     this.W = W;
     this.flow = W < 760;
-    this.bw = this.flow ? Math.min(W * 0.7, 290) : Math.max(240, Math.min(W * 0.26, 400));
-    this.bh = this.bw * 1.5;
-    this.top = this.flow ? 20 : 34;
-    const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.04 : 0.03);
+    this.bw = this.flow ? Math.min(W * 0.6, 240) : Math.max(210, Math.min(W * 0.2, 300));
+    this.bh = this.bw * 2;
+    this.top = Math.round(this.bw * (this.flow ? 0.28 : 0.26));
+    const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.08 : 0.09);
     const pos = [0];
     let edge = h; // right edge of the middle card on screen
     for (let k = 1; k <= 6; k++) {
@@ -97,7 +105,8 @@ export class Cards {
     this.box.style.setProperty('--box-h', `${Math.round(this.top + this.bh + 110)}px`);
     this.box.style.setProperty('--cw', this.bw + 'px'); this.box.style.setProperty('--ch', this.bh + 'px');
     this.box.style.perspective = P + 'px';
-    this.box.style.perspectiveOrigin = `${W / 2}px ${this.top + this.bh / 2}px`;
+    // the eye sits low, near the foot of the doors, so they rise above you
+    this.box.style.perspectiveOrigin = `${W / 2}px ${this.top + this.bh * 0.96}px`;
     for (const it of this.items || []) it.last = {};
   }
 
@@ -156,7 +165,7 @@ export class Cards {
       const room = this.W / 2 + this.bw * 0.85 - g.edge;
       const fade = Math.max(0, Math.min(1, room / (this.bw * 0.5)));
       const L = it.last;
-      it.el.style.transform = `translate3d(${(g.x - this.bw / 2).toFixed(1)}px,${(this.top + drop + lift).toFixed(1)}px,${g.z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
+      it.el.style.transform = `translate3d(${(g.x - this.bw / 2).toFixed(1)}px,${(this.top + drop + lift).toFixed(1)}px,${g.z.toFixed(1)}px) rotateX(${TILT}deg) rotateY(${ry.toFixed(2)}deg)`;
       it.el.style.opacity = (r * fade).toFixed(3);
       it.el.style.visibility = r * fade < 0.01 ? 'hidden' : '';
       const z = String(200 - Math.round(a * 10));
