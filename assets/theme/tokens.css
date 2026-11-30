@@ -1,5 +1,5 @@
 /* =========================================================================
-   Red Planet · design tokens (Portfolio 2026, v10)
+   Red Planet · design tokens (Portfolio 2027, v11)
    Taken from the three mockups (Landing and About me, Content and cards,
    Connect and contact and Footer; 1512 px frames). Every value here is used
    by components.css, motion.css and the site's own css/style.css.
@@ -34,12 +34,12 @@
   /* the frame's sizes (px at 1512 wide); the site scales the frame, the
      fluid values are for reflowed layouts */
   --fs-mega: 250px;     /* CONTENT */
-  --fs-hero: 200px;     /* PO 20 / RT 26 / FOLIO */
+  --fs-hero: 200px;     /* PO 20 / RT 27 / FOLIO */
   --fs-h1: 130px;       /* LET'S CONNECT */
   --fs-h2: 96px;        /* DEEPAK SHARMA */
   --fs-h3: 64px;        /* CONTENT (over the cards) */
   --fs-h4: 42px;        /* LET'S WORK TOGETHER. */
-  --fs-stat: 48px;      /* 7+  6  4 */
+  --fs-stat: 48px;      /* 8+  6  12  4 */
   --fs-tag: 30px;       /* THINK BEYOND, marquee */
   --fs-lead: 20px;      /* hero stats, GRAPHIC DESIGNER */
   --fs-eyebrow: 16px;   /* ABOUT ME, CONTACT */
