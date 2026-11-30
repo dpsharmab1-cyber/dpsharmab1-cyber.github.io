@@ -199,7 +199,7 @@
 .door-top { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: calc(var(--pad) * .9) var(--pad) 0; }
 .door-top b { font: 700 calc(var(--cw) * .05)/1 var(--font-body); color: #e8461e; letter-spacing: .02em; }
 .door-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--cw) * .032)/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 224, 181, .72); }
-.door-art { position: relative; flex: none; height: calc(var(--cw) * .94); margin-top: calc(var(--cw) * .05); overflow: hidden; }
+.door-art { position: relative; flex: none; height: calc(var(--cw) * .84); margin-top: calc(var(--cw) * .05); overflow: hidden; }
 .door-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0d0b0c, transparent 14%, transparent 72%, #0d0b0c); pointer-events: none; }
 .door-art .poster { position: static; display: block; width: 104%; max-width: none; height: auto; margin: calc(var(--cw) * -.135) 0 0 -2%; object-fit: initial; }
 .door-foot { position: relative; z-index: 2; margin-top: auto; padding: 0 var(--pad) var(--pad); }

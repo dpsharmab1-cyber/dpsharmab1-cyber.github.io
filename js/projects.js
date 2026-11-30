@@ -5,7 +5,7 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=114';
+import { PROJECTS } from './data.js?v=115';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -53,7 +53,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=114`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=115`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
@@ -89,10 +89,10 @@ export class Cards {
     const W = this.box.clientWidth;
     this.W = W;
     this.flow = W < 760;
-    this.bw = this.flow ? Math.min(W * 0.6, 240) : Math.max(210, Math.min(W * 0.2, 300));
-    this.bh = this.bw * 2;
+    this.bw = this.flow ? Math.min(W * 0.66, 262) : Math.max(230, Math.min(W * 0.235, 350));
+    this.bh = this.bw * 1.75;
     this.top = Math.round(this.bw * (this.flow ? 0.28 : 0.26));
-    const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.08 : 0.09);
+    const P = (this.P = this.bw * 4.2), h = this.bw / 2, gap = this.bw * (this.flow ? 0.16 : 0.2);
     const pos = [0];
     let edge = h; // right edge of the middle card on screen
     for (let k = 1; k <= 6; k++) {
