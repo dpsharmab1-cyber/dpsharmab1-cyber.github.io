@@ -938,6 +938,198 @@ export const WORKS = {
    "sub": "Product launches & stories",
    "images": [
     {
+     "src": "assets/works/social/ergon/44.webp",
+     "thumb": "assets/works/social/ergon/44-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/45.webp",
+     "thumb": "assets/works/social/ergon/45-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/46.webp",
+     "thumb": "assets/works/social/ergon/46-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/47.webp",
+     "thumb": "assets/works/social/ergon/47-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/48.webp",
+     "thumb": "assets/works/social/ergon/48-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/49.webp",
+     "thumb": "assets/works/social/ergon/49-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/50.webp",
+     "thumb": "assets/works/social/ergon/50-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/51.webp",
+     "thumb": "assets/works/social/ergon/51-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/52.webp",
+     "thumb": "assets/works/social/ergon/52-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/53.webp",
+     "thumb": "assets/works/social/ergon/53-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/54.webp",
+     "thumb": "assets/works/social/ergon/54-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/55.webp",
+     "thumb": "assets/works/social/ergon/55-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/56.webp",
+     "thumb": "assets/works/social/ergon/56-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/57.webp",
+     "thumb": "assets/works/social/ergon/57-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/58.webp",
+     "thumb": "assets/works/social/ergon/58-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/59.webp",
+     "thumb": "assets/works/social/ergon/59-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/60.webp",
+     "thumb": "assets/works/social/ergon/60-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/61.webp",
+     "thumb": "assets/works/social/ergon/61-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/62.webp",
+     "thumb": "assets/works/social/ergon/62-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/63.webp",
+     "thumb": "assets/works/social/ergon/63-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/64.webp",
+     "thumb": "assets/works/social/ergon/64-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/65.webp",
+     "thumb": "assets/works/social/ergon/65-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/66.webp",
+     "thumb": "assets/works/social/ergon/66-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/67.webp",
+     "thumb": "assets/works/social/ergon/67-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/68.webp",
+     "thumb": "assets/works/social/ergon/68-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/69.webp",
+     "thumb": "assets/works/social/ergon/69-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/70.webp",
+     "thumb": "assets/works/social/ergon/70-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/71.webp",
+     "thumb": "assets/works/social/ergon/71-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/72.webp",
+     "thumb": "assets/works/social/ergon/72-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/73.webp",
+     "thumb": "assets/works/social/ergon/73-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/74.webp",
+     "thumb": "assets/works/social/ergon/74-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "src": "assets/works/social/ergon/75.webp",
+     "thumb": "assets/works/social/ergon/75-t.webp",
+     "w": 1080,
+     "h": 1350
+    },
+    {
      "src": "assets/works/social/ergon/00.webp",
      "thumb": "assets/works/social/ergon/00-t.webp",
      "w": 1080,

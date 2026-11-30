@@ -184,3 +184,7 @@
 .cards-nav { position: relative; z-index: 1; }
 .card-in { box-shadow: 0 22px 36px -10px rgba(0, 0, 0, .35), 0 6px 14px rgba(0, 0, 0, .14); transition: box-shadow .8s var(--ease); }
 .card.is-centre .card-in { box-shadow: 0 30px 46px -12px rgba(0, 0, 0, .4), 0 0 40px rgba(232, 70, 30, .18); }
+
+/* nav: no section links on desktop (brand, Contact and Resume only); phones keep the menu button */
+.nav-pill { display: none; }
+.nav-contact { margin-left: auto; }

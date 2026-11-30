@@ -2,8 +2,8 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=111';
-import { Skills } from './skills.js?v=111';
+import { Cards, Grid } from './projects.js?v=112';
+import { Skills } from './skills.js?v=112';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
