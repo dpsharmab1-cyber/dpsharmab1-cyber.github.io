@@ -3,8 +3,8 @@
 // each opens straight into its own project page.
 //   - Ergon Xlu is one project: the live website, then the brand work.
 //   - Every social-media client shares one card, shown as a mixed grid.
-import { WORKS } from './data/works.js?v=116';
-import { EXTRA } from './data/extra-works.js?v=116';
+import { WORKS } from './data/works.js?v=117';
+import { EXTRA } from './data/extra-works.js?v=117';
 
 const find = (cat, id) => WORKS[cat].find((x) => x.id === id);
 const imgs = (w) => (w.images || []).map((im) => ({ ...im }));
@@ -59,14 +59,14 @@ const LIST = [
   work('art', 'fibril', 'Packaging & Print'),
   work('ui', 'teacher-app', 'UI / UX · Mobile App'),
   {
-    id: 'squarewood',
-    title: 'Squarewood Studio',
-    kind: 'Studio · Website & UI Concepts',
-    desc: 'My design studio in Hyderabad: the studio brand, the website and the pitch deck, plus ten self-initiated homepage concepts for brands I would like to work with (Medicover, FLY91, NephroPlus, zingbus, VRL Logistics, Honest Farms, Azure Hospitality, Cafe Sofi, Saraca Hotels and Somatheeram). The concepts are unsolicited design studies: not commissioned, and not official pages of those brands.',
-    meta: ['Studio brand', 'Website', 'Pitch deck', '10 UI concepts'],
-    live: 'https://squarewoodstudio.com/',
-    liveKind: 'site',
-    images: EXTRA.squarewood,
+    id: 'web-concepts',
+    title: 'Web Concepts',
+    kind: 'UI / UX · Homepage Concepts',
+    desc: 'Eight self-initiated homepage concepts for brands I admire: Medicover, FLY91, NephroPlus, zingbus, VRL Logistics, Honest Farms, Azure Hospitality and Cafe Sofi. Each one rethinks the first screen around what a visitor came to do: book a scan, find a route, track a parcel, reserve a table. These are unsolicited design studies, not commissioned work and not official pages of those brands.',
+    meta: ['Self-initiated', 'Homepage UI', 'Responsive web', '8 brands'],
+    live: null,
+    liveKind: null,
+    images: EXTRA.concepts,
   },
   {
     id: 'edify-books',

@@ -5,13 +5,13 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=116';
+import { PROJECTS } from './data.js?v=117';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // each project's card art (assets/posters-2027, 800 x 1200)
-const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-squarewood', '12-edify-books'];
+const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-web-concepts', '12-edify-books'];
 // cards drawn with live text are put inline so they use the page's fonts
 const INLINE = new Set(['10-teacher-app']);
 // how far a card turns for an offset a from the middle, like books on a
@@ -54,7 +54,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=116`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=117`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
@@ -184,7 +184,7 @@ export class Cards {
 // opens the same project page as the corridor.
 const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
   momma: ['packaging', 'brand'], social: ['social'], ergonxlu: ['ui', 'brand'], fibril: ['packaging', 'print'], 'teacher-app': ['ui'],
-  squarewood: ['ui', 'brand'], 'edify-books': ['print'] };
+  'web-concepts': ['ui'], 'edify-books': ['print'] };
 const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
 const ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 

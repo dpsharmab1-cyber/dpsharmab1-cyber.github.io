@@ -2,7 +2,7 @@
 // behind it and the projects that show it; under them the toolbox, where a
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
-import { PROJECTS } from './data.js?v=116';
+import { PROJECTS } from './data.js?v=117';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],
@@ -22,11 +22,11 @@ const SKILLS = [
   { k: 'ui', name: 'UI / UX Design', line: 'Dashboards · Apps · Prototypes',
     desc: 'User-centred web and app interfaces, built around clear flows and high engagement.',
     does: ['Dashboards and admin panels', 'Mobile app screens', 'Wireframes and clickable prototypes', 'Responsive websites'],
-    tools: ['figma', 'photoshop', 'wordpress'], work: ['oaks-dashboard', 'teacher-app', 'coldtrace', 'ergonxlu', 'squarewood'] },
+    tools: ['figma', 'photoshop', 'wordpress'], work: ['oaks-dashboard', 'teacher-app', 'coldtrace', 'ergonxlu', 'web-concepts'] },
   { k: 'brand', name: 'Branding & Packaging', line: 'Identity · Logos · Packs',
     desc: 'Memorable identities and packaging that stay consistent from a business card to the shelf.',
     does: ['Logo and identity systems', 'Packaging and labels', 'Brand kits that teams can follow', 'Promotional kits'],
-    tools: ['illustrator', 'photoshop', 'corel', 'indesign'], work: ['gaurav', 'momma', 'p7', 'ergonxlu', 'squarewood'] },
+    tools: ['illustrator', 'photoshop', 'corel', 'indesign'], work: ['gaurav', 'momma', 'p7', 'ergonxlu'] },
   { k: 'print', name: 'Print & Publishing', line: 'Books · Catalogues · Diagrams',
     desc: 'Textbooks, workbooks, catalogues and learning aids, laid out clean and ready for the press.',
     does: ['Textbooks and workbooks', 'Catalogues and brochures', 'Educational diagrams', 'Print-ready files'],
@@ -46,7 +46,7 @@ const SKILLS = [
   { k: 'web', name: 'Web, AI & Teams', line: 'WordPress · AI · Leadership',
     desc: 'Websites that ship and stay looked after, AI where it saves real time, and teams that deliver.',
     does: ['WordPress sites', 'WooCommerce stores', 'AI-assisted design workflows', 'Cross-functional leadership'],
-    tools: ['wordpress', 'woocommerce', 'ai', 'figma'], work: ['ergonxlu', 'squarewood'] },
+    tools: ['wordpress', 'woocommerce', 'ai', 'figma'], work: ['ergonxlu', 'web-concepts'] },
 ];
 
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';

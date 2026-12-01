@@ -385,7 +385,7 @@
   document.getElementById('spaces').innerHTML = SP.map((s, i) => `<div class="sp"><i style="width:${s}px"></i>--sp-${i + 1} · ${s}px</div>`).join('') + '<div class="sp"><i style="width:72px;background:var(--cream)"></i>--gutter · 72px</div>';
   const ICONS = ['arrow-right', 'arrow-down', 'arrow-up', 'arrow-up-right', 'chevron-left', 'chevron-right', 'close', 'menu', 'plus', 'check', 'drag', 'external', 'download', 'play', 'eye', 'mail', 'phone', 'pin', 'clock', 'globe', 'chat', 'briefcase', 'resume', 'pen', 'layers', 'box', 'screen', 'mobile', 'type', 'palette', 'cube', 'gamepad', 'megaphone', 'print', 'ai', 'team', 'code', 'planet', 'saturn', 'star-8', 'sparkle', 'comet', 'moon', 'orbit', 'tear'];
   document.getElementById('iconGrid').innerHTML = ICONS.map((n) => `<a class="ico" href="icons/${n}.svg" download><svg aria-hidden="true"><use href="icons.svg#${n}"/></svg>${n}</a>`).join('');
-  const POSTERS = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-squarewood', '12-edify-books'];
+  const POSTERS = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-web-concepts', '12-edify-books'];
   document.getElementById('posters').innerHTML = POSTERS.map((p) => `<figure><img src="../posters-2027/${p}.svg" alt="" loading="lazy">${p}</figure>`).join('');
   document.querySelectorAll('[data-split]').forEach(splitMask);
   reveal();
