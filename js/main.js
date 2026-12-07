@@ -2,9 +2,9 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=118';
-import { Skills } from './skills.js?v=118';
-import { BlackHole } from './blackhole.js?v=118';
+import { Cards, Grid } from './projects.js?v=119';
+import { Skills } from './skills.js?v=119';
+import { BlackHole } from './blackhole.js?v=119';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -255,10 +255,71 @@ class Orbits {
   }
 }
 
+// ---------------------------------------------------------------- landing word
+// PORTFOLIO set edge to edge: the size is worked out from the real width, and
+// near the pointer the letters lift a little, like a slow wave
+function fitWord() {
+  const w = $('.pf-word'), row = $('.pf-row');
+  if (!w) return;
+  const fit = () => {
+    w.style.fontSize = '100px';
+    const room = w.parentElement.clientWidth;
+    const f = Math.floor((100 * room / w.getBoundingClientRect().width) * 0.995);
+    w.style.fontSize = f + 'px';
+    row.style.setProperty('--pf', f + 'px');
+  };
+  fit(); addEventListener('resize', fit);
+  if (!fine || reduced) return;
+  const cs = $$('.pf-c', w).map((el) => ({ el, y: 0 }));
+  let px = -1e4, py = -1e4;
+  addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+  gsap.ticker.add(() => {
+    if (scrollY > innerHeight) return;
+    for (const c of cs) {
+      const r = c.el.getBoundingClientRect(), cx = r.left + r.width / 2;
+      const near = Math.abs(py - (r.top + r.height / 2)) < r.height * 1.6 ? Math.exp(-((px - cx) ** 2) / (2 * (r.width * 1.1) ** 2)) : 0;
+      c.y += (-near * r.height * 0.07 - c.y) * 0.09;
+      c.el.style.translate = `0 ${c.y.toFixed(2)}px`;
+    }
+  });
+}
+
+// About: the name wipes in behind a red bar; the pointer leaves a soft red
+// light in the letters that follows it, a little behind
+function aboutName() {
+  const h = $('#aboutName');
+  if (!h) return;
+  const ls = $$('.an-l', h);
+  if (!reduced) {
+    ls.forEach((l) => { const bar = document.createElement('b'); bar.className = 'an-bar'; l.append(bar); });
+    gsap.set($$('.an-l > span', h), { opacity: 0 });
+    once(h, 'top 85%', () => {
+      const tl = gsap.timeline();
+      ls.forEach((l, i) => {
+        const bar = $('.an-bar', l), txt = $(':scope > span', l), at = i * 0.18;
+        tl.fromTo(bar, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.55, ease: 'expo.inOut' }, at)
+          .set(txt, { opacity: 1 }, at + 0.55)
+          .to(bar, { scaleX: 0, transformOrigin: '100% 50%', duration: 0.6, ease: 'expo.inOut' }, at + 0.55);
+      });
+    });
+  }
+  if (!fine || reduced) return;
+  let tx = 0, ty = 0, x = 0, y = 0, on = false;
+  h.addEventListener('pointerenter', () => { on = true; h.classList.add('is-lit'); $$('.an-l > span', h).forEach((sp) => { const r = sp.getBoundingClientRect(), hr = h.getBoundingClientRect(); sp.style.setProperty('--ox', (r.left - hr.left).toFixed(1) + 'px'); sp.style.setProperty('--oy', (r.top - hr.top).toFixed(1) + 'px'); }); });
+  h.addEventListener('pointerleave', () => { on = false; h.classList.remove('is-lit'); });
+  h.addEventListener('pointermove', (e) => { const r = h.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (!x && !y) { x = tx; y = ty; } });
+  gsap.ticker.add(() => {
+    if (!on && Math.abs(tx - x) < 0.5) return;
+    x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+    h.style.setProperty('--mx', x.toFixed(1) + 'px'); h.style.setProperty('--my', y.toFixed(1) + 'px');
+  });
+}
+
 // ---------------------------------------------------------------- splash
 function splash(bh) {
   const el = $('#splash'), pc = $('.sp-pc', el), hole = $('.sp-hole', el);
   el.style.setProperty('--spR', `${Math.round(bh.R * 2)}px`);
+  el.style.setProperty('--spY', `${Math.round(bh.cy)}px`);
   const shown = { v: 0 };
   return new Promise((res) => {
     const t0 = performance.now();
@@ -292,9 +353,10 @@ async function boot() {
   gsap.ticker.add((t) => bh.frame(t));
   if (fine && !reduced) addEventListener('pointermove', (e) => { bh.px = e.clientX / innerWidth - 0.5; bh.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   if (!reduced) {
-    gsap.set('.pf-l > span', { yPercent: 110 });
-    gsap.set('#landing .h-role, #landing .h-cta, #landing .h-rest, #nav', { y: 22, opacity: 0 });
+    gsap.set('.pf-c > span', { yPercent: 115 });
+    gsap.set('#landing .h-rest, #nav', { y: 22, opacity: 0 });
   }
+  fitWord();
   await splash(bh);
 
   // the footer emblem: two mantra rings turning against each other round the star
@@ -327,20 +389,25 @@ async function boot() {
   if (reduced) { bh.core = true; bh.grow = 1; }
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
-      .to('.pf-l > span', { yPercent: 0, duration: 1.4, stagger: 0.1 }, 0.9)
-      .to('#landing .h-role', { y: 0, opacity: 1, duration: 1.1 }, 1.45)
-      .to('#landing .h-cta', { y: 0, opacity: 1, duration: 1.1 }, 1.7)
-      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.05, clearProps: 'transform' }, 1.95);
+      .to('.pf-c > span', { yPercent: 0, duration: 1.5, stagger: 0.06 }, 1.0)
+      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.08, clearProps: 'transform' }, 1.8);
     gsap.fromTo(saturn, { y: -6 }, { y: 6, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.fromTo(saturn, { yPercent: 10, scale: 0.94 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '#work', start: 'top bottom', end: 'bottom top', scrub: true } });
     // scroll: fly into the black hole; About comes out of it
     const zin = gsap.timeline({ scrollTrigger: { trigger: '#landing', start: 'top top', end: '+=90%', pin: true, scrub: 0.6, anticipatePin: 1, onRefresh: () => measure() } });
     zin.to(bh, { zoom: () => (bh.D / bh.R) * 1.35, ease: 'power2.in', duration: 1 }, 0)
-      .to('#landing .hero-grid, #landing .scroll-cue', { scale: 1.35, opacity: 0, filter: 'blur(6px)', ease: 'power2.in', duration: 0.55 }, 0);
+      .to('#landing .pf', { scale: 1.25, opacity: 0, filter: 'blur(8px)', ease: 'power2.in', duration: 0.45 }, 0);
     gsap.fromTo('#about .about-grid', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '#about', start: 'top 95%', end: 'top 35%', scrub: 0.6 } });
   }
   tl.add(() => { root.classList.remove('is-loading'); lenis.start(); measure(); app.afterIntro?.(); }, 0.6);
 
+  aboutName();
+  // About: the words light up one by one as you read down
+  $$('[data-scrub]').forEach((el) => {
+    const w = split(el, 'words');
+    if (reduced) return;
+    gsap.fromTo(w, { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: 0.4 } });
+  });
   // type, section by section
   heads.forEach(([el, c]) => rise(c, el, { stagger: el.classList.contains('work-title') ? 0.08 : 0.035, duration: 1.3 }));
   words.forEach(([el, w]) => rise(w, el, { stagger: 0.05, from: 100 }));
@@ -348,7 +415,7 @@ async function boot() {
   pops($$('.facts li'), '.facts');
   pops($$('.xp-list li'), '.xp-list', { stagger: 0.07 });
   pops($$('.sk-tab'), '.sk-tabs', { stagger: 0.05 });
-  pops($$('.sk-stage, .tb-head, .tb-grid li'), '.sk-stage', { stagger: 0.04 });
+  pops($$('.sk-stage, .tb-head'), '.sk-stage', { stagger: 0.04 });
   pops($$('.rs-actions, .rs-doc'), '.rs-head', { stagger: 0.12 });
   pops($$('.cn-btn'), '.cn-btn', { start: 'top 95%' });
   pops($$('.contact-card, .contact-form'), '.contact-grid', { start: 'top 75%', stagger: 0.12 });

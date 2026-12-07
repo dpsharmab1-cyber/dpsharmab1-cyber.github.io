@@ -1,7 +1,7 @@
 // The landing's black hole (7 Dec 2026). Drawn, not an image, so its disk
 // always runs from the bottom-left corner to the top-right corner, whatever
-// the screen. Flat red bands like the rest of the Red Planet art, a black
-// core with a thin photon ring, and a slow drift of sparks along the disk.
+// the screen. Flat red bands like the rest of the Red Planet art, a big dark
+// core lit a smooth red from below, and a slow drift of sparks along the disk.
 //   grow: 0..1, the disk stretching out from the core (after the loader)
 //   zoom: 1..n, the camera flying into the core (scroll)
 //   px, py: pointer offset, -1..1 (a few pixels of parallax)
@@ -17,9 +17,12 @@ export class BlackHole {
     this.W = r.width || innerWidth; this.H = r.height || innerHeight;
     this.c.width = Math.round(this.W * dpr); this.c.height = Math.round(this.H * dpr);
     this.g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.D = Math.hypot(this.W, this.H) / 2;              // half the diagonal
+    // the hole sits a little above the middle, clear of the big word below
+    this.cy = -this.H * (this.W >= 700 ? 0.075 : 0.05);
+    this.D = Math.hypot(this.W / 2, this.H / 2 - this.cy);  // to the far corner
     this.ang = -Math.atan2(this.H, this.W);              // bottom-left -> top-right
-    this.R = Math.max(72, Math.min(this.W, this.H) * (this.W < 700 ? 0.21 : 0.2));
+    // a big core: the landing is about the black hole itself
+    this.R = Math.max(96, Math.min(this.W, this.H) * (this.W < 700 ? 0.33 : 0.3));
     this.k = 0.105;                                      // disk tilt (ry / rx)
     const n = Math.round(Math.min(520, this.D * 0.45));
     this.sp = Array.from({ length: n }, () => {
@@ -29,7 +32,7 @@ export class BlackHole {
   }
   // the corner the outer band must reach, for checks: [x0, y0, x1, y1] in CSS px
   ends() {
-    const L = this.D * 1.06, c = Math.cos(this.ang), s = Math.sin(this.ang), cx = this.W / 2, cy = this.H / 2;
+    const L = this.D * 1.06, c = Math.cos(this.ang), s = Math.sin(this.ang), cx = this.W / 2, cy = this.H / 2 + this.cy;
     return [cx - L * c, cy - L * s, cx + L * c, cy + L * s];
   }
   band(rxO, rxI, fill) {
@@ -70,29 +73,36 @@ export class BlackHole {
     g.clearRect(0, 0, W, H);
     if (e <= 0.001 && this.zoom === 1 && !this.core) return;
     g.save();
-    g.translate(W / 2 + this.tx * 10, H / 2 + this.ty * 8);
+    g.translate(W / 2 + this.tx * 10, H / 2 + this.cy * Math.max(0, 1 - (this.zoom - 1) / 3) + this.ty * 8);
     g.scale(this.zoom, this.zoom);
     // glow behind everything
-    const gl = g.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 3.2);
-    gl.addColorStop(0, `rgba(255,0,0,${0.32 * e})`); gl.addColorStop(1, 'rgba(255,0,0,0)');
+    const gl = g.createRadialGradient(0, 0, R * 0.9, 0, 0, R * 3.4);
+    gl.addColorStop(0, `rgba(255,0,0,${0.2 * e})`); gl.addColorStop(0.5, `rgba(200,0,0,${0.07 * e})`); gl.addColorStop(1, 'rgba(255,0,0,0)');
     g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 3.2, 0, 6.2832); g.fill();
     g.rotate(this.ang);
     // far half of the disk, then its sparks
     if (e > 0.001) { this.disk(e); this.sparks(t, false, e); }
     g.rotate(-this.ang);
-    // the lensed light: the far side of the disk bent over the top of the core
-    if (e > 0.001) {
-      g.save(); g.rotate(this.ang);
-      g.lineWidth = R * 0.035; g.strokeStyle = `rgba(255,30,20,${0.7 * e})`;
-      g.beginPath(); g.ellipse(0, 0, R * 1.1, R * 1.06, 0, Math.PI, 0); g.stroke();
-      g.restore();
+    // the lensed light: a soft red arc bent over the top of the core
+    // the core: a dark sphere, lit from below by the disk with a smooth red
+    // that fades to black (no hard ring)
+    g.save(); g.rotate(this.ang);
+    g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fillStyle = '#000'; g.fill();
+    g.save(); g.clip();
+    const lit = Math.max(0, this.grow * (1 - (this.zoom - 1) / 2.4));
+    if (lit > 0.001) {
+      const lg = g.createRadialGradient(R * 0.5, R * 0.3, R * 0.05, R * 0.25, R * 0.25, R * 1.45);
+      lg.addColorStop(0, `rgba(255,40,24,${0.95 * lit})`);
+      lg.addColorStop(0.28, `rgba(225,0,0,${0.75 * lit})`);
+      lg.addColorStop(0.55, `rgba(110,0,0,${0.4 * lit})`);
+      lg.addColorStop(0.8, `rgba(30,0,0,${0.12 * lit})`);
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lg; g.fillRect(-R, -R, R * 2, R * 2);
+      // a thin warm rim on the lit side only
+      g.lineWidth = R * 0.04; g.strokeStyle = `rgba(255,60,40,${0.18 * lit})`;
+      g.beginPath(); g.arc(0, 0, R * 0.99, -0.5, 1.4); g.stroke();
     }
-    // the core
-    const cg = g.createRadialGradient(-R * 0.2, -R * 0.25, R * 0.1, 0, 0, R);
-    cg.addColorStop(0, '#000'); cg.addColorStop(0.82, '#000'); cg.addColorStop(1, '#2a0000');
-    g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill();
-    g.lineWidth = Math.max(1, R * 0.018); g.strokeStyle = `rgba(255,255,255,${0.2 + 0.45 * e})`;
-    g.beginPath(); g.arc(0, 0, R * 1.01, 0, 6.2832); g.stroke();
+    g.restore(); g.restore();
     // near half of the disk crosses in front of the core
     if (e > 0.001) {
       g.rotate(this.ang);

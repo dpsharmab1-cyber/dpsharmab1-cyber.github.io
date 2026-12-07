@@ -5,7 +5,7 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=118';
+import { PROJECTS } from './data.js?v=119';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -39,11 +39,12 @@ export class Cards {
     addEventListener('resize', () => this.size());
     this.bind();
     new IntersectionObserver(([e]) => { this.away = !e.isIntersecting; }, { rootMargin: '15% 0px' }).observe(this.box);
-    ScrollTrigger.create({ trigger: this.box, start: 'top 85%', end: 'bottom 5%',
-      onEnter: () => gsap.to(this.rise, { v: 1, duration: 2.2, ease: 'expo.out', overwrite: true }),
-      onEnterBack: () => gsap.to(this.rise, { v: 1, duration: 1.6, ease: 'expo.out', overwrite: true }),
-      onLeave: () => gsap.to(this.rise, { v: 0, duration: 0.9, ease: 'power3.in', overwrite: true }),
-      onLeaveBack: () => gsap.to(this.rise, { v: 0, duration: 0.9, ease: 'power3.in', overwrite: true }) });
+    // the cards rise when the corridor comes on screen and drop only once it
+    // is fully off screen, so they never vanish while you look at them
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (this.rise.v < 1) gsap.to(this.rise, { v: 1, duration: this.rise.v > 0 ? 1.4 : 2.2, ease: 'expo.out', overwrite: true }); }
+      else gsap.to(this.rise, { v: 0, duration: 0.3, overwrite: true });
+    }, { rootMargin: '0px 0px -10% 0px' }).observe(this.box);
     if (reduced) this.rise.v = 1;
     gsap.ticker.add((t, dt) => this.update(Math.min(0.05, dt / 1000), t));
   }
@@ -54,7 +55,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=118`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=119`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
