@@ -331,5 +331,6 @@ tick(); setInterval(tick, 30000);
 let curPage = 'home';
 router((name) => { curPage = name; close(); if (name === 'home') requestAnimationFrame(renderHome); if (name === 'analytics') requestAnimationFrame(renderAnalytics); if (name === 'goals') requestAnimationFrame(renderGoals); });
 </script>
+<script defer src="https://squarewoodstudio.com/api/v.js"></script>
 </body>
 </html>

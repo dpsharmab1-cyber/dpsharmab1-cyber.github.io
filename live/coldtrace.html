@@ -286,5 +286,6 @@ let cur;
 router((name) => { cur = name; requestAnimationFrame(() => draw[name]()); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 window.addEventListener('themechange', () => cur && draw[cur]());
 </script>
+<script defer src="https://squarewoodstudio.com/api/v.js"></script>
 </body>
 </html>

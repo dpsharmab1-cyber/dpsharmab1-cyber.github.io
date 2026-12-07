@@ -251,5 +251,6 @@ router((name) => { if (name !== 'scan') $('#sheet').classList.remove('open'); })
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() % 12 + ':' + String(d.getMinutes()).padStart(2, '0'); };
 tick(); setInterval(tick, 30000);
 </script>
+<script defer src="https://squarewoodstudio.com/api/v.js"></script>
 </body>
 </html>
