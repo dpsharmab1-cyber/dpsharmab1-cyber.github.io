@@ -2,7 +2,7 @@
 // behind it and the projects that show it; under them the toolbox, where a
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
-import { PROJECTS } from './data.js?v=117';
+import { PROJECTS } from './data.js?v=118';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],
@@ -18,6 +18,20 @@ const TOOLS = {
   ai: ['AI design tools', 'Faster concepts, variations and clean-ups in the workflow.'],
 };
 
+// a small drawing per tool, showing what it is used for (no vendor logos)
+const ART = {
+  figma: '<rect class="w" x="6" y="8" width="40" height="32" rx="3"/><g class="tbf-frame"><rect class="r" x="13" y="15" width="16" height="12" rx="1.5"/><circle class="fr" cx="13" cy="15" r="1.6"/><circle class="fr" cx="29" cy="27" r="1.6"/></g><path class="tbf-cur fw" d="M30 28l9 3.5-3.8 1.3-1.3 3.8z"/>',
+  photoshop: '<rect class="w tbl l3" x="12" y="10" width="30" height="22" rx="2"/><rect class="w tbl l2" x="9" y="14" width="30" height="22" rx="2"/><rect class="fg tbl" x="6" y="18" width="30" height="22" rx="2"/><path class="r tbd" pathLength="1" d="M10 33c5-7 9 2 14-5s8 0 10-4"/>',
+  illustrator: '<path class="r tbd" pathLength="1" d="M8 38C14 10 38 42 44 14"/><path class="w" d="M8 38l8-16M44 14l-9 14"/><rect class="fw tbp" x="6" y="36" width="4" height="4"/><rect class="fw tbp p2" x="42" y="12" width="4" height="4"/><circle class="fr tbp p3" cx="16" cy="22" r="2"/><circle class="fr tbp p4" cx="35" cy="28" r="2"/>',
+  indesign: '<rect class="w" x="7" y="8" width="38" height="36" rx="2"/><path class="w" d="M26 12v28"/><g class="r"><path class="tbt" d="M11 14h11"/><path class="tbt" style="animation-delay:.15s" d="M11 19h11"/><path class="tbt" style="animation-delay:.3s" d="M11 24h8"/><path class="tbt" style="animation-delay:.45s" d="M30 14h11"/><path class="tbt" style="animation-delay:.6s" d="M30 19h11"/><path class="tbt" style="animation-delay:.75s" d="M30 24h11"/></g><rect class="fg" x="11" y="29" width="11" height="10" rx="1"/>',
+  blender: '<g class="tbs"><path class="w" d="M26 8l15 8v18l-15 8-15-8V16z"/><path class="w" d="M11 16l15 8 15-8M26 24v18"/><path class="r" d="M26 8v16M11 34l15-10 15 10" stroke-dasharray="2 3"/></g>',
+  spine: '<circle class="w" cx="20" cy="12" r="5"/><path class="w" d="M20 17v14M20 31l-6 12M20 31l6 12"/><g class="tbb1"><path class="r" d="M20 21l14 1"/><circle class="fr" cx="20" cy="21" r="2"/><g class="tbb2"><path class="r" d="M34 22l9-6"/><circle class="fr" cx="34" cy="22" r="2"/></g></g>',
+  canva: '<rect class="fg" x="8" y="12" width="22" height="28" rx="3"/><g class="tbc"><rect class="fw" x="16" y="9" width="22" height="28" rx="3"/><rect class="fr" x="19" y="13" width="16" height="9" rx="1.5"/><path class="r" d="M20 27h14M20 31h9" stroke="#0d0b0c"/></g>',
+  corel: '<path class="w" d="M10 36c2-14 10-24 22-26 6 8 10 16 10 26z"/><circle class="fr tbp" cx="10" cy="36" r="2.2"/><circle class="fr tbp p2" cx="32" cy="10" r="2.2"/><circle class="fr tbp p3" cx="42" cy="36" r="2.2"/><path class="r" d="M18 42h16" stroke-dasharray="2 3"/>',
+  wordpress: '<rect class="w" x="8" y="6" width="36" height="40" rx="3"/><rect class="fr tbk" x="12" y="11" width="28" height="7" rx="1.5"/><rect class="fw tbk k2" x="12" y="21" width="13" height="10" rx="1.5"/><rect class="fw tbk k2" x="27" y="21" width="13" height="10" rx="1.5"/><rect class="fg tbk k3" x="12" y="34" width="28" height="7" rx="1.5"/>',
+  woocommerce: '<path class="w" d="M6 12h6l5 20h22l4-14H14"/><circle class="w" cx="20" cy="39" r="3"/><circle class="w" cx="36" cy="39" r="3"/><rect class="fr tbk" x="21" y="18" width="7" height="8" rx="1"/><rect class="fw tbk k2" x="30" y="19" width="6" height="7" rx="1"/>',
+  ai: '<path class="fr tbp" d="M18 10l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path class="fw tbp p2" d="M37 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="fw tbp p3" d="M38 8l1.4 3.6L43 13l-3.6 1.4L38 18l-1.4-3.6L33 13l3.6-1.4z"/>',
+};
 const SKILLS = [
   { k: 'ui', name: 'UI / UX Design', line: 'Dashboards · Apps · Prototypes',
     desc: 'User-centred web and app interfaces, built around clear flows and high engagement.',
@@ -80,9 +94,10 @@ export function Skills(app) {
   tb.innerHTML = `
     <div class="tb-head"><h3 class="t-anton">Toolbox</h3><p class="tb-note" aria-live="polite">Pick a tool to see where I use it.</p></div>
     <ul class="tb-grid">${Object.entries(TOOLS).map(([k, [n, d]]) => `
-      <li><button class="tb-tool" type="button" data-tool="${k}" aria-pressed="false"><b>${n}</b><span>${d}</span></button></li>`).join('')}
+      <li><button class="tb-tool" type="button" data-tool="${k}" aria-pressed="false"><i class="tb-art" aria-hidden="true"><svg viewBox="0 0 52 52">${ART[k] || ''}</svg></i><b>${n}</b><span>${d}</span></button></li>`).join('')}
     </ul>`;
 
+  new IntersectionObserver(([e]) => tb.classList.toggle('in-view', e.isIntersecting), { rootMargin: '0px 0px -10% 0px' }).observe(tb);
   const tabs = [...box.querySelectorAll('.sk-tab')], panels = [...box.querySelectorAll('.sk-panel')];
   const note = tb.querySelector('.tb-note'), tiles = [...tb.querySelectorAll('.tb-tool')];
   const show = (k, focus) => {

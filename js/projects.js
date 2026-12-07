@@ -5,7 +5,7 @@
 // at rest. Drag, swipe, use the arrows or the arrow keys; click a side card
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=117';
+import { PROJECTS } from './data.js?v=118';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -54,7 +54,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=117`;
+    const src = `assets/posters-2027/${POSTER[i]}.svg?v=118`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');

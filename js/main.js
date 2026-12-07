@@ -2,8 +2,9 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=117';
-import { Skills } from './skills.js?v=117';
+import { Cards, Grid } from './projects.js?v=118';
+import { Skills } from './skills.js?v=118';
+import { BlackHole } from './blackhole.js?v=118';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -31,6 +32,8 @@ app.docY = docY;
 class Sky {
   constructor(c) {
     this.c = c; this.g = c.getContext('2d'); this.alpha = 0; this.shoot = null; this.next = 4;
+    this.mx = 0; this.my = 0; this.ox = 0; this.oy = 0;
+    if (fine && !reduced) addEventListener('pointermove', (e) => { this.mx = e.clientX / innerWidth - 0.5; this.my = e.clientY / innerHeight - 0.5; }, { passive: true });
     this.resize(); addEventListener('resize', () => this.resize());
   }
   resize() {
@@ -46,14 +49,15 @@ class Sky {
     const ds = this.last == null ? 0 : scroll - this.last; this.last = scroll;
     g.clearRect(0, 0, W, H);
     if (this.alpha < 0.01) return;
+    this.ox += (this.mx * -24 - this.ox) * 0.04; this.oy += (this.my * -16 - this.oy) * 0.04;
     for (const s of this.s) {
       s.y -= ds * (0.04 + s.z * 0.12); s.x += dt * (1 + s.z * 3);
       if (s.y < -4) s.y += H + 8; else if (s.y > H + 4) s.y -= H + 8;
       if (s.x > W + 4) s.x -= W + 8;
       const tw = 0.45 + 0.55 * Math.sin(t * s.sp + s.p) ** 2;
       g.globalAlpha = this.alpha * tw * (0.35 + s.z * 0.65);
-      g.fillStyle = s.warm ? '#ffe0b5' : '#fff';
-      g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
+      g.fillStyle = s.warm ? '#ff8a80' : '#fff';
+      g.beginPath(); g.arc(s.x + this.ox * s.z, s.y + this.oy * s.z, s.r, 0, 6.283); g.fill();
     }
     this.next -= dt;
     if (!this.shoot && this.next <= 0 && !reduced) this.shoot = { x: Math.random() * W * 0.6, y: H * 0.25 + Math.random() * H * 0.4, life: 0, len: 120 + Math.random() * 120 };
@@ -62,7 +66,7 @@ class Sky {
       const k = sh.life / 1.3, x = sh.x + k * 380, y = sh.y - k * 160;
       const tx = x - sh.len, ty = y + sh.len * 0.42;
       const grad = g.createLinearGradient(x, y, tx, ty);
-      grad.addColorStop(0, 'rgba(255,224,181,.95)'); grad.addColorStop(1, 'rgba(255,224,181,0)');
+      grad.addColorStop(0, 'rgba(255, 255, 255,.95)'); grad.addColorStop(1, 'rgba(255, 255, 255,0)');
       g.globalAlpha = this.alpha * Math.sin(Math.min(1, k) * Math.PI);
       g.strokeStyle = grad; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 1.6, 0, 6.283); g.fill();
@@ -75,16 +79,27 @@ const sky = new Sky($('#sky'));
 gsap.ticker.add((t, dt) => sky.frame(t, Math.min(0.05, dt / 1000), lenis.animatedScroll || scrollY));
 
 // ---------------------------------------------------------------- reveals (once)
+// every reveal is also swept by a timer: if its trigger is on screen and it has
+// not played (fast scroll, hidden tab), it plays, so no text stays half hidden
+const pending = new Set();
+const once = (trigger, start, play) => {
+  const item = { trigger: typeof trigger === 'string' ? $(trigger) : trigger, play };
+  const go = () => { if (!pending.has(item)) return; pending.delete(item); play(); };
+  pending.add(item);
+  ScrollTrigger.create({ trigger, start, once: true, onEnter: go });
+  item.go = go;
+};
+setInterval(() => { for (const it of [...pending]) { const r = it.trigger?.getBoundingClientRect(); if (!it.trigger?.isConnected || (r && r.top < innerHeight * 0.98 && r.bottom > -innerHeight)) it.go(); } }, 700);
 function rise(targets, trigger, { stagger = 0.03, duration = 1.25, start = 'top 85%', from = 110 } = {}) {
   if (!targets?.length) return;
   if (reduced) return;
   gsap.set(targets, { yPercent: from, opacity: 0 });
-  ScrollTrigger.create({ trigger, start, once: true, onEnter: () => gsap.to(targets, { yPercent: 0, opacity: 1, duration, ease: 'expo.out', stagger }) });
+  once(trigger, start, () => gsap.to(targets, { yPercent: 0, opacity: 1, duration, ease: 'expo.out', stagger }));
 }
 function pops(targets, trigger, { start = 'top 88%', stagger = 0.06 } = {}) {
   if (!targets?.length || reduced) return;
   gsap.set(targets, { y: 34, opacity: 0 });
-  ScrollTrigger.create({ trigger, start, once: true, onEnter: () => gsap.to(targets, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger }) });
+  once(trigger, start, () => gsap.to(targets, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger }));
 }
 const split = (el, type) => {
   const s = SplitText.create(el, type === 'chars' ? { type: 'chars,lines', mask: 'lines', linesClass: 'split-line', charsClass: 'split-char' }
@@ -176,11 +191,14 @@ class Orbits {
     const NS = 'http://www.w3.org/2000/svg';
     const el = (n, a, p = this.svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
     const defs = el('defs', {});
-    const grads = { red: ['#ff8a6a', '#e01a00', '#4a0000'], cream: ['#fff6e6', '#e8c79a', '#6e5032'], teal: ['#cdeef0', '#4f8f98', '#12343a'], slate: ['#d9d4cc', '#7d776f', '#2a2723'], ember: ['#ffc38a', '#c4561c', '#3d1203'] };
+    const grads = { red: ['#ff6a5c', '#e01a00', '#4a0000'], cream: ['#ffffff', '#d6d6d6', '#4a4a4a'], teal: ['#f2f2f2', '#9a9a9a', '#2a2a2a'], slate: ['#d9d9d9', '#777777', '#222222'], ember: ['#ff8a80', '#b00000', '#2a0000'] };
     for (const [k, [a, b, c]] of Object.entries(grads)) {
       const g = el('radialGradient', { id: `orb-${k}`, cx: '35%', cy: '30%', r: '75%' }, defs);
       el('stop', { offset: '0', 'stop-color': a }, g); el('stop', { offset: '.6', 'stop-color': b }, g); el('stop', { offset: '1', 'stop-color': c }, g);
     }
+    // the moon's shadow: lit on the side facing Saturn, dark on the far side
+    const sh = el('radialGradient', { id: 'orb-shade', cx: '18%', cy: '50%', r: '95%' }, defs);
+    el('stop', { offset: '.35', 'stop-color': '#000', 'stop-opacity': '0' }, sh); el('stop', { offset: '1', 'stop-color': '#000', 'stop-opacity': '.85' }, sh);
     this.back = el('g', {}); this.lines = el('g', { class: 'orb-lines' }, this.back);
     this.front = document.createElementNS(NS, 'svg'); this.front.setAttribute('class', 'orbits orbits-front'); this.front.setAttribute('aria-hidden', 'true');
     this.box.append(this.front);
@@ -196,8 +214,9 @@ class Orbits {
     for (const o of this.orbits) {
       o.line = el('ellipse', { class: 'orb-line' }, this.lines);
       o.g = el('g', { class: 'orb-planet' });
-      if (o.ring) o.ringEl = el('ellipse', { fill: 'none', stroke: 'rgba(255,224,181,.55)', 'stroke-width': 1.2 }, o.g);
+      if (o.ring) o.ringEl = el('ellipse', { fill: 'none', stroke: 'rgba(255, 255, 255,.55)', 'stroke-width': 1.2 }, o.g);
       o.body = el('circle', { fill: `url(#orb-${o.c})` }, o.g);
+      o.shade = el('circle', { fill: 'url(#orb-shade)' }, o.g);
     }
     this.size(); addEventListener('resize', () => this.size());
     new IntersectionObserver(([e]) => { this.on = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(this.box);
@@ -211,7 +230,7 @@ class Orbits {
     for (const o of this.orbits) {
       o.rx = R * o.r; o.ry = o.rx * o.k; o.pr = Math.max(3, R * o.size);
       Object.entries({ cx: this.cx, cy: this.cy, rx: o.rx, ry: o.ry, transform: `rotate(${this.tilt} ${this.cx} ${this.cy})` }).forEach(([k, v]) => o.line.setAttribute(k, v));
-      o.body.setAttribute('r', o.pr);
+      o.body.setAttribute('r', o.pr); o.shade.setAttribute('r', o.pr);
       if (o.ringEl) { o.ringEl.setAttribute('rx', o.pr * 2.1); o.ringEl.setAttribute('ry', o.pr * 0.55); o.ringEl.setAttribute('transform', 'rotate(-18)'); }
     }
     this.frame(this.t || 0);
@@ -220,10 +239,15 @@ class Orbits {
     this.t = t;
     const tr = (this.tilt * Math.PI) / 180, c = Math.cos(tr), s = Math.sin(tr);
     for (const o of this.orbits) {
-      const a = o.a + (t / 60) * o.sp * Math.PI * 2;
+      const a = o.a + (t / 60) * o.sp * 0.45 * Math.PI * 2;
       const x = Math.cos(a) * o.rx, y = Math.sin(a) * o.ry;
       const px = this.cx + x * c - y * s, py = this.cy + x * s + y * c;
-      o.g.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)})`);
+      // nearer = a little bigger and brighter, like a moon swinging round
+      const d = (Math.sin(a) + 1) / 2, sc = 0.72 + d * 0.42;
+      o.g.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(${sc.toFixed(3)})`);
+      o.g.style.opacity = (0.55 + d * 0.45).toFixed(2);
+      const face = (Math.atan2(py - this.cy, px - this.cx) * 180) / Math.PI;
+      o.shade.setAttribute('transform', `rotate(${(face + 180).toFixed(1)})`);
       // near half (sin > 0) in front of Saturn, far half behind it
       const near = Math.sin(a) > 0;
       if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; }
@@ -232,28 +256,28 @@ class Orbits {
 }
 
 // ---------------------------------------------------------------- splash
-function splash(imgs) {
-  const el = $('#splash'), pc = $('.sp-pc', el);
-  if (reduced) $('.sp-sys', el)?.pauseAnimations?.();
-  const shown = { v: 0 }; let done = 0;
-  const total = imgs.length || 1;
-  const step = () => { done++; };
-  imgs.forEach((im) => { if (im.complete) step(); else { im.addEventListener('load', step, { once: true }); im.addEventListener('error', step, { once: true }); } });
+function splash(bh) {
+  const el = $('#splash'), pc = $('.sp-pc', el), hole = $('.sp-hole', el);
+  el.style.setProperty('--spR', `${Math.round(bh.R * 2)}px`);
+  const shown = { v: 0 };
   return new Promise((res) => {
     const t0 = performance.now();
     const tick = () => {
-      const goal = Math.min(100, (done / total) * 100);
-      shown.v += (goal - shown.v) * 0.12;
+      const goal = Math.min(100, ((performance.now() - t0) / 1500) * 100);
+      shown.v += (goal - shown.v) * 0.14;
       if (goal >= 100 && shown.v > 99.4) shown.v = 100;
       pc.textContent = Math.round(shown.v);
       el.style.setProperty('--p', shown.v.toFixed(1));
-      if ((shown.v >= 100 && performance.now() - t0 > 1100) || performance.now() - t0 > 7000) {
+      if (shown.v >= 100 || performance.now() - t0 > 6000) {
         gsap.ticker.remove(tick);
+        // the ring flares, the words go, the page shows through round the core
         gsap.timeline({ onComplete: () => el.remove() })
-          .to('.sp-name, .sp-sub', { y: -16, opacity: 0, filter: 'blur(8px)', duration: 0.6, ease: 'power3.in', stagger: 0.05 }, 0)
-          .to('.sp-orb', { scale: 1.6, opacity: 0, filter: 'blur(10px)', duration: 0.9, ease: 'power3.in' }, 0.1)
-          .add(res, 0.55)
-          .to(el, { clipPath: 'circle(0% at 50% 50%)', duration: 1.3, ease: 'expo.inOut' }, 0.45);
+          .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0)
+          .to('.sp-hole .sp-ring', { scale: 1.25, opacity: 0, duration: 0.7, ease: 'power3.in' }, 0.15)
+          .add(() => { bh.core = true; }, 0.5)
+          .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 0.5, ease: 'power1.out' }, 0.55)
+          .set(hole, { opacity: 0 }, 1.0)
+          .add(res, 0.6);
       }
     };
     gsap.ticker.add(tick);
@@ -263,8 +287,15 @@ function splash(imgs) {
 // ---------------------------------------------------------------- build
 async function boot() {
   try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('600 20px Montserrat'), document.fonts.ready]); } catch (e) {}
-  const planet = $('.hero-planet'), saturn = $('.saturn');
-  await splash([planet]);
+  const saturn = $('.saturn');
+  const bh = (app.bh = new BlackHole($('#bh')));
+  gsap.ticker.add((t) => bh.frame(t));
+  if (fine && !reduced) addEventListener('pointermove', (e) => { bh.px = e.clientX / innerWidth - 0.5; bh.py = e.clientY / innerHeight - 0.5; }, { passive: true });
+  if (!reduced) {
+    gsap.set('.pf-l > span', { yPercent: 110 });
+    gsap.set('#landing .h-role, #landing .h-cta, #landing .h-rest, #nav', { y: 22, opacity: 0 });
+  }
+  await splash(bh);
 
   // the footer emblem: two mantra rings turning against each other round the star
   try {
@@ -289,23 +320,24 @@ async function boot() {
   const lines = $$('[data-reveal="lines"]').map((el) => [el, split(el, 'lines')]);
   const heads = $$('[data-split]').map((el) => [el, split(el, 'chars')]);
 
-  // the landing: the red-ringed world swings in, the title rises, the rest follows
-  if (!reduced) {
-    gsap.set('.pf-l > span', { yPercent: 105 });
-    gsap.set('#landing .pop', { y: 24, opacity: 0 });
-    gsap.set(planet, { opacity: 0, scale: 0.92, rotation: -8, transformOrigin: '62% 42%' });
-  }
+  // the landing, in order: the black hole stretches corner to corner, then the
+  // title, the role line, the buttons, then everything else
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to(sky, { alpha: 1, duration: 2.4, ease: 'power1.out' }, 0);
-  if (!reduced) {
-    tl.to(planet, { opacity: 1, scale: 1, rotation: 0, duration: 2.6, ease: 'power3.out' }, 0.1)
-      .to('.pf-l > span', { yPercent: 0, duration: 1.5, stagger: 0.08 }, 0.35)
-      .to('#landing .pop', { y: 0, opacity: 1, duration: 1.2, stagger: 0.07 }, 0.9);
-    // the worlds float, sway and drift with the scroll
-    gsap.to(planet, { y: '+=14', duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.7 });
-    gsap.to(planet, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '#landing', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.fromTo(saturn, { rotation: -1.2 }, { rotation: 1.2, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  if (reduced) { bh.core = true; bh.grow = 1; }
+  else {
+    tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
+      .to('.pf-l > span', { yPercent: 0, duration: 1.4, stagger: 0.1 }, 0.9)
+      .to('#landing .h-role', { y: 0, opacity: 1, duration: 1.1 }, 1.45)
+      .to('#landing .h-cta', { y: 0, opacity: 1, duration: 1.1 }, 1.7)
+      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.05, clearProps: 'transform' }, 1.95);
+    gsap.fromTo(saturn, { y: -6 }, { y: 6, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.fromTo(saturn, { yPercent: 10, scale: 0.94 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '#work', start: 'top bottom', end: 'bottom top', scrub: true } });
+    // scroll: fly into the black hole; About comes out of it
+    const zin = gsap.timeline({ scrollTrigger: { trigger: '#landing', start: 'top top', end: '+=90%', pin: true, scrub: 0.6, anticipatePin: 1, onRefresh: () => measure() } });
+    zin.to(bh, { zoom: () => (bh.D / bh.R) * 1.35, ease: 'power2.in', duration: 1 }, 0)
+      .to('#landing .hero-grid, #landing .scroll-cue', { scale: 1.35, opacity: 0, filter: 'blur(6px)', ease: 'power2.in', duration: 0.55 }, 0);
+    gsap.fromTo('#about .about-grid', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '#about', start: 'top 95%', end: 'top 35%', scrub: 0.6 } });
   }
   tl.add(() => { root.classList.remove('is-loading'); lenis.start(); measure(); app.afterIntro?.(); }, 0.6);
 
