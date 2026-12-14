@@ -2,9 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=119';
-import { Skills } from './skills.js?v=119';
-import { BlackHole } from './blackhole.js?v=119';
+import { Cards, Grid } from './projects.js?v=120';
+import { Skills } from './skills.js?v=120';
+import { BlackHole } from './blackhole.js?v=120';
+import { BlackHoleGL } from './blackhole-gl.js?v=120';
+import { Cursor } from './cursor.js?v=120';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -162,24 +164,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------- cursor
-class Cursor {
-  constructor() {
-    this.el = $('.cursor'); this.dot = $('.cursor-dot'); this.ring = $('.cursor-ring'); this.lab = $('.cursor-label');
-    this.x = this.y = this.rx = this.ry = -100;
-    if (!fine || reduced) return;
-    root.classList.add('has-cursor');
-    addEventListener('pointermove', (e) => { this.x = e.clientX; this.y = e.clientY; }, { passive: true });
-    const hot = 'a, button, .chips li, input, textarea';
-    document.addEventListener('pointerover', (e) => { if (!this.forced && e.target.closest(hot)) this.el.classList.add('is-link'); });
-    document.addEventListener('pointerout', (e) => { if (e.target.closest(hot)) this.el.classList.remove('is-link'); });
-    gsap.ticker.add(() => {
-      this.rx += (this.x - this.rx) * 0.16; this.ry += (this.y - this.ry) * 0.16;
-      this.dot.style.transform = `translate3d(${this.x}px,${this.y}px,0)`;
-      this.ring.style.transform = `translate3d(${this.rx}px,${this.ry}px,0)`;
-    });
-  }
-  state(kind, label = '') { this.forced = !!kind; this.el.classList.toggle('is-big', kind === 'big'); this.el.classList.remove('is-link'); this.lab.textContent = label; }
-}
+// a pocket black hole that pulls in its own dust (js/cursor.js)
 app.cursor = new Cursor();
 
 // ---------------------------------------------------------------- the solar system round Saturn
@@ -329,9 +314,21 @@ function splash(bh) {
       if (goal >= 100 && shown.v > 99.4) shown.v = 100;
       pc.textContent = Math.round(shown.v);
       el.style.setProperty('--p', shown.v.toFixed(1));
+      if (bh.gl && !reduced) bh.dust.gather = shown.v / 100;   // dust spirals in as the count runs
       if (shown.v >= 100 || performance.now() - t0 > 6000) {
         gsap.ticker.remove(tick);
         // the ring flares, the words go, the page shows through round the core
+        if (bh.gl) {
+          // the hole forms: its mass switches on, the stars bend round it, the dust ring fades into the photon ring
+          const tl = gsap.timeline({ onComplete: () => el.remove() })
+            .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0);
+          if (reduced) { bh.mass = 1; bh.ring = 1; bh.dust.land = 1; tl.add(res, 0.3); }
+          else tl.to(bh, { mass: 1, duration: 1.5, ease: 'power3.out' }, 0.1)
+            .to(bh, { ring: 1, duration: 1.2, ease: 'power2.out' }, 0.35)
+            .to(bh.dust, { land: 1, duration: 1, ease: 'power2.in' }, 0.6)
+            .add(res, 0.9);
+          return;
+        }
         gsap.timeline({ onComplete: () => el.remove() })
           .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0)
           .to('.sp-hole .sp-ring', { scale: 1.25, opacity: 0, duration: 0.7, ease: 'power3.in' }, 0.15)
@@ -349,7 +346,11 @@ function splash(bh) {
 async function boot() {
   try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('600 20px Montserrat'), document.fonts.ready]); } catch (e) {}
   const saturn = $('.saturn');
-  const bh = (app.bh = new BlackHole($('#bh')));
+  // the ray-traced hole; the flat one if this browser can't run WebGL
+  let bh;
+  try { bh = new BlackHoleGL($('#bh'), $('#bh-dust')); root.classList.add('gl'); }
+  catch (e) { const c = $('#bh').cloneNode(); $('#bh').replaceWith(c); $('#bh-dust')?.remove(); bh = new BlackHole(c); }
+  app.bh = bh;
   gsap.ticker.add((t) => bh.frame(t));
   if (fine && !reduced) addEventListener('pointermove', (e) => { bh.px = e.clientX / innerWidth - 0.5; bh.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   if (!reduced) {
@@ -386,7 +387,7 @@ async function boot() {
   // title, the role line, the buttons, then everything else
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to(sky, { alpha: 1, duration: 2.4, ease: 'power1.out' }, 0);
-  if (reduced) { bh.core = true; bh.grow = 1; }
+  if (reduced) { bh.core = true; bh.grow = 1; bh.mass = 1; bh.ring = 1; }
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
       .to('.pf-c > span', { yPercent: 0, duration: 1.5, stagger: 0.06 }, 1.0)
