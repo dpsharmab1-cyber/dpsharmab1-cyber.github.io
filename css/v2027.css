@@ -448,3 +448,8 @@
 html.gl .splash { background: transparent; }
 html.gl .sp-hole { background: transparent; box-shadow: none; }
 html.gl .sp-hole .sp-ring { display: none; }
+
+/* What I do: the particle emblem (js/sk-morph.js) replaces the CSS planet */
+.sk.has-morph .sk-orbit { display: none; }
+.sk-morph { position: absolute; top: 0; right: 0; width: min(42%, 300px); aspect-ratio: 1; pointer-events: none; z-index: 1; border-top-right-radius: 28px; }
+@media (max-width: 700px) { .sk-morph { width: 150px; } }

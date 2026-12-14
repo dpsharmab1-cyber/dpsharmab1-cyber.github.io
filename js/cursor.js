@@ -1,23 +1,36 @@
-// The cursor: a pocket black hole (Dec 2026).
-// A small dark core with an ember photon ring and a thin tilted disk turning
-// round it (the landing's black hole, at -45 degrees). Moving it sheds dust,
-// and the core's gravity pulls that dust back and swallows it in spirals.
-// Links make it swell and pull harder; clicks send out a shockwave.
-// On white paper sections it draws in ink and red instead of light.
+// The cursor: a target lock (Dec 2026), from the Tracking boxes asset.
+// A small red dot sits exactly on the pointer; four corner brackets follow it
+// with a little weight. Over a link or button the brackets let go of the dot
+// and lock onto the element's own edges. A click pinches them in.
+// On white paper sections it draws in ink instead of white.
 //
 // Same API as before: state(kind, label) with kind 'big' (the round red
 // "View"-style button over project cards) or '' to go back to normal.
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOT = 'a, button, .chips li, input, textarea, label, [role="button"]';
-const TILT = -Math.PI / 4;
+const mix = (a, b, t) => a + (b - a) * t;
+// is the first solid background behind this element a light one? (cached per element)
+const seen = new WeakMap();
+function light(el) {
+  if (!el || el.nodeType !== 1) return false;
+  if (seen.has(el)) return seen.get(el);
+  let v = false;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
+    if (m && (m[3] === undefined || +m[3] > 0.5)) { v = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 150; break; }
+  }
+  seen.set(el, v);
+  return v;
+}
 
 export class Cursor {
   constructor() {
     this.el = document.querySelector('.cursor'); this.lab = document.querySelector('.cursor-label');
-    this.x = this.y = this.cx = this.cy = -200; this.vx = this.vy = 0;
-    this.r = 5; this.link = false; this.kind = ''; this.paper = false; this.seen = false;
-    this.dust = []; this.waves = []; this.spin = 0;
+    this.x = this.y = -200; this.seen = false; this.kind = ''; this.paper = false;
+    this.hot = null; this.pinch = 0; this.dr = 3;
+    // the box: centre, half width, half height
+    this.b = { x: -200, y: -200, w: 11, h: 11 };
     if (!fine || reduced || !this.el) return;
     const c = (this.c = document.createElement('canvas'));
     c.className = 'cursor-cv'; c.setAttribute('aria-hidden', 'true');
@@ -27,13 +40,13 @@ export class Cursor {
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       this.x = e.clientX; this.y = e.clientY;
-      if (!this.seen) { this.cx = this.x; this.cy = this.y; this.seen = true; }
-      this.surface(e.target);
+      if (!this.seen) { this.b.x = this.x; this.b.y = this.y; this.seen = true; }
+      this.paper = light(e.target);
     }, { passive: true });
-    document.addEventListener('pointerover', (e) => { if (!this.kind && e.target.closest?.(HOT)) this.link = true; });
-    document.addEventListener('pointerout', (e) => { if (e.target.closest?.(HOT)) this.link = false; });
-    addEventListener('pointerdown', () => this.boom());
-    document.addEventListener('mouseleave', () => { this.seen = false; this.x = this.y = this.cx = this.cy = -200; });
+    document.addEventListener('pointerover', (e) => { const h = e.target.closest?.(HOT); if (h) this.hot = h; });
+    document.addEventListener('pointerout', (e) => { const h = e.target.closest?.(HOT); if (h && h === this.hot && !h.contains(e.relatedTarget)) this.hot = null; });
+    addEventListener('pointerdown', () => { this.pinch = 1; });
+    document.addEventListener('mouseleave', () => { this.seen = false; });
     const loop = () => { this.frame(); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
@@ -42,94 +55,52 @@ export class Cursor {
     this.W = innerWidth; this.H = innerHeight;
     this.c.width = this.W * d; this.c.height = this.H * d; this.g.setTransform(d, 0, 0, d, 0, 0);
   }
-  // white paper sections get ink-coloured dust
-  surface(t) {
-    const s = t.closest?.('[data-surface]');
-    this.paper = !!s && s.dataset.surface === 'paper';
-  }
   state(kind, label = '') {
-    this.kind = kind || ''; this.forced = !!kind; this.link = false;
+    this.kind = kind || ''; this.hot = null;
     this.el.classList.toggle('is-big', kind === 'big');
     this.lab.textContent = label;
   }
-  boom() {
-    this.waves.push({ t: 0 });
-    for (let i = 0; i < 14; i++) {
-      const a = Math.random() * 6.283, s = 2 + Math.random() * 4;
-      this.dust.push({ x: this.cx, y: this.cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, hot: Math.random() < 0.5 });
-    }
-  }
   frame() {
-    const g = this.g, W = this.W, H = this.H;
-    g.clearRect(0, 0, W, H);
+    const g = this.g, b = this.b;
+    g.clearRect(0, 0, this.W, this.H);
     if (!this.seen) return;
-    // follow: quick, with a touch of weight
-    const px = this.cx, py = this.cy;
-    this.cx += (this.x - this.cx) * 0.38; this.cy += (this.y - this.cy) * 0.38;
-    this.vx = this.cx - px; this.vy = this.cy - py;
-    const speed = Math.hypot(this.vx, this.vy);
-    const big = this.kind === 'big', goal = big ? 44 : this.link ? 9 : 5;
-    this.r += (goal - this.r) * 0.16;
-    this.spin += 0.035 + speed * 0.004;
-    // over links on black the disk turns white, so it still shows on the red buttons
-    const r = this.r, ink = this.paper ? '17,17,17' : '255,255,255', ember = this.paper ? '224,0,0' : this.link ? '255,255,255' : '255,74,40';
-
-    // shed dust behind a moving core
-    const n = Math.min(4, speed * 0.25) + (this.link ? 0.35 : 0.08);
-    for (let i = 0; i < n; i++) if (Math.random() < n - i) {
-      const a = Math.random() * 6.283, off = r * (1.6 + Math.random() * 2);
-      this.dust.push({ x: this.cx + Math.cos(a) * off - this.vx * 2, y: this.cy + Math.sin(a) * off - this.vy * 2,
-        vx: -this.vx * 0.25 + (Math.random() - 0.5) * 1.2, vy: -this.vy * 0.25 + (Math.random() - 0.5) * 1.2, life: 0, hot: Math.random() < 0.4 });
+    const big = this.kind === 'big';
+    // where the box wants to be: round the dot, or locked onto the element
+    let tx = this.x, ty = this.y, tw = 11, th = 11, k = 0.3;
+    if (big) { tw = th = 54; k = 0.22; }
+    else if (this.hot?.isConnected) {
+      const r = this.hot.getBoundingClientRect();
+      if (r.width < 520 && r.height < 220) { tx = r.left + r.width / 2; ty = r.top + r.height / 2; tw = r.width / 2 + 6; th = r.height / 2 + 6; k = 0.24; }
     }
-    if (this.dust.length > 160) this.dust.splice(0, this.dust.length - 160);
+    this.pinch *= 0.86;
+    const p = 1 - this.pinch * 0.35;
+    b.x = mix(b.x, tx, k); b.y = mix(b.y, ty, k); b.w = mix(b.w, tw * p, 0.24); b.h = mix(b.h, th * p, 0.24);
+    const locked = !!this.hot && !big, hotLight = locked && light(this.hot);
+    // locked brackets sit just outside the element, so they take the colour of what is round it
+    const around = locked ? light(this.hot.parentElement) : this.paper;
+    const ink = around ? '#111' : '#fff', red = this.paper ? '#e00000' : '#ff2a1f';
 
-    // gravity: pull every grain in, with a sideways swirl so it spirals
-    const G = this.link ? 2.2 : 1.2;
-    g.lineCap = 'round';
-    this.dust = this.dust.filter((p) => {
-      const dx = this.cx - p.x, dy = this.cy - p.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2) + 0.001;
-      const f = Math.min(1.6, (G * 60) / (d2 * 0.02 + 30));
-      p.vx += (dx / d) * f + (-dy / d) * f * 0.55; p.vy += (dy / d) * f + (dx / d) * f * 0.55;
-      p.vx *= 0.9; p.vy *= 0.9;
-      const ox = p.x, oy = p.y; p.x += p.vx; p.y += p.vy; p.life += 1 / 60;
-      if (d < r * 0.9 || p.life > 2.4) return false;
-      const a = Math.min(1, p.life * 4) * Math.min(1, (2.4 - p.life) * 2) * Math.min(1, d / (r * 3));
-      g.globalAlpha = a * 0.9; g.strokeStyle = p.hot ? `rgb(${ember})` : `rgb(${ink})`; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x, p.y); g.stroke();
-      return true;
-    });
-
-    // shockwaves from clicks
-    this.waves = this.waves.filter((w) => {
-      w.t += 1 / 40;
-      g.globalAlpha = (1 - w.t) * 0.7; g.strokeStyle = `rgb(${ember})`; g.lineWidth = 1.2;
-      g.beginPath(); g.arc(this.cx, this.cy, r + w.t * 70, 0, 6.283); g.stroke();
-      return w.t < 1;
-    });
-
-    g.save(); g.translate(this.cx, this.cy);
-    // a faint glow
-    const gl = g.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 4.5);
-    gl.addColorStop(0, `rgba(${ember},${this.paper ? 0.12 : 0.28})`); gl.addColorStop(1, `rgba(${ember},0)`);
-    g.globalAlpha = 1; g.fillStyle = gl; g.fillRect(-r * 5, -r * 5, r * 10, r * 10);
-    // the disk: far half, the core, then the near half crossing in front
-    const disk = (front) => {
-      g.save(); g.rotate(TILT + Math.sin(this.spin * 0.3) * 0.05);
-      const rx = r * (big ? 1.7 : 2.6), ry = rx * 0.26;
-      g.setLineDash([rx * 0.5, rx * 0.22]); g.lineDashOffset = -this.spin * rx * 0.6;
-      g.strokeStyle = `rgb(${ember})`; g.lineWidth = big ? 1.6 : 1.3; g.globalAlpha = 0.95;
-      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); g.stroke();
-      g.setLineDash([]); g.restore();
-    };
-    disk(false);
-    g.globalAlpha = 1; g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
-    g.strokeStyle = `rgb(${ember})`; g.lineWidth = big ? 1.6 : 1.2; g.stroke();
-    // the photon ring's hot crescent, on the side the disk is moving towards
-    g.strokeStyle = this.paper ? '#ff3b30' : '#ffd2c4'; g.lineWidth = 1;
-    g.beginPath(); g.arc(0, 0, r * 1.18, TILT - 0.9, TILT + 0.9); g.stroke();
-    disk(true);
-    g.restore();
+    if (big) {
+      g.globalAlpha = 1; g.fillStyle = red;
+      g.beginPath(); g.arc(this.x, this.y, 44, 0, 6.283); g.fill();
+    }
+    // the brackets: a corner arm grows with the box, but stays short
+    const arm = Math.min(9, Math.max(4, Math.min(b.w, b.h) * 0.55));
+    g.strokeStyle = ink;
+    g.lineWidth = 1.5; g.lineCap = 'square'; g.globalAlpha = 0.95;
+    g.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const X = b.x + sx * b.w, Y = b.y + sy * b.h;
+      g.moveTo(X - sx * arm, Y); g.lineTo(X, Y); g.lineTo(X, Y - sy * arm);
+    }
+    g.stroke();
+    // the dot, always exactly on the pointer
+    this.dr = mix(this.dr, big ? 0 : locked ? 2.2 : 3, 0.25);
+    if (this.dr > 0.3) {
+      g.fillStyle = locked ? (hotLight ? '#111' : '#fff') : red;
+      g.beginPath(); g.arc(this.x, this.y, this.dr, 0, 6.283); g.fill();
+    }
     g.globalAlpha = 1;
-    this.el.style.setProperty('--x', this.cx + 'px'); this.el.style.setProperty('--y', this.cy + 'px');
+    this.el.style.setProperty('--x', this.x + 'px'); this.el.style.setProperty('--y', this.y + 'px');
   }
 }

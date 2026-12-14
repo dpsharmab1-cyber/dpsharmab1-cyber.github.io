@@ -3,6 +3,7 @@
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
 import { PROJECTS } from './data.js?v=119';
+import { SkMorph } from './sk-morph.js?v=121';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],
@@ -136,7 +137,10 @@ export function Skills(app) {
   }
   const tabs = [...box.querySelectorAll('.sk-tab')], panels = [...box.querySelectorAll('.sk-panel')];
   const note = tb.querySelector('.tb-note'), tiles = [...tb.querySelectorAll('.tb-tool')];
+  let morph = null;
+  try { morph = new SkMorph(box.querySelector('.sk-stage'), SKILLS[0].k); box.classList.add('has-morph'); } catch (e) { console.warn('sk morph', e); }
   const show = (k, focus) => {
+    morph?.show(k);
     tabs.forEach((t) => { const on = t.dataset.k === k; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
     panels.forEach((p) => { const on = p.id === `sk-p-${k}`; p.classList.toggle('is-on', on); p.hidden = !on; });
   };
