@@ -2,11 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=121';
-import { Skills } from './skills.js?v=121';
-import { BlackHole } from './blackhole.js?v=121';
-import { BlackHoleGL } from './blackhole-gl.js?v=121';
-import { Cursor } from './cursor.js?v=121';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=122';
+import { Skills } from './skills.js?v=122';
+import { BlackHole } from './blackhole.js?v=122';
+import { BlackHoleGL } from './blackhole-gl.js?v=122';
+import { Cursor } from './cursor.js?v=122';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -203,9 +203,44 @@ class Orbits {
       o.body = el('circle', { fill: `url(#orb-${o.c})` }, o.g);
       o.shade = el('circle', { fill: 'url(#orb-shade)' }, o.g);
     }
+    // the Tracking boxes asset: three moons carry a bracket and a label, a
+    // kind of work and how many projects of it there are
+    const tagged = Object.values(TAGS).flat(), count = (k) => tagged.filter((t) => t === k).length;
+    const name = (k) => FILTERS.find(([f]) => f === k)?.[1] || k;
+    this.hud = el('g', { class: 'orb-hud' }, this.front);
+    this.head = document.querySelector('.work-head');
+    this.hk = reduced ? 1 : 0;
+    [[0, 'ui'], [1, 'brand'], [2, 'print']].forEach(([oi, k], j) => {
+      const o = this.orbits[oi];
+      o.tag = { g: el('g', { class: 'oh' }, this.hud), d: j * 0.18 };
+      o.tag.box = el('path', { class: 'oh-box' }, o.tag.g);
+      o.tag.lead = el('path', { class: 'oh-lead' }, o.tag.g);
+      o.tag.t1 = el('text', { class: 'oh-t1' }, o.tag.g); o.tag.t1.textContent = `${name(k)} · ${String(count(k)).padStart(2, '0')}`;
+      o.tag.t2 = el('text', { class: 'oh-t2' }, o.tag.g);
+    });
     this.size(); addEventListener('resize', () => this.size());
     new IntersectionObserver(([e]) => { this.on = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(this.box);
+    if (!reduced) ScrollTrigger.create({ trigger: '#work', start: 'top 55%', end: 'bottom 35%', onToggle: (st) => gsap.to(this, { hk: st.isActive ? 1 : 0, duration: st.isActive ? 1.6 : 0.6, ease: st.isActive ? 'power2.out' : 'power2.in', overwrite: true }) });
     if (reduced) this.frame(0); else gsap.ticker.add((t) => this.on && this.frame(t));
+  }
+  // brackets snap in from wide to tight round the moon; the label sits off to the side
+  tag(o, x, y, r, a, near) {
+    const T = o.tag, k = Math.min(1, Math.max(0, (this.hk - T.d) / 0.64));
+    const e = 1 - (1 - k) ** 3;
+    const cl = (v) => Math.min(1, Math.max(0, v)), sx = this.sb.left + x, sy = this.sb.top + y;
+    const seen = cl((sx - 60) / 80) * cl((innerWidth - 220 - sx) / 80) * cl((sy - 80) / 60) * (this.hb ? cl((this.hb.top + 30 - sy) / 50) : 1);
+    T.g.style.opacity = (e * seen * (near ? 1 : 0.55)).toFixed(3);
+    if (e <= 0.001) return;
+    const h = r + 7 + (1 - e) * 30, c = Math.min(7, h * 0.5);
+    let d = '';
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = x + sx * h, Y = y + sy * h; d += `M${(X - sx * c).toFixed(1)} ${Y.toFixed(1)}H${X.toFixed(1)}V${(Y - sy * c).toFixed(1)}`; }
+    T.box.setAttribute('d', d);
+    // label to the outside of the orbit, so it never crosses Saturn
+    const side = x >= this.cx ? 1 : -1, lx = x + side * (h + 26), ly = y - h - 6;
+    T.lead.setAttribute('d', `M${(x + side * h).toFixed(1)} ${(y - h).toFixed(1)}L${(lx - side * 4).toFixed(1)} ${ly.toFixed(1)}`);
+    for (const t of [T.t1, T.t2]) { t.setAttribute('x', lx.toFixed(1)); t.setAttribute('text-anchor', side > 0 ? 'start' : 'end'); }
+    T.t1.setAttribute('y', (ly + 3).toFixed(1)); T.t2.setAttribute('y', (ly + 16).toFixed(1));
+    T.t2.textContent = `θ ${(((a * 180) / Math.PI) % 360 + 360) % 360 | 0}°`.padEnd(6) + `  r ${(o.r).toFixed(2)}`;
   }
   size() {
     const W = this.svg.clientWidth || this.box.clientWidth, H = this.svg.clientHeight || this.box.clientHeight;
@@ -222,6 +257,9 @@ class Orbits {
   }
   frame(t) {
     this.t = t;
+    // where the svg and the title are on screen, so a label hides when its moon is
+    // off screen or passing behind the title
+    this.sb = this.front.getBoundingClientRect(); this.hb = this.head?.getBoundingClientRect();
     const tr = (this.tilt * Math.PI) / 180, c = Math.cos(tr), s = Math.sin(tr);
     for (const o of this.orbits) {
       const a = o.a + (t / 60) * o.sp * 0.45 * Math.PI * 2;
@@ -235,7 +273,8 @@ class Orbits {
       o.shade.setAttribute('transform', `rotate(${(face + 180).toFixed(1)})`);
       // near half (sin > 0) in front of Saturn, far half behind it
       const near = Math.sin(a) > 0;
-      if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; }
+      if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; if (this.hud) this.front.append(this.hud); }
+      if (o.tag) this.tag(o, px, py, o.pr * sc, a, near);
     }
   }
 }

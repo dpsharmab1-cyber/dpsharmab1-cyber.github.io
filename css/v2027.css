@@ -453,3 +453,23 @@ html.gl .sp-hole .sp-ring { display: none; }
 .sk.has-morph .sk-orbit { display: none; }
 .sk-morph { position: absolute; top: 0; right: 0; width: min(42%, 300px); aspect-ratio: 1; pointer-events: none; z-index: 1; border-top-right-radius: 28px; }
 @media (max-width: 700px) { .sk-morph { width: 150px; } }
+
+/* Work: the corridor's lock-on brackets (Tracking boxes asset, js/projects.js) */
+.cards-lock { position: absolute; left: 0; top: 0; width: var(--lw, 0); height: var(--lh, 0); transform: translate(var(--lx, 0), var(--ly, 0)); opacity: var(--lk, 0); pointer-events: none; z-index: 400; }
+.cards-lock i { position: absolute; width: 22px; height: 22px; border: 0 solid #111; }
+.cards-lock i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
+.cards-lock i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
+.cards-lock i:nth-child(3) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+.cards-lock i:nth-child(4) { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
+.cards-lock b { position: absolute; font: 600 10px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
+.cl-tag { left: 0; top: -18px; color: var(--muted-ink); }
+.cl-tag span { color: var(--red); margin-left: .4em; }
+.cl-go { right: 0; bottom: -18px; color: var(--muted-ink); }
+@media (max-width: 760px) { .cards-lock b { display: none; } .cards-lock i { width: 16px; height: 16px; } }
+/* Work: tracking brackets on three moons (Orbits in js/main.js) */
+.orb-hud { pointer-events: none; }
+.oh-box, .oh-lead { fill: none; stroke: #fff; stroke-width: 1.3; }
+.oh-lead { stroke-width: .8; opacity: .55; }
+.oh-t1 { font: 600 11px/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; fill: #fff; }
+.oh-t2 { font: 500 9px/1 var(--font-body); letter-spacing: .12em; fill: rgba(255, 255, 255, .6); }
+@media (max-width: 700px) { .oh-t2 { display: none; } .oh-t1 { font-size: 9px; } }
