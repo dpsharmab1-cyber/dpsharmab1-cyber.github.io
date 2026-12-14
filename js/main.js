@@ -7,6 +7,7 @@ import { Skills } from './skills.js?v=120';
 import { BlackHole } from './blackhole.js?v=120';
 import { BlackHoleGL } from './blackhole-gl.js?v=120';
 import { Cursor } from './cursor.js?v=120';
+import { aboutFx } from './about-fx.js?v=120';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -403,6 +404,7 @@ async function boot() {
   tl.add(() => { root.classList.remove('is-loading'); lenis.start(); measure(); app.afterIntro?.(); }, 0.6);
 
   aboutName();
+  try { app.aboutFx = aboutFx({ gsap, reduced, fine }); } catch (e) { console.warn('about fx', e); }
   // About: the words light up one by one as you read down
   $$('[data-scrub]').forEach((el) => {
     const w = split(el, 'words');
