@@ -2,11 +2,13 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=122';
-import { Skills } from './skills.js?v=122';
-import { BlackHole } from './blackhole.js?v=122';
-import { BlackHoleGL } from './blackhole-gl.js?v=122';
-import { Cursor } from './cursor.js?v=122';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=124';
+import { Skills } from './skills.js?v=124';
+import { BlackHole } from './blackhole.js?v=124';
+import { BlackHoleGL } from './blackhole-gl.js?v=124';
+import { Cursor } from './cursor.js?v=124';
+import { FooterSky } from './footer-sky.js?v=124';
+import { AboutLab } from './about-lab.js?v=124';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -139,8 +141,11 @@ gsap.ticker.add(() => {
   if (on !== app.onPaper) { app.onPaper = on; nav.classList.toggle('on-paper', on); }
 });
 let lastY = 0;
+// at the top of the page the nav is only the name; Contact and Resume wait for a scroll
+root.classList.toggle('at-top', scrollY < 60);
 lenis.on('scroll', (l) => {
   const y = l.animatedScroll, d = y - lastY;
+  root.classList.toggle('at-top', y < 60);
   if (Math.abs(d) > 8) { nav.classList.toggle('is-tucked', d > 0 && y > innerHeight * 0.8); lastY = y; }
 });
 const burger = $('.nav-burger'), menu = $('#menu');
@@ -283,14 +288,17 @@ class Orbits {
 // PORTFOLIO set edge to edge: the size is worked out from the real width, and
 // near the pointer the letters lift a little, like a slow wave
 function fitWord() {
-  const w = $('.pf-word'), row = $('.pf-row');
+  const w = $('.pf-word');
   if (!w) return;
+  // the letters at 60% of the size that would fill the width, spread out to
+  // nearly the full width, so each one stands well apart from the next
   const fit = () => {
     w.style.fontSize = '100px';
     const room = w.parentElement.clientWidth;
-    const f = Math.floor((100 * room / w.getBoundingClientRect().width) * 0.995);
+    const natural = $$('.pf-c', w).reduce((a, el) => a + el.getBoundingClientRect().width, 0);
+    const f = Math.floor((100 * room / natural) * 0.6);
     w.style.fontSize = f + 'px';
-    row.style.setProperty('--pf', f + 'px');
+    w.style.setProperty('--pfw', Math.round(room * (innerWidth < 700 ? 0.96 : 0.92)) + 'px');
   };
   fit(); addEventListener('resize', fit);
   if (!fine || reduced) return;
@@ -341,44 +349,50 @@ function aboutName() {
 
 // ---------------------------------------------------------------- splash
 function splash(bh) {
-  const el = $('#splash'), pc = $('.sp-pc', el), hole = $('.sp-hole', el);
+  const el = $('#splash'), hole = $('.sp-hole', el);
   el.style.setProperty('--spR', `${Math.round(bh.R * 2)}px`);
   el.style.setProperty('--spY', `${Math.round(bh.cy)}px`);
-  const shown = { v: 0 };
   return new Promise((res) => {
-    const t0 = performance.now();
-    const tick = () => {
-      const goal = Math.min(100, ((performance.now() - t0) / 1500) * 100);
-      shown.v += (goal - shown.v) * 0.14;
-      if (goal >= 100 && shown.v > 99.4) shown.v = 100;
-      pc.textContent = Math.round(shown.v);
-      el.style.setProperty('--p', shown.v.toFixed(1));
-      if (bh.gl && !reduced) bh.dust.gather = shown.v / 100;   // dust spirals in as the count runs
-      if (shown.v >= 100 || performance.now() - t0 > 6000) {
-        gsap.ticker.remove(tick);
-        // the ring flares, the words go, the page shows through round the core
-        if (bh.gl) {
-          // the hole forms: its mass switches on, the stars bend round it, the dust ring fades into the photon ring
-          const tl = gsap.timeline({ onComplete: () => el.remove() })
-            .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0);
-          if (reduced) { bh.mass = 1; bh.ring = 1; bh.dust.land = 1; tl.add(res, 0.3); }
-          else tl.to(bh, { mass: 1, duration: 1.5, ease: 'power3.out' }, 0.1)
-            .to(bh, { ring: 1, duration: 1.2, ease: 'power2.out' }, 0.35)
-            .to(bh.dust, { land: 1, duration: 1, ease: 'power2.in' }, 0.6)
-            .add(res, 0.9);
-          return;
-        }
-        gsap.timeline({ onComplete: () => el.remove() })
-          .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0)
-          .to('.sp-hole .sp-ring', { scale: 1.25, opacity: 0, duration: 0.7, ease: 'power3.in' }, 0.15)
-          .add(() => { bh.core = true; }, 0.5)
-          .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 0.5, ease: 'power1.out' }, 0.55)
-          .set(hole, { opacity: 0 }, 1.0)
-          .add(res, 0.6);
-      }
-    };
-    gsap.ticker.add(tick);
+    if (bh.gl) {
+      // the loader is a whirlpool: stars come in from past the edges of the
+      // screen, wind round faster and faster, and settle into a ring; then the
+      // hole forms there: its mass switches on, the stars bend round it, the
+      // dust ring fades into the photon ring
+      if (reduced) { bh.dust.gather = 1; bh.mass = 1; bh.ring = 1; bh.dust.land = 1; el.remove(); res(); return; }
+      gsap.timeline({ onComplete: () => el.remove() })
+        .to(bh.dust, { gather: 1, duration: 2.8, ease: 'power1.inOut' }, 0)
+        .to(bh, { mass: 1, duration: 1.6, ease: 'power3.out' }, 2.35)
+        .to(bh, { ring: 1, duration: 1.2, ease: 'power2.out' }, 2.6)
+        .to(bh.dust, { land: 1, duration: 1, ease: 'power2.in' }, 2.85)
+        .add(res, 2.5);
+      return;
+    }
+    // no WebGL: the ring fills, then opens onto the page (no numbers)
+    const p = { v: 0 };
+    gsap.timeline({ onComplete: () => el.remove() })
+      .to(p, { v: 100, duration: 1.5, ease: 'power1.inOut', onUpdate: () => el.style.setProperty('--p', p.v.toFixed(1)) }, 0)
+      .to('.sp-hole .sp-ring', { scale: 1.25, opacity: 0, duration: 0.7, ease: 'power3.in' }, 1.65)
+      .add(() => { bh.core = true; }, 2.0)
+      .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 0.5, ease: 'power1.out' }, 2.05)
+      .set(hole, { opacity: 0 }, 2.5)
+      .add(res, 2.1);
   });
+}
+
+// PORTFOLIO comes together from both sides as the hole forms: the left half
+// from past the left edge, the right half from past the right, F out of the
+// middle; spread wide to start, they close in but still stand far apart
+function lettersIn() {
+  const cs = $$('.pf-c'), mid = (cs.length - 1) / 2, W = innerWidth;
+  const tl = gsap.timeline();
+  cs.forEach((el, i) => {
+    const d = i - mid, side = Math.sign(d);
+    const from = side ? side * (W * 0.55 + Math.abs(d) * W * 0.12) : 0;
+    tl.fromTo(el, { x: from, opacity: 0, scale: side ? 1 : 1.6, filter: 'blur(10px)' },
+      { x: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: side ? 2.4 : 1.8, ease: 'expo.out', clearProps: 'filter,scale' },
+      side ? 0.08 * (4 - Math.abs(d)) : 0.5);
+  });
+  return tl;
 }
 
 // ---------------------------------------------------------------- build
@@ -388,12 +402,12 @@ async function boot() {
   // the ray-traced hole; the flat one if this browser can't run WebGL
   let bh;
   try { bh = new BlackHoleGL($('#bh'), $('#bh-dust')); root.classList.add('gl'); }
-  catch (e) { const c = $('#bh').cloneNode(); $('#bh').replaceWith(c); $('#bh-dust')?.remove(); bh = new BlackHole(c); }
+  catch (e) { root.classList.add('nogl'); const c = $('#bh').cloneNode(); $('#bh').replaceWith(c); $('#bh-dust')?.remove(); bh = new BlackHole(c); }
   app.bh = bh;
   gsap.ticker.add((t) => bh.frame(t));
   if (fine && !reduced) addEventListener('pointermove', (e) => { bh.px = e.clientX / innerWidth - 0.5; bh.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   if (!reduced) {
-    gsap.set('.pf-c > span', { yPercent: 115 });
+    gsap.set('.pf-c', { opacity: 0 });
     gsap.set('#landing .h-rest, #nav', { y: 22, opacity: 0 });
   }
   fitWord();
@@ -409,6 +423,11 @@ async function boot() {
       gsap.to('.mantra .ring-inner', { rotation: -360, svgOrigin: '756 2236', duration: 90, ease: 'none', repeat: -1 });
     }
   } catch (e) {}
+  // the footer sky: long-exposure star trails round the mantra
+  try { app.footSky = new FooterSky($('#footer'), { gsap, reduced }); } catch (e) { console.warn('footer sky', e); }
+
+  // About: a live shader from the library, beside the experience list
+  try { if ($('.al')) app.lab = new AboutLab($('.al'), { gsap, reduced, v: V }); } catch (e) { console.warn('about lab', e); }
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
@@ -429,8 +448,8 @@ async function boot() {
   if (reduced) { bh.core = true; bh.grow = 1; bh.mass = 1; bh.ring = 1; }
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
-      .to('.pf-c > span', { yPercent: 0, duration: 1.5, stagger: 0.06 }, 1.0)
-      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.08, clearProps: 'transform' }, 1.8);
+      .add(lettersIn(), 0.1)
+      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 1.7);
     gsap.fromTo(saturn, { y: -6 }, { y: 6, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.fromTo(saturn, { yPercent: 10, scale: 0.94 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '#work', start: 'top bottom', end: 'bottom top', scrub: true } });
     // scroll: fly into the black hole; About comes out of it

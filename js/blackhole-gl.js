@@ -189,7 +189,8 @@ class Dust {
     this.gather = 0; this.land = 0; this.burst = 0;
     const N = innerWidth < 760 ? 1300 : 2400;
     this.p = Array.from({ length: N }, () => ({
-      r0: 1.6 + Math.pow(Math.random(), 0.6) * 9, a0: Math.random() * 6.283, sw: 1.6 + Math.random() * 1.6,
+      // u: where it starts, as a share of the screen's half-diagonal; most start past the edges
+      u: Math.random() < 0.78 ? 1.02 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7, a0: Math.random() * 6.283, sw: 2.6 + Math.random() * 2.8,
       dl: Math.random() * 0.35, j: (Math.random() - 0.5) * 0.08, sp: 0.4 + Math.pow(Math.random(), 2) * 1.6,
       cu: (Math.random() - 0.5) * 1.1, hot: Math.random() < 0.3,
     }));
@@ -208,17 +209,20 @@ class Dust {
     const [cx, cy] = bh.center(), Rs = bh.R, col = '#ff6b38';
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     if (this.gather > 0 && this.land < 1) {
+      const rm = Math.hypot(this.W, this.H) * 0.5 / Rs;
       for (const pass of [0, 1]) {
         g.beginPath();
         for (const p of this.p) {
           if (p.hot !== !!pass) continue;
-          const k = Math.min(1, Math.max(0, (this.gather - p.dl) / 0.65)), e = 1 - Math.pow(1 - k, 3);
-          const at = (q) => { const r = (p.r0 + (1 + p.j - p.r0) * q) * Rs, a = p.a0 + p.sw * q; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-          const [x1, y1] = at(e), [x0, y0] = at(Math.max(0, e - 0.04 - 0.05 * (1 - e)));
+          // a whirlpool: the fall speeds up and the turn tightens as it nears the ring
+          const k = Math.min(1, Math.max(0, (this.gather - p.dl) / 0.65)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+          const r0 = Math.max(1.6, p.u * rm);
+          const at = (q) => { const r = (r0 + (1 + p.j - r0) * q) * Rs, a = p.a0 + p.sw * Math.pow(q, 1.6); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+          const [x1, y1] = at(e), [x0, y0] = at(Math.max(0, e - 0.035 - 0.05 * (1 - e)));
           g.moveTo(x0, y0); g.lineTo(x1, y1);
         }
         g.strokeStyle = pass ? '#fff' : col;
-        g.globalAlpha = Math.min(1, this.gather * 3) * (1 - this.land) * (pass ? 0.75 : 0.55);
+        g.globalAlpha = Math.min(1, this.gather * 6) * (1 - this.land) * (pass ? 0.75 : 0.55);
         g.lineWidth = pass ? 1.1 : 0.9; g.stroke();
       }
     }
