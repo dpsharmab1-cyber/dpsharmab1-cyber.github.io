@@ -2,16 +2,13 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=128';
-import { Skills } from './skills.js?v=127';
-import { BlackHole } from './blackhole.js?v=127';
-import { BlackHoleGL } from './blackhole-gl.js?v=127';
-import { Cursor } from './cursor.js?v=127';
-import { liquidName } from './liquid-name.js?v=127';
-import { Aurora } from './aurora.js?v=127';
-import { PlanetGL } from './planet-gl.js?v=127';
-import { NegSky } from './neg-sky.js?v=127';
-import { FooterSky } from './footer-sky.js?v=127';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=129';
+import { Skills } from './skills.js?v=129';
+import { BlackHole } from './blackhole.js?v=129';
+import { BlackHoleGL } from './blackhole-gl.js?v=129';
+import { Cursor } from './cursor.js?v=129';
+import { Aurora } from './aurora.js?v=129';
+import { FooterSky } from './footer-sky.js?v=129';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -319,8 +316,7 @@ function fitWord() {
   });
 }
 
-// About: the name wipes in behind a red bar; under the pointer red liquid
-// pours into the letters (see liquid-name.js)
+// About: the name wipes in behind a red bar
 function aboutName() {
   const h = $('#aboutName');
   if (!h) return;
@@ -338,7 +334,6 @@ function aboutName() {
       });
     });
   }
-  if (fine && !reduced) liquidName(h);
 }
 
 // ---------------------------------------------------------------- splash
@@ -402,7 +397,7 @@ function lettersIn() {
 // ---------------------------------------------------------------- build
 async function boot() {
   try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('600 20px Montserrat'), document.fonts.ready]); } catch (e) {}
-  let saturn = $('.saturn');
+  const saturn = $('.saturn');
   // the ray-traced hole; the flat one if this browser can't run WebGL
   let bh;
   try { bh = new BlackHoleGL($('#bh'), $('#bh-dust')); root.classList.add('gl'); }
@@ -433,16 +428,11 @@ async function boot() {
   // The record: the Ember aurora in the black behind the Resume head
   try { if ($('#resume')) app.aurora = new Aurora($('#resume'), { gsap, reduced }); } catch (e) { console.warn('aurora', e); }
 
-  // Contact: space in negative, black stars on the white paper
-  try { if ($('#contact')) app.neg = new NegSky($('#contact'), { gsap, reduced }); } catch (e) { console.warn('neg sky', e); }
-
   // projects: the corridor and the grid
   app.cards = new Cards(app);
   app.grid = new Grid(app, app.cards.page);
   Skills(app);
   if ($('.orbits')) app.orbits = new Orbits($('.orbits'));
-  // Selected works: the particle planet (the old picture stays as the backup)
-  try { if ($('.system')) { app.planet = new PlanetGL($('.system'), { gsap, reduced }); saturn = [saturn, app.planet.c]; } } catch (e) { console.warn('planet', e); }
 
   // splits (after layout is final)
   const chars = (sel) => $(sel) && split($(sel), 'chars');
