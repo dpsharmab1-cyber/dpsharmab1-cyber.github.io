@@ -20,9 +20,10 @@ void main(){
     float x = q.x * 1.1 / z + fi * 3.7;
     float base = -.12 + .34 * fbm(vec2(x * 1.3 + T * (.03 + fi * .008), fi * 2.3)) + fi * .05 - (1. - K) * .5;
     float c = q.y - base;
-    float rays = .72 + .28 * n2(vec2(x * 46. + fi * 11., T * .4 + fi));
-    float a = smoothstep(-.015, .0, c) * exp(-max(c, 0.) * (4.4 - fi * .3)) * rays * (.4 - fi * .05) * K;
-    vec3 col = mix(mix(vec3(1., .85, .75), vec3(1., .42, .29), smoothstep(.0, .05, c)), vec3(.7, 0., 0.), smoothstep(.05, .3, c));
+    // sharp curtains: a hard lower edge, fine bright rays, a quick fall-off
+    float rays = .25 + .75 * pow(n2(vec2(x * 70. + fi * 11., T * .35 + fi)), 1.6) + .35 * pow(n2(vec2(x * 190. + fi * 5., T * .5)), 3.);
+    float a = smoothstep(-.004, .0, c) * exp(-max(c, 0.) * (6.5 - fi * .5)) * rays * (.75 - fi * .1) * K;
+    vec3 col = mix(mix(vec3(1., .55, .45), vec3(1., .12, .06), smoothstep(.0, .025, c)), vec3(.55, 0., 0.), smoothstep(.04, .25, c));
     tint += col * a;
   }
   gl_FragColor = vec4(1. - exp(-tint * 1.5), 1.);
@@ -54,7 +55,7 @@ export class Aurora {
     gsap.ticker.add((t) => { if (this.on) this.draw(t); });
   }
   fit() {
-    const r = this.c.getBoundingClientRect(), d = 0.9;
+    const r = this.c.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1);
     const W = Math.max(1, Math.round(r.width * d)), H = Math.max(1, Math.round(r.height * d));
     if (W !== this.c.width || H !== this.c.height) { this.c.width = W; this.c.height = H; }
   }
