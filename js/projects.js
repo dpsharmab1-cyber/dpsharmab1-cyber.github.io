@@ -31,6 +31,12 @@ export class Cards {
     this.c = this.goal = 0;
     this.vel = 0; this.rise = { v: 0 }; this.hover = -1;
     this.items = PROJECTS.map((p, i) => this.build(p, i));
+    // the Tracking boxes asset: four corner brackets lock onto the card in the
+    // middle, let go while the corridor moves and snap back when it settles
+    this.lock = document.createElement('div'); this.lock.className = 'cards-lock'; this.lock.setAttribute('aria-hidden', 'true');
+    this.lock.innerHTML = '<i></i><i></i><i></i><i></i><b class="cl-tag">In focus <span></span></b><b class="cl-go">Click to open</b>';
+    this.lockNo = this.lock.querySelector('.cl-tag span'); this.lk = 0;
+    this.box.append(this.lock);
     this.count = this.sec.querySelector('.cn-count b');
     const total = this.sec.querySelector('.cn-count i'); if (total) total.textContent = pad(this.n);
     this.sec.querySelectorAll('.cn-arrow').forEach((b) => b.addEventListener('click', () => { this.goal = Math.round(this.goal) + +b.dataset.step; }));
@@ -177,16 +183,30 @@ export class Cards {
       const centre = a < 0.25;
       if (L.c !== centre) { it.el.classList.toggle('is-centre', centre); L.c = centre; }
     }
+    this.lockOn(now, dt);
+  }
+
+  lockOn(now, dt) {
+    const el = this.items[now]?.el; if (!el) return;
+    const settled = Math.max(0, 1 - Math.abs(this.goal - this.c) * 6) * (this.rise.v > 0.9 ? 1 : 0);
+    this.lk += (settled - this.lk) * (1 - Math.exp(-dt * (settled > this.lk ? 9 : 16)));
+    if (reduced) this.lk = settled;
+    const b = this.box.getBoundingClientRect(), r = el.getBoundingClientRect(), k = this.lk;
+    if (this.lockNo.textContent !== this.items[now].p.no) this.lockNo.textContent = this.items[now].p.no;
+    const pad = 14 + (1 - k) * 36, st = this.lock.style;
+    st.setProperty('--lx', (r.left - b.left - pad).toFixed(1) + 'px'); st.setProperty('--ly', (r.top - b.top - pad).toFixed(1) + 'px');
+    st.setProperty('--lw', (r.width + pad * 2).toFixed(1) + 'px'); st.setProperty('--lh', (r.height + pad * 2).toFixed(1) + 'px');
+    st.setProperty('--lk', k.toFixed(3));
   }
 }
 
 // ---------------------------------------------------------------------------
 // All ten projects as a grid of cards, with filters by discipline. Each card
 // opens the same project page as the corridor.
-const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
+export const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
   momma: ['packaging', 'brand'], social: ['social'], ergonxlu: ['ui', 'brand'], fibril: ['packaging', 'print'], 'teacher-app': ['ui'],
   'web-concepts': ['ui'], 'edify-books': ['print'] };
-const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
+export const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
 const ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 
 export class Grid {

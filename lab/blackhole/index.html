@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Black hole lab</title>
+<meta name="claude:search" content="An interactive lab for a portfolio's landing black hole: a real-time ray-traced black hole with a lensed accretion disk of fine orbiting streaks, a photon ring and a warped starfield. Buttons play its appear and disappear states (dust gathering, the disk igniting, a dive through the horizon, a radial burst) and sliders tune palette, tilt, spin and detail. Looks like a cinematic space render, similar to the lensed disk from science-fiction films.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f4f1ee;--mut:#9b9590;--red:#ff2a1f;--line:rgba(255,255,255,.12);--glass:rgba(12,10,10,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none}
+.word{position:fixed;left:0;right:0;bottom:-.06em;margin:0;text-align:center;font:400 min(24vw,38vh)/.86 Anton,Impact,sans-serif;letter-spacing:.005em;color:#fff;pointer-events:none;opacity:0;transition:opacity .6s}
+.word i{font-style:normal;color:transparent;-webkit-text-stroke:2px #fff}
+.word.on{opacity:1}
+.top{position:fixed;left:max(20px,3vw);top:18px;right:max(20px,3vw);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;pointer-events:none}
+.top h1{margin:0;font:400 clamp(26px,3vw,38px)/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.top p{margin:0;color:var(--mut);font-size:13px}
+.state{position:fixed;left:max(20px,3vw);top:64px;font:600 13px/1.3 Montserrat,sans-serif;color:var(--ink);pointer-events:none;max-width:44ch}
+.state b{color:var(--red);font-weight:700}
+.state span{display:block;color:var(--mut);font-weight:500}
+aside{position:fixed;right:14px;top:14px;bottom:14px;width:320px;display:flex;flex-direction:column;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+aside header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+aside header b{font-weight:700}
+.body{overflow-y:auto;padding:6px 16px 18px}
+h2{margin:16px 0 8px;font:700 13px/1.2 Montserrat,sans-serif;color:var(--mut)}
+.seq{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:600 14px/1.1 Montserrat,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;min-height:44px;padding:8px 12px;cursor:pointer;text-align:left;transition:background .25s,border-color .25s}
+button:hover{background:rgba(255,255,255,.11)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.main{grid-column:1/-1;background:var(--red);border-color:var(--red);color:#fff;text-align:center}
+button.main:hover{background:#ff4a3f}
+button small{display:block;margin-top:3px;font-weight:500;font-size:12px;color:var(--mut)}
+button.on{border-color:var(--red);background:rgba(255,42,31,.14)}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pal button{padding:6px;text-align:center;font-size:12px}
+.pal button i{display:block;height:20px;border-radius:8px;margin-bottom:5px}
+label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0;font-size:14px;font-weight:500}
+label output{color:var(--mut);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;grid-template-columns:none}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.note{margin:14px 0 0;font-size:13px;color:var(--mut)}
+.fold{display:none}
+.fps{font:500 12px/1 Montserrat,sans-serif;color:var(--mut)}
+.msg{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+@media(max-width:760px){
+  aside{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:58%}
+  aside.shut .body{display:none}
+  .fold{display:inline-flex;min-height:36px;padding:6px 12px}
+  .top p{display:none}
+}
+body.embed aside,body.embed .top,body.embed .state{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A ray-traced black hole with a glowing lensed accretion disk"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<p class="word" id="word" aria-hidden="true">P<i>O</i>RTF<i>O</i>LI<i>O</i></p>
+<div class="top"><h1>Black hole lab</h1><p>Landing asset, v1 · ray-traced, real time</p></div>
+<div class="state" id="state" aria-live="polite"><b>Idle</b><span>Disk turning, starfield lensed round the core.</span></div>
+<p class="msg" id="msg">This browser has no WebGL, so the black hole can’t be drawn here. The portfolio keeps the current flat version as the fallback.</p>
+
+<aside id="panel">
+  <header><b>Controls</b><span class="fps" id="fps"></span><button class="fold" id="fold" type="button" aria-expanded="true">Hide</button></header>
+  <div class="body">
+    <h2>Appear and disappear</h2>
+    <div class="seq">
+      <button class="main" id="b-enter" type="button">Play full entrance</button>
+      <button id="b-gather" type="button">Gather<small>dust falls in</small></button>
+      <button id="b-form" type="button">Form<small>stars bend, core opens</small></button>
+      <button id="b-ignite" type="button">Ignite<small>disk spins up</small></button>
+      <button id="b-exit" type="button">Disperse<small>radial burst out</small></button>
+      <button id="b-dive" type="button">Dive<small>through the horizon</small></button>
+      <button id="b-emerge" type="button">Emerge<small>out of the dark</small></button>
+    </div>
+    <label for="dive">Scroll dive <output id="o-dive">0%</output><input id="dive" type="range" min="0" max="100" value="0"></label>
+
+    <h2>Palette</h2>
+    <div class="pal" id="pal"></div>
+
+    <h2>Shape</h2>
+    <label for="tilt">Tilt above the disk <output id="o-tilt"></output><input id="tilt" type="range" min="2" max="40" value="2"></label>
+    <label for="roll">Disk angle <output id="o-roll"></output><input id="roll" type="range" min="-45" max="45" value="-45"></label>
+    <label for="size">Core size <output id="o-size"></output><input id="size" type="range" min="8" max="26" value="12"></label>
+    <label for="outer">Disk reach <output id="o-outer"></output><input id="outer" type="range" min="6" max="26" value="15"></label>
+
+    <h2>Surface</h2>
+    <label for="spin">Spin <output id="o-spin"></output><input id="spin" type="range" min="0" max="40" value="40"></label>
+    <label for="detail">Streak fineness <output id="o-detail"></output><input id="detail" type="range" min="4" max="40" value="4"></label>
+    <label for="dopp">Bright side (Doppler) <output id="o-dopp"></output><input id="dopp" type="range" min="0" max="100" value="55"></label>
+    <label for="expo">Exposure <output id="o-expo"></output><input id="expo" type="range" min="40" max="300" value="300"></label>
+    <label for="haze">Glow <output id="o-haze"></output><input id="haze" type="range" min="0" max="200" value="124"></label>
+
+    <h2>Preview</h2>
+    <label class="chk" for="showword"><input id="showword" type="checkbox"> Show the PORTFOLIO word</label>
+    <label for="qual">Render sharpness <output id="o-qual"></output><input id="qual" type="range" min="30" max="100" value="100"></label>
+    <button id="b-copy" type="button" style="width:100%;text-align:center">Copy settings</button>
+    <p class="note">Same controls as the live hero: grow, zoom and pointer parallax. When you’re happy, these settings become the portfolio defaults.</p>
+  </div>
+</aside>
+
+<script>
+{
+// ------------------------------------------------------------ the shader
+const FS = `
+precision highp float;
+uniform vec2 uRes, uOff;
+uniform float uTime, uTanF, uMass, uGrow, uRin, uRout, uDetail, uSpin, uDopp, uExpo, uFade, uHaze, uRing;
+uniform vec3 uCam, uF, uR, uU, uC0, uC1, uC2;
+const int STEPS = 170;
+
+float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+vec3 ramp(float x){
+  vec3 c = mix(uC0, uC1, smoothstep(0.0, 0.4, x));
+  c = mix(c, uC2, smoothstep(0.35, 0.95, x));
+  return mix(c, vec3(1.0), smoothstep(1.0, 2.2, x));
+}
+// fine orbiting strands: high frequency across the radius, slow along the orbit
+float streaks(float r, float a){
+  vec2 c = vec2(cos(a), sin(a));
+  float n1 = noise(vec3(r * uDetail, c * 1.5));
+  float n2 = noise(vec3(r * uDetail * 2.7 + 3.1, c * 3.0 + 5.0));
+  float n3 = noise(vec3(r * 1.6, c * 2.2 + 9.0));
+  float s = pow(n1 * 0.6 + n2 * 0.4, 2.6) * 3.2;
+  return s * (0.2 + 1.6 * n3 * n3);
+}
+vec4 disk(vec3 p, vec3 rd){
+  float r = length(p.xz);
+  if (r < uRin || r > uRout) return vec4(0.0);
+  float x = (r - uRin) / (uRout - uRin);
+  float prof = smoothstep(0.0, 0.05, x) * pow(1.0 - x, 1.8) * pow(uRin / r, 0.7);
+  float phi = atan(p.z, p.x), om = uSpin * pow(r, -1.5);
+  // two phases cross-faded, so the shear never winds up into noise
+  float T = 10.0, t1 = mod(uTime, T), t2 = mod(uTime + 0.5 * T, T), w = 1.0 - abs(2.0 * t1 / T - 1.0);
+  float s = mix(streaks(r, phi - t2 * om), streaks(r, phi - t1 * om), w);
+  vec3 v = normalize(vec3(-p.z, 0.0, p.x)) * sqrt(0.5 / r);
+  float D = max(0.05, 1.0 + uDopp * 2.4 * dot(v, -normalize(rd)));
+  float I = prof * s * D * D * D * sqrt(max(1.0 - 1.0 / r, 0.0)) * 2.2 * uGrow;
+  return vec4(ramp(I) * I, clamp(prof * (0.25 + s * 0.8) * uGrow, 0.0, 1.0));
+}
+vec3 stars(vec3 d){
+  vec3 q = d * 210.0, i = floor(q), f = fract(q) - 0.5;
+  float h = hash(i), s = step(0.988, h) * smoothstep(0.42, 0.0, length(f)) * (h - 0.988) * 90.0;
+  vec3 q2 = d * 520.0; float h2 = hash(floor(q2) + 7.0);
+  s += step(0.994, h2) * smoothstep(0.5, 0.0, length(fract(q2) - 0.5)) * 0.5;
+  float neb = noise(d * 2.5 + 3.0) * noise(d * 6.0);
+  return vec3(s) * vec3(0.92, 0.95, 1.0) + uC1 * neb * neb * 0.06;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes - uOff) / (0.5 * uRes.y) * uTanF;
+  vec3 dir = normalize(uF + uR * uv.x + uU * uv.y), pos = uCam, col = vec3(0.0);
+  vec3 hc = cross(pos, dir); float h2 = dot(hc, hc);
+  float alpha = 0.0, minR = 1e3, haze = 0.0; bool hole = false;
+  for (int i = 0; i < STEPS; i++){
+    float r = length(pos);
+    minR = min(minR, r);
+    float dt = uMass < 0.01 ? 2.0 : clamp(0.085 * (r - 0.5 * uMass), 0.025, 1.6);
+    vec3 npos = pos + dir * dt;
+    dir += -1.5 * uMass * h2 * pos / pow(r, 5.0) * dt;
+    if (pos.y * npos.y < 0.0 && uGrow > 0.001 && alpha < 0.99){
+      vec4 d = disk(mix(pos, npos, pos.y / (pos.y - npos.y)), dir);
+      col += (1.0 - alpha) * d.rgb; alpha += (1.0 - alpha) * d.a;
+    }
+    float rr = length(npos.xz);
+    haze += exp(-abs(npos.y) * 2.6) * smoothstep(uRin * 0.85, uRin * 1.4, rr) * (1.0 - smoothstep(uRin, uRout * 1.05, rr)) * dt * (1.0 - alpha);
+    pos = npos;
+    float nr = length(pos);
+    if (nr < uMass){ hole = true; break; }
+    if (nr > 60.0 && dot(pos, dir) > 0.0) break;
+  }
+  if (!hole) col += (1.0 - alpha) * stars(normalize(dir));
+  col += ramp(0.55) * haze * uHaze * uGrow * 0.05;
+  col += uC2 * exp(-pow((minR - 1.5 * uMass) * 34.0, 2.0)) * uMass * uRing * 0.28;
+  col = 1.0 - exp(-col * uExpo);
+  gl_FragColor = vec4(pow(col, vec3(0.94)) * (1.0 - uFade), 1.0);
+}`;
+const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+
+// ------------------------------------------------------------ palettes
+const PAL = {
+  ember: { name: 'Ember', c: [[.12, .0, .0], [.85, .03, .0], [1, .42, .22]] },   // the brand red
+  amber: { name: 'Amber', c: [[.16, .05, .015], [.8, .38, .15], [1, .84, .62]] }, // your two reference stills
+  mono: { name: 'Mono', c: [[.05, .05, .06], [.5, .51, .55], [.96, .97, 1]] },     // the board: white on black
+  ion: { name: 'Ion', c: [[.02, .03, .12], [.2, .38, 1], [.82, .9, 1]] },          // the blue-red streak pins
+};
+
+// ------------------------------------------------------------ the black hole
+// Same contract as js/blackhole.js: grow 0..1, zoom 1..n, px/py -1..1, frame(t).
+class BlackHoleGL {
+  constructor(canvas){
+    this.c = canvas;
+    const gl = this.gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('no webgl');
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const pr = this.pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.u = {};
+    for (const n of 'uRes uOff uTime uTanF uMass uGrow uRin uRout uDetail uSpin uDopp uExpo uFade uHaze uRing uCam uF uR uU uC0 uC1 uC2'.split(' ')) this.u[n] = gl.getUniformLocation(pr, n);
+    // state the timelines drive
+    this.grow = 1; this.mass = 1; this.dive = 0; this.ring = 1; this.fade = 0; this.px = 0; this.py = 0; this.tx = 0; this.ty = 0;
+    // look
+    this.o = { tilt: 2, roll: -45, size: 12, outer: 15, spin: 4, detail: 4, dopp: .55, expo: 3, haze: 1.24, qual: 1, pal: 'ember', offY: -0.06 };
+    this.resize(); addEventListener('resize', () => this.resize());
+  }
+  set zoom(z){ this.dive = Math.min(1, Math.max(0, (z - 1) / 4)); }   // the old API, mapped onto the dive
+  get zoom(){ return 1 + this.dive * 4; }
+  resize(){
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    this.W = innerWidth; this.H = innerHeight; this.sc = dpr * this.o.qual;
+    this.c.width = Math.round(this.W * this.sc); this.c.height = Math.round(this.H * this.sc);
+    this.gl.viewport(0, 0, this.c.width, this.c.height);
+  }
+  // camera distance: a slow approach that keeps the same speed on the eye all the way in
+  dist(){ const d0 = 30 - this.o.size, d1 = 1.06; return d0 * Math.pow(d1 / d0, Math.pow(this.dive, 1.15)); }
+  // the shadow's radius on screen, in CSS px, so the 2D layer can draw on it
+  shadow(){
+    const d = this.dist(), b = 2.598 * Math.max(this.mass, .001), tf = Math.tan(this.fov() / 2);
+    if (d <= b) return this.H * 4;
+    return (b / Math.sqrt(d * d - b * b)) / tf * this.H / 2;
+  }
+  fov(){ return (38 + this.dive * 26) * Math.PI / 180; }
+  center(){ return [this.W / 2, this.H / 2 + this.o.offY * this.H * (1 - this.dive)]; }
+  frame(t){
+    const gl = this.gl, o = this.o, u = this.u, P = PAL[o.pal].c;
+    this.tx += (this.px - this.tx) * .05; this.ty += (this.py - this.ty) * .05;
+    const d = this.dist(), el = (o.tilt + this.ty * 4) * Math.PI / 180, az = this.tx * .12;
+    const cam = [d * Math.cos(el) * Math.sin(az), d * Math.sin(el), d * Math.cos(el) * Math.cos(az)];
+    const n = Math.hypot(...cam), F = cam.map((v) => -v / n);
+    let R = [F[2], 0, -F[0]]; const rl = Math.hypot(...R); R = R.map((v) => v / rl);     // cross(F, up)
+    let U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
+    const ro = o.roll * Math.PI / 180, cr = Math.cos(ro), sr = Math.sin(ro);
+    const R2 = R.map((v, i) => v * cr + U[i] * sr), U2 = R.map((v, i) => -v * sr + U[i] * cr);
+    gl.uniform2f(u.uRes, this.c.width, this.c.height);
+    gl.uniform2f(u.uOff, 0, -o.offY * this.c.height * (1 - this.dive));
+    gl.uniform1f(u.uTime, t);
+    gl.uniform1f(u.uTanF, Math.tan(this.fov() / 2));
+    gl.uniform1f(u.uMass, this.mass);
+    gl.uniform1f(u.uGrow, this.grow);
+    gl.uniform1f(u.uRin, 2.6);
+    gl.uniform1f(u.uRout, 2.7 + (o.outer - 2.7) * Math.min(1, this.grow * 1.15));
+    gl.uniform1f(u.uDetail, o.detail);
+    gl.uniform1f(u.uSpin, o.spin * (1 + this.dive * 1.5));
+    gl.uniform1f(u.uDopp, o.dopp);
+    gl.uniform1f(u.uExpo, o.expo * (1 + (1 - this.grow) * .4));
+    gl.uniform1f(u.uFade, this.fade);
+    gl.uniform1f(u.uHaze, o.haze);
+    gl.uniform1f(u.uRing, this.ring);
+    gl.uniform3fv(u.uCam, cam); gl.uniform3fv(u.uF, F); gl.uniform3fv(u.uR, R2); gl.uniform3fv(u.uU, U2);
+    gl.uniform3fv(u.uC0, P[0]); gl.uniform3fv(u.uC1, P[1]); gl.uniform3fv(u.uC2, P[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+
+// ------------------------------------------------------------ the dust layer (2D)
+// gather: dust spirals in and lands on the photon ring (the particle-morph pins)
+// burst: the ring throws filaments straight out (the radial-burst pin)
+// dive: streaks whip outward as the camera falls in (the long-exposure pins)
+class Dust {
+  constructor(canvas, bh){
+    this.c = canvas; this.g = canvas.getContext('2d'); this.bh = bh;
+    this.gather = 0; this.burst = 0; this.land = 0;
+    const N = innerWidth < 760 ? 1400 : 2600;
+    this.p = Array.from({ length: N }, () => ({
+      r0: 1.6 + Math.pow(Math.random(), .6) * 9, a0: Math.random() * 6.283, sw: 1.6 + Math.random() * 1.6,
+      dl: Math.random() * .35, j: (Math.random() - .5) * .08, sp: .4 + Math.pow(Math.random(), 2) * 1.6,
+      cu: (Math.random() - .5) * 1.1, hot: Math.random() < .3, s: Math.random() < .12 ? 1.8 : 1,
+    }));
+    this.st = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, k: Math.random(), v: .5 + Math.random() }));
+    this.resize(); addEventListener('resize', () => this.resize());
+  }
+  resize(){ const d = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth * d; this.c.height = innerHeight * d; this.g.setTransform(d, 0, 0, d, 0, 0); }
+  frame(t, col){
+    const g = this.g, bh = this.bh;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    const [cx, cy] = bh.center(), Rs = Math.min(bh.H * .9, 2.598 / Math.sqrt((30 - bh.o.size) ** 2 - 6.75) / Math.tan(bh.fov() / 2) * bh.H / 2);
+    const ro = bh.o.roll * Math.PI / 180;
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    // gather: spiral in, settle on the ring, flash, fade into the real ring
+    if (this.gather > 0 && this.land < 1) {
+      for (const pass of [0, 1]) {
+        g.beginPath();
+        for (const p of this.p) {
+          if (p.hot !== !!pass) continue;
+          const k = Math.min(1, Math.max(0, (this.gather - p.dl) / (1 - .35)));
+          const e = 1 - Math.pow(1 - k, 3);
+          const pt = (q) => { const r = (p.r0 + (1 + p.j - p.r0) * q) * Rs, a = p.a0 + p.sw * q; return [cx + Math.cos(a + ro) * r, cy + Math.sin(a + ro) * r * (1 - .55 * q * 0)]; };
+          const [x1, y1] = pt(e), [x0, y0] = pt(Math.max(0, e - .04 - .05 * (1 - e)));
+          g.moveTo(x0, y0); g.lineTo(x1, y1);
+        }
+        g.strokeStyle = pass ? '#fff' : col;
+        g.globalAlpha = Math.min(1, this.gather * 3) * (1 - this.land) * (pass ? .75 : .55);
+        g.lineWidth = pass ? 1.1 : .9; g.stroke();
+      }
+    }
+    // burst: filaments shot out from the ring
+    if (this.burst > 0 && this.burst < 1) {
+      const b = this.burst;
+      for (const pass of [0, 1]) {
+        g.beginPath();
+        for (const p of this.p) {
+          if (p.hot !== !!pass) continue;
+          const at = (q) => { const r = Rs * (1 + Math.pow(q, 1.3) * p.sp * 7), a = p.a0 + q * p.cu; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+          const [x1, y1] = at(b), [x0, y0] = at(Math.max(0, b - .09));
+          g.moveTo(x0, y0); g.lineTo(x1, y1);
+        }
+        g.strokeStyle = pass ? '#fff' : col; g.globalAlpha = Math.pow(1 - b, 1.4) * (pass ? .8 : .6); g.lineWidth = pass ? 1.2 : .9; g.stroke();
+      }
+    }
+    // dive: streaks thrown outward past the camera
+    const dv = bh.dive;
+    if (dv > .02 && bh.fade < 1) {
+      g.beginPath();
+      const M = Math.hypot(innerWidth, innerHeight) * .6;
+      for (const s of this.st) {
+        const k = (s.k + t * s.v * (.15 + dv * 1.4)) % 1, r = Math.pow(k, 2.2) * M + Rs * .4, L = r * (.04 + dv * .22);
+        g.moveTo(cx + Math.cos(s.a) * r, cy + Math.sin(s.a) * r); g.lineTo(cx + Math.cos(s.a) * (r + L), cy + Math.sin(s.a) * (r + L));
+      }
+      g.strokeStyle = '#fff'; g.globalAlpha = Math.min(.55, dv * .9) * (1 - bh.fade); g.lineWidth = .8; g.stroke();
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+}
+
+// ------------------------------------------------------------ tiny tweener
+const E = { lin: (x) => x, in2: (x) => x * x, out3: (x) => 1 - (1 - x) ** 3, expo: (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), io3: (x) => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 };
+let tw = [], clock = 0;
+const to = (obj, k, v, dur, ease = 'io3', at = 0) => tw.push({ obj, k, v, dur, ease: E[ease], t0: clock + at, from: null });
+const call = (fn, at) => tw.push({ fn, t0: clock + at });
+const stopAll = () => { tw = []; };
+const stepTw = () => {
+  tw = tw.filter((x) => {
+    if (clock < x.t0) return true;
+    if (x.fn) { x.fn(); return false; }
+    if (x.from === null) x.from = x.obj[x.k];
+    const p = Math.min(1, (clock - x.t0) / x.dur);
+    x.obj[x.k] = x.from + (x.v - x.from) * x.ease(p);
+    return p < 1;
+  });
+};
+
+// ------------------------------------------------------------ wire up
+const $ = (s) => document.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const embed = location.search.includes('embed');
+if (embed) document.body.classList.add('embed');
+let bh, dust;
+try { bh = new BlackHoleGL($('#gl')); dust = new Dust($('#fx'), bh); }
+catch (e) { $('#msg').style.display = 'grid'; console.error(e); }
+
+const say = (a, b) => { $('#state').innerHTML = ''; const x = document.createElement('b'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; $('#state').append(x, y); };
+const syncDive = () => { $('#dive').value = Math.round(bh.dive * 100); $('#o-dive').textContent = Math.round(bh.dive * 100) + '%'; };
+
+const seq = {
+  gather(at = 0){
+    to(bh, 'mass', 0, .3, 'lin', at); to(bh, 'grow', 0, .3, 'lin', at); to(bh, 'ring', 0, .3, 'lin', at);
+    call(() => { dust.gather = 0; dust.land = 0; dust.burst = 0; say('Gather', 'Dust spirals in from the dark and settles on one ring.'); }, at + .3);
+    to(dust, 'gather', 1, 2.4, 'lin', at + .3);
+  },
+  form(at = 0){
+    call(() => say('Form', 'The mass switches on: the stars bend round it and the shadow opens.'), at);
+    to(bh, 'mass', 1, 1.6, 'out3', at); to(bh, 'ring', 1, 1.2, 'out3', at + .3); to(dust, 'land', 1, 1, 'in2', at + .6);
+  },
+  ignite(at = 0){
+    call(() => say('Ignite', 'The disk lights at the inner edge and its strands race outward.'), at);
+    if (bh.mass < .99) to(bh, 'mass', 1, .6, 'out3', at);
+    if (dust.land < 1) to(dust, 'land', 1, .6, 'lin', at);
+    to(bh, 'grow', 0, .01, 'lin', at); to(bh, 'grow', 1, 2.6, 'expo', at + .05);
+    call(() => say('Idle', 'Disk turning, starfield lensed round the core.'), at + 2.7);
+  },
+  exit(at = 0){
+    call(() => { dust.burst = 0; dust.land = 1; say('Disperse', 'The disk pulls back and the ring throws its dust out in filaments.'); }, at);
+    to(bh, 'grow', 0, .9, 'in2', at); to(dust, 'burst', 1, 1.9, 'out3', at + .55); to(bh, 'mass', 0, 1.1, 'in2', at + .6); to(bh, 'ring', 0, .6, 'lin', at + .6);
+  },
+  dive(at = 0){
+    call(() => say('Dive', 'Scrolling flies the camera into the hole; the strands whip past, then black.'), at);
+    to(bh, 'dive', 1, 2.8, 'in2', at); to(bh, 'fade', 1, .5, 'lin', at + 2.4);
+  },
+  emerge(at = 0){
+    call(() => say('Emerge', 'The next section comes back out of the dark.'), at);
+    to(bh, 'fade', 0, .6, 'lin', at); to(bh, 'dive', 0, 2.2, 'out3', at);
+    call(() => say('Idle', 'Disk turning, starfield lensed round the core.'), at + 2.3);
+  },
+  enter(){
+    bh.mass = 0; bh.grow = 0; bh.ring = 0; bh.dive = 0; bh.fade = 0; dust.burst = 0;
+    seq.gather(0); seq.form(2.3); seq.ignite(3.3);
+  },
+};
+const run = (name) => { if (!bh) return; stopAll(); if (name !== 'emerge' && name !== 'dive' && bh.fade > 0) { bh.fade = 0; bh.dive = 0; } seq[name](); };
+for (const n of ['enter', 'gather', 'form', 'ignite', 'exit', 'dive', 'emerge']) $('#b-' + n).addEventListener('click', () => run(n));
+
+// sliders
+const S = { tilt: [(v) => v, (v) => v + '°'], roll: [(v) => v, (v) => v + '°'], size: [(v) => v, (v) => Math.round((v - 7) / 19 * 100) + '%'], outer: [(v) => v, (v) => v],
+  spin: [(v) => v / 10, (v) => (v / 10).toFixed(1) + '×'], detail: [(v) => v, (v) => v], dopp: [(v) => v / 100, (v) => v + '%'], expo: [(v) => v / 100, (v) => (v / 100).toFixed(2)],
+  haze: [(v) => v / 100, (v) => v + '%'], qual: [(v) => v / 100, (v) => v + '%'] };
+for (const [k, [f, lab]] of Object.entries(S)) {
+  const el = $('#' + k), out = $('#o-' + k);
+  const set = () => { const v = +el.value; out.textContent = lab(v); if (bh) { bh.o[k] = f(v); if (k === 'qual') bh.resize(); } };
+  el.addEventListener('input', set); set();
+}
+$('#dive').addEventListener('input', (e) => { if (!bh) return; stopAll(); bh.dive = e.target.value / 100; bh.fade = Math.max(0, (bh.dive - .9) * 10); $('#o-dive').textContent = e.target.value + '%'; say(bh.dive > 0 ? 'Dive' : 'Idle', bh.dive > 0 ? 'This is the scroll position: 100% is the moment About takes over.' : 'Disk turning, starfield lensed round the core.'); });
+$('#pal').innerHTML = Object.entries(PAL).map(([k, p]) => `<button type="button" data-p="${k}"><i style="background:linear-gradient(90deg,rgb(${p.c[0].map((v) => v * 255)}),rgb(${p.c[1].map((v) => v * 255)}),rgb(${p.c[2].map((v) => v * 255)}))"></i>${p.name}</button>`).join('');
+const setPal = (k) => { if (bh) bh.o.pal = k; document.querySelectorAll('#pal button').forEach((b) => b.classList.toggle('on', b.dataset.p === k)); };
+$('#pal').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPal(b.dataset.p); });
+setPal('ember');
+$('#showword').addEventListener('change', (e) => $('#word').classList.toggle('on', e.target.checked));
+$('#fold').addEventListener('click', () => { const s = $('#panel').classList.toggle('shut'); $('#fold').textContent = s ? 'Show' : 'Hide'; $('#fold').setAttribute('aria-expanded', String(!s)); });
+if (innerWidth < 760) $('#fold').click();
+$('#b-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(bh.o, null, 2)); $('#b-copy').textContent = 'Copied'; }
+  catch (e) { $('#b-copy').textContent = 'Copy blocked here'; }
+  setTimeout(() => { $('#b-copy').textContent = 'Copy settings'; }, 1600);
+});
+addEventListener('pointermove', (e) => { if (bh && !reduced) { bh.px = e.clientX / innerWidth - .5; bh.py = e.clientY / innerHeight - .5; } }, { passive: true });
+
+// loop, with a quiet drop in sharpness if a device can't keep up
+if (bh) {
+  let last = performance.now(), acc = 0, frames = 0, slow = 0;
+  const pc = () => { const [r, g, b] = PAL[bh.o.pal].c[2]; return `rgb(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0})`; };
+  const loop = (now) => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    clock += dt; stepTw();
+    bh.frame(reduced ? 4 : clock); dust.frame(clock, pc());
+    if (tw.some((x) => x.k === 'dive')) syncDive();
+    acc += dt; frames++;
+    if (acc > 1) {
+      const fps = frames / acc; $('#fps').textContent = Math.round(fps) + ' fps';
+      if (fps < 40 && bh.o.qual > .35 && ++slow > 1) { bh.o.qual = Math.max(.35, bh.o.qual - .1); $('#qual').value = Math.round(bh.o.qual * 100); $('#o-qual').textContent = $('#qual').value + '%'; bh.resize(); slow = 0; }
+      acc = 0; frames = 0;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  if (reduced) { say('Idle', 'Motion is reduced, so the entrance is skipped.'); } else run('enter');
+  window.lab = { bh, dust, run, stop: stopAll };
+}
+}
+</script>
+</body>
+</html>

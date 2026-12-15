@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ember asset library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0d0b0c;--ink:#f4f1ee;--mut:#9b9590;--red:#ff2a1f;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px max(16px,3vw);background:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+h1{margin:0;font:400 clamp(28px,3.4vw,44px)/1 Anton,Impact,sans-serif;text-transform:uppercase}
+h1 span{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 13px/1 Montserrat,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer;transition:background .25s,border-color .25s}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.on{background:var(--red);border-color:var(--red);color:#fff}
+.intro{max-width:70ch;margin:22px max(16px,3vw) 0;color:var(--mut)}
+.intro b{color:var(--ink)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;padding:20px max(16px,3vw) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.stage{position:relative;aspect-ratio:4/3;background:#000}
+.stage canvas,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tag{position:absolute;left:12px;top:12px;font:600 11px/1 Montserrat,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--mut);pointer-events:none}
+.meta{padding:14px 16px 16px;display:grid;gap:6px}
+.meta h2{margin:0;font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.meta p{margin:0;font-size:13px;color:var(--mut)}
+.meta p.io{color:#cfc9c4}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ctl button{min-height:36px;padding:0 13px}
+.big{position:fixed;inset:0;z-index:9;background:#000;display:none}
+.big.open{display:block}
+.big canvas,.big iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.big .ctl{position:absolute;left:max(16px,3vw);bottom:20px;right:max(16px,3vw);align-items:center}
+.big h2{position:absolute;left:max(16px,3vw);top:16px;margin:0;font:400 clamp(28px,4vw,52px)/1 Anton,Impact,sans-serif;text-transform:uppercase;pointer-events:none}
+.big .x{position:absolute;right:16px;top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ember <span>asset</span> library</h1>
+  <div class="bar" id="filters"></div>
+  <div class="bar"><button id="all-in" type="button">All in</button><button id="all-out" type="button">All out</button><button id="all-loop" type="button">Loop all</button></div>
+</header>
+<p class="intro"><b>Twenty-three live assets drawn from your Pinterest board, pins and the reels you sent</b>, all in Ember red. Each has its own way in and way out; most react to your pointer. Click a picture to open it full screen.</p>
+<main id="grid"></main>
+<div class="big" id="big" role="dialog" aria-modal="true" aria-label="Asset full screen">
+  <h2 id="big-name"></h2>
+  <button class="x" id="big-x" type="button">Close</button>
+  <div class="ctl"><button data-a="in" type="button">In</button><button data-a="out" type="button">Out</button><button data-a="loop" type="button">Loop</button></div>
+</div>
+
+<script src="lib.js"></script>
+<script src="assets.js"></script>
+<script src="assets-more.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const groups = ['All', ...new Set(ASSETS.map((a) => a.group))];
+
+$('#grid').innerHTML = ASSETS.map((a) => `
+  <article class="card" data-id="${a.id}" data-g="${a.group}">
+    <div class="stage">${a.embed ? `<iframe src="${a.embed}" title="${esc(a.name)}" loading="lazy"></iframe>` : '<canvas></canvas>'}<span class="tag">${esc(a.group)}</span></div>
+    <div class="meta"><h2>${esc(a.name)}</h2><p class="io">${esc(a.io)}</p><p>From: ${esc(a.ref)}</p>
+      <div class="ctl"><button data-a="in" type="button">In</button><button data-a="out" type="button">Out</button><button data-a="loop" type="button">Loop</button><button data-a="big" type="button">Full screen</button></div>
+    </div>
+  </article>`).join('');
+$('#filters').innerHTML = groups.map((g, i) => `<button type="button" data-g="${g}" class="${i ? '' : 'on'}">${g}</button>`).join('');
+
+// a player: one asset on one canvas, with its presence k moving towards in or out
+class Player {
+  constructor(a, canvas){
+    this.a = a; this.c = canvas; this.g = a.frag ? null : canvas.getContext('2d'); this.k = 0; this.dir = 0; this.loop = false; this.hold = 0; this.vis = true;
+    this.p = { x: 0, y: 0, on: false }; this.w = 0; this.h = 0;
+    canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); this.p.x = (e.clientX - r.left) * this.w / r.width; this.p.y = (e.clientY - r.top) * this.h / r.height; this.p.on = true; });
+    canvas.addEventListener('pointerleave', () => { this.p.on = false; });
+  }
+  fit(){
+    const r = this.c.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1);
+    const W = Math.round(r.width * d), H = Math.round(r.height * d);
+    if (!W || !H || (W === this.c.width && H === this.c.height && this.s)) return;
+    this.c.width = W; this.c.height = H; this.w = W; this.h = H; this.s = this.a.make(W, H);
+  }
+  play(d){ this.dir = d; this.hold = 0; }
+  step(t, dt){
+    if (this.dir) {
+      this.k = L.clamp(this.k + this.dir * dt / this.a.dur);
+      if ((this.dir > 0 && this.k >= 1) || (this.dir < 0 && this.k <= 0)) { this.hold = 0; this.last = this.dir; this.dir = 0; }
+    } else if (this.loop) {
+      this.hold += dt;
+      if (this.hold > (this.last > 0 ? 2.6 : 0.7)) this.play(this.last > 0 ? -1 : 1);
+    }
+    if (!this.vis) return;
+    this.fit();
+    if (this.s) this.a.draw(this.g, this.s, this.w, this.h, t, this.k, this.p);
+  }
+}
+// a shader asset: the same presence k, drawn by a fragment shader on the GPU
+class GLPlayer extends Player {
+  constructor(a, canvas){
+    super(a, canvas); const c = this.c;
+    c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); this.p.x = (e.clientX - r.left) / r.width; this.p.y = 1 - (e.clientY - r.top) / r.height; this.p.on = true; });
+    c.addEventListener('pointerleave', () => { this.p.on = false; });
+    const g = (this.gl = c.getContext('webgl', { antialias: false, premultipliedAlpha: false }));
+    if (!g) { this.dead = true; return; }
+    const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) console.error(a.id, g.getShaderInfoLog(s)); return s; };
+    const pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, window.GLSL_HEAD + a.frag));
+    g.linkProgram(pr); g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(pr, 'v'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+    this.u = { R: g.getUniformLocation(pr, 'R'), T: g.getUniformLocation(pr, 'T'), K: g.getUniformLocation(pr, 'K'), P: g.getUniformLocation(pr, 'P') };
+    this.pp = { x: 0.5, y: 0.5, z: 0 };
+  }
+  fit(){
+    const r = this.c.getBoundingClientRect(), d = Math.min(1.25, devicePixelRatio || 1) * (this.a.scale || 1);
+    const W = Math.round(r.width * d), H = Math.round(r.height * d);
+    if (!W || !H || (W === this.c.width && H === this.c.height)) return;
+    this.c.width = W; this.c.height = H; this.w = W; this.h = H; this.s = 1;
+  }
+  step(t, dt){
+    if (this.dead) return;
+    const s = this.a.draw; this.a.draw = () => this.render(t); super.step(t, dt); this.a.draw = s;
+  }
+  render(t){
+    const g = this.gl, pp = this.pp, p = this.p;
+    pp.x += ((p.on ? p.x : 0.5 + 0.3 * Math.sin(t * 0.3)) - pp.x) * 0.06; pp.y += ((p.on ? p.y : 0.62 + 0.15 * Math.cos(t * 0.23)) - pp.y) * 0.06; pp.z += ((p.on ? 1 : 0) - pp.z) * 0.06;
+    g.viewport(0, 0, this.w, this.h);
+    g.uniform2f(this.u.R, this.w, this.h); g.uniform1f(this.u.T, t); g.uniform1f(this.u.K, this.k); g.uniform3f(this.u.P, pp.x, pp.y, pp.z);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+}
+// the black hole runs its own page; this drives its timelines
+class Embed {
+  constructor(a, frame){ this.a = a; this.f = frame; this.loop = false; this.state = 1; this.t = 0; }
+  lab(){ try { return this.f.contentWindow.lab; } catch (e) { return null; } }
+  play(d){ const l = this.lab(); if (l) l.run(d > 0 ? 'enter' : 'exit'); this.state = d; this.t = 0; }
+  step(t, dt){ if (!this.loop) return; this.t += dt; if (this.t > (this.state > 0 ? 7 : 3.4)) this.play(-this.state); }
+}
+
+const players = [];
+document.querySelectorAll('.card').forEach((card) => {
+  const a = ASSETS.find((x) => x.id === card.dataset.id);
+  const pl = a.embed ? new Embed(a, $('iframe', card)) : a.frag ? new GLPlayer(a, $('canvas', card)) : new Player(a, $('canvas', card));
+  pl.card = card; players.push(pl);
+  card.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) { if (e.target.closest('.stage') && !a.embed) open(a); return; }
+    const act = b.dataset.a;
+    if (act === 'in') { pl.loop = false; pl.play(1); }
+    if (act === 'out') { pl.loop = false; pl.play(-1); }
+    if (act === 'loop') { pl.loop = !pl.loop; b.classList.toggle('on', pl.loop); if (pl.loop && !(pl instanceof Embed)) pl.play(pl.k > 0.5 ? -1 : 1); }
+    if (act === 'big') open(a);
+  });
+});
+// only draw what's on screen
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  const pl = players.find((p) => p.card === e.target); if (!(pl instanceof Player)) return;
+  pl.vis = e.isIntersecting; if (e.isIntersecting && pl.k === 0 && pl.dir === 0 && !pl.seen) { pl.seen = true; pl.play(1); }
+}), { rootMargin: '80px' });
+players.forEach((p) => io.observe(p.card));
+
+$('#filters').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.card').forEach((c) => { c.hidden = b.dataset.g !== 'All' && c.dataset.g !== b.dataset.g; });
+});
+const shown = () => players.filter((p) => !p.card.hidden);
+$('#all-in').addEventListener('click', () => shown().forEach((p) => { p.loop = false; p.play(1); }));
+$('#all-out').addEventListener('click', () => shown().forEach((p) => { p.loop = false; p.play(-1); }));
+$('#all-loop').addEventListener('click', (e) => { const on = e.currentTarget.classList.toggle('on'); shown().forEach((p) => { p.loop = on; $('[data-a=loop]', p.card)?.classList.toggle('on', on); if (on && p instanceof Player && !p.dir) p.play(p.k > 0.5 ? -1 : 1); }); });
+
+// full screen
+let big = null;
+const open = (a) => {
+  const box = $('#big'); box.querySelector('canvas, iframe')?.remove();
+  let el = document.createElement(a.embed ? 'iframe' : 'canvas');
+  if (a.embed) el.src = a.embed;
+  box.prepend(el); $('#big-name').textContent = a.name; box.classList.add('open');
+  big = a.embed ? new Embed(a, el) : a.frag ? new GLPlayer(a, el) : new Player(a, el);
+  if (big instanceof Player) big.play(1);
+  $('#big-x').focus();
+};
+const close = () => { $('#big').classList.remove('open'); $('#big').querySelector('canvas, iframe')?.remove(); big = null; };
+$('#big-x').addEventListener('click', close);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && big) close(); });
+$('#big .ctl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !big) return;
+  if (b.dataset.a === 'loop') { big.loop = !big.loop; b.classList.toggle('on', big.loop); if (big.loop && big instanceof Player) big.play(big.k > 0.5 ? -1 : 1); }
+  else { big.loop = false; $('#big [data-a=loop]').classList.remove('on'); big.play(b.dataset.a === 'in' ? 1 : -1); }
+});
+
+let last = performance.now(), clock = 0;
+const loop = (now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += reduced ? 0 : dt;
+  if (big) big.step(clock, dt);
+  else players.forEach((p) => p.step(clock, dt));
+  requestAnimationFrame(loop);
+};
+if (reduced) players.forEach((p) => { if (p instanceof Player) p.k = 1; });
+requestAnimationFrame(loop);
+window.lib = { players };
+}
+</script>
+</body>
+</html>

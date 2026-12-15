@@ -2,9 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid } from './projects.js?v=119';
-import { Skills } from './skills.js?v=119';
-import { BlackHole } from './blackhole.js?v=119';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=122';
+import { Skills } from './skills.js?v=122';
+import { BlackHole } from './blackhole.js?v=122';
+import { BlackHoleGL } from './blackhole-gl.js?v=122';
+import { Cursor } from './cursor.js?v=122';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -162,24 +164,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------- cursor
-class Cursor {
-  constructor() {
-    this.el = $('.cursor'); this.dot = $('.cursor-dot'); this.ring = $('.cursor-ring'); this.lab = $('.cursor-label');
-    this.x = this.y = this.rx = this.ry = -100;
-    if (!fine || reduced) return;
-    root.classList.add('has-cursor');
-    addEventListener('pointermove', (e) => { this.x = e.clientX; this.y = e.clientY; }, { passive: true });
-    const hot = 'a, button, .chips li, input, textarea';
-    document.addEventListener('pointerover', (e) => { if (!this.forced && e.target.closest(hot)) this.el.classList.add('is-link'); });
-    document.addEventListener('pointerout', (e) => { if (e.target.closest(hot)) this.el.classList.remove('is-link'); });
-    gsap.ticker.add(() => {
-      this.rx += (this.x - this.rx) * 0.16; this.ry += (this.y - this.ry) * 0.16;
-      this.dot.style.transform = `translate3d(${this.x}px,${this.y}px,0)`;
-      this.ring.style.transform = `translate3d(${this.rx}px,${this.ry}px,0)`;
-    });
-  }
-  state(kind, label = '') { this.forced = !!kind; this.el.classList.toggle('is-big', kind === 'big'); this.el.classList.remove('is-link'); this.lab.textContent = label; }
-}
+// a pocket black hole that pulls in its own dust (js/cursor.js)
 app.cursor = new Cursor();
 
 // ---------------------------------------------------------------- the solar system round Saturn
@@ -218,9 +203,44 @@ class Orbits {
       o.body = el('circle', { fill: `url(#orb-${o.c})` }, o.g);
       o.shade = el('circle', { fill: 'url(#orb-shade)' }, o.g);
     }
+    // the Tracking boxes asset: three moons carry a bracket and a label, a
+    // kind of work and how many projects of it there are
+    const tagged = Object.values(TAGS).flat(), count = (k) => tagged.filter((t) => t === k).length;
+    const name = (k) => FILTERS.find(([f]) => f === k)?.[1] || k;
+    this.hud = el('g', { class: 'orb-hud' }, this.front);
+    this.head = document.querySelector('.work-head');
+    this.hk = reduced ? 1 : 0;
+    [[0, 'ui'], [1, 'brand'], [2, 'print']].forEach(([oi, k], j) => {
+      const o = this.orbits[oi];
+      o.tag = { g: el('g', { class: 'oh' }, this.hud), d: j * 0.18 };
+      o.tag.box = el('path', { class: 'oh-box' }, o.tag.g);
+      o.tag.lead = el('path', { class: 'oh-lead' }, o.tag.g);
+      o.tag.t1 = el('text', { class: 'oh-t1' }, o.tag.g); o.tag.t1.textContent = `${name(k)} · ${String(count(k)).padStart(2, '0')}`;
+      o.tag.t2 = el('text', { class: 'oh-t2' }, o.tag.g);
+    });
     this.size(); addEventListener('resize', () => this.size());
     new IntersectionObserver(([e]) => { this.on = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(this.box);
+    if (!reduced) ScrollTrigger.create({ trigger: '#work', start: 'top 55%', end: 'bottom 35%', onToggle: (st) => gsap.to(this, { hk: st.isActive ? 1 : 0, duration: st.isActive ? 1.6 : 0.6, ease: st.isActive ? 'power2.out' : 'power2.in', overwrite: true }) });
     if (reduced) this.frame(0); else gsap.ticker.add((t) => this.on && this.frame(t));
+  }
+  // brackets snap in from wide to tight round the moon; the label sits off to the side
+  tag(o, x, y, r, a, near) {
+    const T = o.tag, k = Math.min(1, Math.max(0, (this.hk - T.d) / 0.64));
+    const e = 1 - (1 - k) ** 3;
+    const cl = (v) => Math.min(1, Math.max(0, v)), sx = this.sb.left + x, sy = this.sb.top + y;
+    const seen = cl((sx - 60) / 80) * cl((innerWidth - 220 - sx) / 80) * cl((sy - 80) / 60) * (this.hb ? cl((this.hb.top + 30 - sy) / 50) : 1);
+    T.g.style.opacity = (e * seen * (near ? 1 : 0.55)).toFixed(3);
+    if (e <= 0.001) return;
+    const h = r + 7 + (1 - e) * 30, c = Math.min(7, h * 0.5);
+    let d = '';
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = x + sx * h, Y = y + sy * h; d += `M${(X - sx * c).toFixed(1)} ${Y.toFixed(1)}H${X.toFixed(1)}V${(Y - sy * c).toFixed(1)}`; }
+    T.box.setAttribute('d', d);
+    // label to the outside of the orbit, so it never crosses Saturn
+    const side = x >= this.cx ? 1 : -1, lx = x + side * (h + 26), ly = y - h - 6;
+    T.lead.setAttribute('d', `M${(x + side * h).toFixed(1)} ${(y - h).toFixed(1)}L${(lx - side * 4).toFixed(1)} ${ly.toFixed(1)}`);
+    for (const t of [T.t1, T.t2]) { t.setAttribute('x', lx.toFixed(1)); t.setAttribute('text-anchor', side > 0 ? 'start' : 'end'); }
+    T.t1.setAttribute('y', (ly + 3).toFixed(1)); T.t2.setAttribute('y', (ly + 16).toFixed(1));
+    T.t2.textContent = `θ ${(((a * 180) / Math.PI) % 360 + 360) % 360 | 0}°`.padEnd(6) + `  r ${(o.r).toFixed(2)}`;
   }
   size() {
     const W = this.svg.clientWidth || this.box.clientWidth, H = this.svg.clientHeight || this.box.clientHeight;
@@ -237,6 +257,9 @@ class Orbits {
   }
   frame(t) {
     this.t = t;
+    // where the svg and the title are on screen, so a label hides when its moon is
+    // off screen or passing behind the title
+    this.sb = this.front.getBoundingClientRect(); this.hb = this.head?.getBoundingClientRect();
     const tr = (this.tilt * Math.PI) / 180, c = Math.cos(tr), s = Math.sin(tr);
     for (const o of this.orbits) {
       const a = o.a + (t / 60) * o.sp * 0.45 * Math.PI * 2;
@@ -250,7 +273,8 @@ class Orbits {
       o.shade.setAttribute('transform', `rotate(${(face + 180).toFixed(1)})`);
       // near half (sin > 0) in front of Saturn, far half behind it
       const near = Math.sin(a) > 0;
-      if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; }
+      if (o.near !== near) { (near ? this.front : this.back).append(o.g); o.near = near; if (this.hud) this.front.append(this.hud); }
+      if (o.tag) this.tag(o, px, py, o.pr * sc, a, near);
     }
   }
 }
@@ -329,9 +353,21 @@ function splash(bh) {
       if (goal >= 100 && shown.v > 99.4) shown.v = 100;
       pc.textContent = Math.round(shown.v);
       el.style.setProperty('--p', shown.v.toFixed(1));
+      if (bh.gl && !reduced) bh.dust.gather = shown.v / 100;   // dust spirals in as the count runs
       if (shown.v >= 100 || performance.now() - t0 > 6000) {
         gsap.ticker.remove(tick);
         // the ring flares, the words go, the page shows through round the core
+        if (bh.gl) {
+          // the hole forms: its mass switches on, the stars bend round it, the dust ring fades into the photon ring
+          const tl = gsap.timeline({ onComplete: () => el.remove() })
+            .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0);
+          if (reduced) { bh.mass = 1; bh.ring = 1; bh.dust.land = 1; tl.add(res, 0.3); }
+          else tl.to(bh, { mass: 1, duration: 1.5, ease: 'power3.out' }, 0.1)
+            .to(bh, { ring: 1, duration: 1.2, ease: 'power2.out' }, 0.35)
+            .to(bh.dust, { land: 1, duration: 1, ease: 'power2.in' }, 0.6)
+            .add(res, 0.9);
+          return;
+        }
         gsap.timeline({ onComplete: () => el.remove() })
           .to('.sp-name, .sp-sub, .sp-pc', { opacity: 0, y: -10, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0)
           .to('.sp-hole .sp-ring', { scale: 1.25, opacity: 0, duration: 0.7, ease: 'power3.in' }, 0.15)
@@ -349,7 +385,11 @@ function splash(bh) {
 async function boot() {
   try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('600 20px Montserrat'), document.fonts.ready]); } catch (e) {}
   const saturn = $('.saturn');
-  const bh = (app.bh = new BlackHole($('#bh')));
+  // the ray-traced hole; the flat one if this browser can't run WebGL
+  let bh;
+  try { bh = new BlackHoleGL($('#bh'), $('#bh-dust')); root.classList.add('gl'); }
+  catch (e) { const c = $('#bh').cloneNode(); $('#bh').replaceWith(c); $('#bh-dust')?.remove(); bh = new BlackHole(c); }
+  app.bh = bh;
   gsap.ticker.add((t) => bh.frame(t));
   if (fine && !reduced) addEventListener('pointermove', (e) => { bh.px = e.clientX / innerWidth - 0.5; bh.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   if (!reduced) {
@@ -386,7 +426,7 @@ async function boot() {
   // title, the role line, the buttons, then everything else
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to(sky, { alpha: 1, duration: 2.4, ease: 'power1.out' }, 0);
-  if (reduced) { bh.core = true; bh.grow = 1; }
+  if (reduced) { bh.core = true; bh.grow = 1; bh.mass = 1; bh.ring = 1; }
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
       .to('.pf-c > span', { yPercent: 0, duration: 1.5, stagger: 0.06 }, 1.0)
