@@ -2,11 +2,12 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=122';
-import { Skills } from './skills.js?v=122';
-import { BlackHole } from './blackhole.js?v=122';
-import { BlackHoleGL } from './blackhole-gl.js?v=122';
-import { Cursor } from './cursor.js?v=122';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=123';
+import { Skills } from './skills.js?v=123';
+import { BlackHole } from './blackhole.js?v=123';
+import { BlackHoleGL } from './blackhole-gl.js?v=123';
+import { Cursor } from './cursor.js?v=123';
+import { FooterSky } from './footer-sky.js?v=123';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -409,6 +410,8 @@ async function boot() {
       gsap.to('.mantra .ring-inner', { rotation: -360, svgOrigin: '756 2236', duration: 90, ease: 'none', repeat: -1 });
     }
   } catch (e) {}
+  // the footer sky: long-exposure star trails round the mantra
+  try { app.footSky = new FooterSky($('#footer'), { gsap, reduced }); } catch (e) { console.warn('footer sky', e); }
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
