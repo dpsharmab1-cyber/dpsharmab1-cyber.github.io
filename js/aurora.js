@@ -1,9 +1,9 @@
-// Services (Dec 2026): the Ember aurora from the asset library, re-made for
-// white paper. The curtains hang as thin washes of red ink: deepest at their
-// lower edge, fading up into the paper, rippling slowly. A canvas sits behind
-// the section head and fades out to the left and below, so the type stays
-// clean. It draws only while on screen, at a low resolution (it is soft
-// anyway); with reduced motion it is one still frame.
+// The record (Dec 2026): the Ember aurora from the asset library, behind the
+// Resume head in the black. Curtains of light rise from a soft lower edge and
+// ripple slowly; there is no horizon or ridge, the canvas just fades out at
+// its edges (CSS mask) and is screened onto the page, so black is see-through.
+// It draws only while on screen, at a low resolution (it is soft anyway);
+// with reduced motion it is one still frame.
 
 const FRAG = `
 precision highp float;
@@ -14,27 +14,24 @@ float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
 float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
 void main(){
   vec2 q = (gl_FragCoord.xy - .5 * R) / R.y + (P - .5) * vec2(.04, .02);
-  float ink = 0.; vec3 tint = vec3(0.);
+  vec3 tint = vec3(0.);
   for (int i = 0; i < 5; i++) {
     float fi = float(i), z = 1. + fi * .35;
     float x = q.x * 1.1 / z + fi * 3.7;
-    float base = -.28 + .42 * fbm(vec2(x * 1.3 + T * (.03 + fi * .008), fi * 2.3)) + fi * .05 - (1. - K) * .5;
+    float base = -.12 + .34 * fbm(vec2(x * 1.3 + T * (.03 + fi * .008), fi * 2.3)) + fi * .05 - (1. - K) * .5;
     float c = q.y - base;
     float rays = .72 + .28 * n2(vec2(x * 46. + fi * 11., T * .4 + fi));
-    float a = smoothstep(-.006, .0, c) * exp(-max(c, 0.) * (5.5 - fi * .4)) * rays * (.46 - fi * .07) * K;
-    vec3 col = mix(vec3(.86, .02, .0), vec3(1., .45, .38), smoothstep(.0, .3, c));
-    tint += col * a; ink += a;
+    float a = smoothstep(-.015, .0, c) * exp(-max(c, 0.) * (4.4 - fi * .3)) * rays * (.4 - fi * .05) * K;
+    vec3 col = mix(mix(vec3(1., .85, .75), vec3(1., .42, .29), smoothstep(.0, .05, c)), vec3(.7, 0., 0.), smoothstep(.05, .3, c));
+    tint += col * a;
   }
-  ink = clamp(ink, 0., 1.);
-  vec3 c = mix(vec3(1.), tint / max(ink, 1e-3), ink * .62);
-  c -= (h21(gl_FragCoord.xy + floor(T * 8.)) - .5) * .015;   // a little paper grain
-  gl_FragColor = vec4(c, 1.);
+  gl_FragColor = vec4(1. - exp(-tint * 1.5), 1.);
 }`;
 
-export class PaperAurora {
+export class Aurora {
   constructor(section, { gsap, reduced }) {
     const c = (this.c = document.createElement('canvas'));
-    c.className = 'pa-sky'; c.setAttribute('aria-hidden', 'true');
+    c.className = 'au-sky'; c.setAttribute('aria-hidden', 'true');
     section.prepend(c);
     const g = (this.g = c.getContext('webgl', { antialias: false, premultipliedAlpha: false }));
     if (!g) { c.remove(); return; }
