@@ -12,46 +12,14 @@ const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // each project's card art (assets/posters-2027, 800 x 1200)
 const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-web-concepts', '12-edify-books'];
+// cards drawn with live text are put inline so they use the page's fonts
+const INLINE = new Set(['10-teacher-app']);
 // how far a card turns for an offset a from the middle, like books on a
 // shelf: square-on in the middle, 72 degrees just beside it, opening to 22
 // degrees at the ends (the old corridor's curve)
 const turn = (a) => (a < 0.5 ? 144 * a : Math.max(22, 78 - 11.5 * a));
 const pad = (n) => String(n).padStart(2, '0');
 const TILT = 4; // the doors lean back a little, as seen from below
-
-// the card art, inline and alive (only the card in the middle animates; see CSS)
-const ART = new Map();
-function animateArt(box, src) {
-  const get = ART.get(src) || fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
-  ART.set(src, get);
-  get.then((t) => {
-    const tpl = document.createElement('template'); tpl.innerHTML = t.trim();
-    const svg = tpl.content.querySelector('svg');
-    if (!svg) return;
-    svg.classList.add('poster', 'poster-live'); svg.setAttribute('aria-hidden', 'true');
-    svg.removeAttribute('width'); svg.removeAttribute('height');
-    let n = 0;
-    svg.querySelectorAll('path').forEach((pa) => {
-      const f = (pa.getAttribute('fill') || '').toLowerCase(), d = pa.getAttribute('d') || '';
-      if (f === '#ffffff' && pa.hasAttribute('opacity') && d.length < 260) {
-        pa.classList.add('tw'); pa.style.setProperty('--tw', `${(n++ * 0.37) % 4}s`); pa.style.setProperty('--td', `${2.4 + (n % 5) * 0.6}s`);
-      } else if (/url\(#paint\d+_radial/.test(f)) pa.classList.add('gl');
-    });
-    const old = box.querySelector('img.poster'); old.replaceWith(svg);
-    // round strokes (rings, arcs, orbits) turn slowly about their own centre;
-    // anything long and thin is left alone, so nothing swings about
-    requestAnimationFrame(() => {
-      let k = 0;
-      svg.querySelectorAll('path[stroke], circle[stroke], ellipse[stroke]').forEach((el) => {
-        if ((el.getAttribute('fill') || 'none') !== 'none') return;
-        let b; try { b = el.getBBox(); } catch (e) { return; }
-        const q = b.width / (b.height || 1);
-        if (b.width < 40 || q < 0.8 || q > 1.25) return;
-        el.classList.add('or'); el.style.setProperty('--od', `${(28 + (k % 4) * 9) * (k++ % 2 ? -1 : 1)}s`);
-      });
-    });
-  }).catch(() => {});
-}
 
 export class Cards {
   constructor(app) {
@@ -99,13 +67,10 @@ export class Cards {
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
     el.innerHTML = `<div class="card-in">
         <div class="door-top"><b>${p.no}</b><span>${p.kind}</span></div>
-        <div class="door-art"><img class="poster" src="${src}" alt="" loading="lazy" decoding="async"><i class="door-sheen"></i></div>
+        <div class="door-art">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}</div>
         <div class="door-foot"><h4>${p.title}</h4><i class="door-rule"></i><ul>${tags}</ul><span class="door-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></span></div>
         <i class="card-spine"></i></div>`;
-    // the card art is put inline, so its parts can move: the stars twinkle,
-    // the glows breathe, and the art drifts a little with the pointer. Until
-    // it arrives (and if it fails) the plain picture stands in.
-    animateArt(el.querySelector('.door-art'), src);
+    if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { const a = el.querySelector('.door-art'); a.innerHTML = t; a.querySelector('svg').classList.add('poster'); }).catch(() => {});
     this.box.append(el);
     const it = { p, i, el, last: {} };
     const open = () => { if (!this.dragged) this.page.open(i, null); };
@@ -164,12 +129,6 @@ export class Cards {
     let sx = 0, sc = 0, down = false, lx = 0, lt = 0;
     const px = () => this.pos[2] - this.pos[1];
     this.box.addEventListener('pointerdown', (e) => { down = true; this.dragged = false; sx = lx = e.clientX; lt = performance.now(); sc = this.c; this.vel = 0; });
-    // the art in the middle card drifts a little with the pointer
-    if (fine && !reduced) this.box.addEventListener('pointermove', (e) => {
-      const r = this.box.getBoundingClientRect();
-      this.box.style.setProperty('--ax', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-      this.box.style.setProperty('--ay', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
-    }, { passive: true });
     addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - sx;
@@ -255,16 +214,11 @@ export class Grid {
     const box = document.getElementById('pgrid'), fbox = document.querySelector('.filters');
     if (!box) return;
     box.classList.add('is-all');
-    // a mosaic, full width, on a band of space: tiles of a few sizes; on hover
-    // a tile grows and its story slides up
-    const SPAN = ['w2 h2', '', '', '', '', '', 'w2', '', 'w2 h2', '', '', 'w2'];   // fills 5 even rows of 4
-    box.innerHTML = PROJECTS.map((p, i) => `<article class="pcard ${SPAN[i] || ''}" data-tags="${(TAGS[p.id] || []).join(' ')}">
-        <div class="pcard-media"><img class="shot" src="${p.cover.thumb || p.cover.src}" alt="${p.title}, cover image" loading="lazy" decoding="async"></div>
-        <b class="pcard-no">${p.no}</b>
-        <div class="pcard-body"><p class="pcard-kind">${p.kind}</p><h4 class="pcard-title">${p.title}</h4>
-        <div class="pcard-more"><div><p class="pcard-desc">${p.desc}</p>
+    box.innerHTML = PROJECTS.map((p, i) => `<article class="pcard${i === 0 || i === 6 || i === 10 ? ' feat' : ''}" data-tags="${(TAGS[p.id] || []).join(' ')}">
+        <div class="pcard-media"><img class="shot" src="${p.cover.thumb || p.cover.src}" alt="${p.title}, cover image" loading="lazy" decoding="async"><b class="pcard-no">${p.no}</b></div>
+        <div class="pcard-body"><p class="pcard-kind">${p.kind}</p><h4 class="pcard-title">${p.title}</h4><p class="pcard-desc">${p.desc}</p>
         <ul class="pcard-tags">${p.meta.slice(0, 3).map((m) => `<li>${m}</li>`).join('')}</ul>
-        <button class="pcard-open" type="button" data-i="${i}">View project <i>${ARROW_R}</i></button></div></div></div></article>`).join('');
+        <button class="pcard-open" type="button" data-i="${i}">View project <i>${ARROW_R}</i></button></div></article>`).join('');
     box.querySelectorAll('.pcard-open').forEach((b) => b.addEventListener('click', () => page.open(+b.dataset.i, null)));
     box.querySelectorAll('.pcard').forEach((c) => {
       c.addEventListener('click', (e) => { if (!e.target.closest('.pcard-open')) c.querySelector('.pcard-open').click(); });

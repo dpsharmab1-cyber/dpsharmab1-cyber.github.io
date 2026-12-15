@@ -23,10 +23,10 @@ void main(){
     // sharp curtains: a hard lower edge, fine bright rays, a quick fall-off
     float rays = .25 + .75 * pow(n2(vec2(x * 70. + fi * 11., T * .35 + fi)), 1.6) + .35 * pow(n2(vec2(x * 190. + fi * 5., T * .5)), 3.);
     float a = smoothstep(-.004, .0, c) * exp(-max(c, 0.) * (6.5 - fi * .5)) * rays * (.75 - fi * .1) * K;
-    vec3 col = mix(mix(vec3(1., .55, .45), vec3(1., .12, .06), smoothstep(.0, .025, c)), vec3(.55, 0., 0.), smoothstep(.04, .25, c));
+    vec3 col = mix(mix(vec3(1., .3, .2), vec3(1., .04, .02), smoothstep(.0, .02, c)), vec3(.6, 0., 0.), smoothstep(.035, .22, c));
     tint += col * a;
   }
-  gl_FragColor = vec4(1. - exp(-tint * 1.5), 1.);
+  gl_FragColor = vec4(1. - exp(-tint * vec3(1.6, 1.2, 1.2)), 1.);
 }`;
 
 export class Aurora {
