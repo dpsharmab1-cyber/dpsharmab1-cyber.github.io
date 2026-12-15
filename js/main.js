@@ -2,14 +2,16 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=126';
-import { Skills } from './skills.js?v=126';
-import { BlackHole } from './blackhole.js?v=126';
-import { BlackHoleGL } from './blackhole-gl.js?v=126';
-import { Cursor } from './cursor.js?v=126';
-import { liquidName } from './liquid-name.js?v=126';
-import { Aurora } from './aurora.js?v=126';
-import { FooterSky } from './footer-sky.js?v=126';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=128';
+import { Skills } from './skills.js?v=127';
+import { BlackHole } from './blackhole.js?v=127';
+import { BlackHoleGL } from './blackhole-gl.js?v=127';
+import { Cursor } from './cursor.js?v=127';
+import { liquidName } from './liquid-name.js?v=127';
+import { Aurora } from './aurora.js?v=127';
+import { PlanetGL } from './planet-gl.js?v=127';
+import { NegSky } from './neg-sky.js?v=127';
+import { FooterSky } from './footer-sky.js?v=127';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -346,17 +348,25 @@ function splash(bh) {
   el.style.setProperty('--spY', `${Math.round(bh.cy)}px`);
   return new Promise((res) => {
     if (bh.gl) {
-      // the loader is a whirlpool: stars come in from past the edges of the
-      // screen, wind round faster and faster, and settle into a ring; then the
-      // hole forms there: its mass switches on, the stars bend round it, the
-      // dust ring fades into the photon ring
+      // the entrance, like a film opening: stars stream in from past the
+      // edges of the screen while space starts to bend, wind into a ring,
+      // the ring pulls in to one burning point, a flash, a beat of
+      // darkness, and out of it the black hole, far off and spinning fast,
+      // comes up to full size
       if (reduced) { bh.dust.gather = 1; bh.mass = 1; bh.ring = 1; bh.dust.land = 1; el.remove(); res(); return; }
+      const flash = document.createElement('i'); flash.className = 'sp-flash'; el.append(flash);
       gsap.timeline({ onComplete: () => el.remove() })
-        .to(bh.dust, { gather: 1, duration: 2.8, ease: 'power1.inOut' }, 0)
-        .to(bh, { mass: 1, duration: 1.6, ease: 'power3.out' }, 2.35)
-        .to(bh, { ring: 1, duration: 1.2, ease: 'power2.out' }, 2.6)
-        .to(bh.dust, { land: 1, duration: 1, ease: 'power2.in' }, 2.85)
-        .add(res, 2.5);
+        .to(bh.dust, { gather: 1, duration: 2.6, ease: 'power1.inOut' }, 0)
+        .to(bh, { mass: 0.16, duration: 2.6, ease: 'power1.in' }, 0)
+        .to(bh.dust, { col: 1, duration: 0.95, ease: 'power3.in' }, 2.55)
+        .fromTo(flash, { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, 3.45)
+        .to(el, { backgroundColor: '#000', duration: 0.1, ease: 'none' }, 3.52)
+        .add(() => { bh.dust.land = 1; bh.mass = 1; bh.ring = 1; bh.far = 1; bh.whirl = 1; }, 3.6)
+        .to(flash, { opacity: 0, scale: 2.4, duration: 0.5, ease: 'power2.out' }, 3.63)
+        .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 1.1, ease: 'power2.in' }, 3.95)
+        .to(bh, { far: 0, duration: 3, ease: 'expo.out' }, 3.95)
+        .to(bh, { whirl: 0, duration: 3.6, ease: 'power2.out' }, 3.95)
+        .add(res, 4.2);
       return;
     }
     // no WebGL: the ring fills, then opens onto the page (no numbers)
@@ -371,18 +381,20 @@ function splash(bh) {
   });
 }
 
-// PORTFOLIO comes together from both sides as the hole forms: the left half
-// from past the left edge, the right half from past the right, F out of the
-// middle; spread wide to start, they close in but still stand far apart
+// PORTFOLIO comes up like a film title: a thin anamorphic flare opens
+// across the word, and the letters resolve out of a blur, tracking in a
+// little from wider apart, from the middle outward
 function lettersIn() {
-  const cs = $$('.pf-c'), mid = (cs.length - 1) / 2, W = innerWidth;
-  const tl = gsap.timeline();
+  const w = $('.pf-word'), cs = $$('.pf-c'), mid = (cs.length - 1) / 2, W = innerWidth;
+  const fl = document.createElement('i'); fl.className = 'pf-flare'; w.append(fl);
+  const tl = gsap.timeline({ onComplete: () => fl.remove() });
+  tl.fromTo(fl, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: 'expo.out' }, 0)
+    .to(fl, { opacity: 0, duration: 1.4, ease: 'power2.in' }, 0.9);
   cs.forEach((el, i) => {
-    const d = i - mid, side = Math.sign(d);
-    const from = side ? side * (W * 0.55 + Math.abs(d) * W * 0.12) : 0;
-    tl.fromTo(el, { x: from, opacity: 0, scale: side ? 1 : 1.6, filter: 'blur(10px)' },
-      { x: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: side ? 2.4 : 1.8, ease: 'expo.out', clearProps: 'filter,scale' },
-      side ? 0.08 * (4 - Math.abs(d)) : 0.5);
+    const d = i - mid;
+    tl.fromTo(el, { x: d * W * 0.035, opacity: 0, scale: 1.25, filter: 'blur(14px)' },
+      { x: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: 2.6, ease: 'power3.out', clearProps: 'filter,scale' },
+      0.25 + Math.abs(d) * 0.09);
   });
   return tl;
 }
@@ -390,7 +402,7 @@ function lettersIn() {
 // ---------------------------------------------------------------- build
 async function boot() {
   try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('600 20px Montserrat'), document.fonts.ready]); } catch (e) {}
-  const saturn = $('.saturn');
+  let saturn = $('.saturn');
   // the ray-traced hole; the flat one if this browser can't run WebGL
   let bh;
   try { bh = new BlackHoleGL($('#bh'), $('#bh-dust')); root.classList.add('gl'); }
@@ -421,11 +433,16 @@ async function boot() {
   // The record: the Ember aurora in the black behind the Resume head
   try { if ($('#resume')) app.aurora = new Aurora($('#resume'), { gsap, reduced }); } catch (e) { console.warn('aurora', e); }
 
+  // Contact: space in negative, black stars on the white paper
+  try { if ($('#contact')) app.neg = new NegSky($('#contact'), { gsap, reduced }); } catch (e) { console.warn('neg sky', e); }
+
   // projects: the corridor and the grid
   app.cards = new Cards(app);
   app.grid = new Grid(app, app.cards.page);
   Skills(app);
   if ($('.orbits')) app.orbits = new Orbits($('.orbits'));
+  // Selected works: the particle planet (the old picture stays as the backup)
+  try { if ($('.system')) { app.planet = new PlanetGL($('.system'), { gsap, reduced }); saturn = [saturn, app.planet.c]; } } catch (e) { console.warn('planet', e); }
 
   // splits (after layout is final)
   const chars = (sel) => $(sel) && split($(sel), 'chars');
@@ -440,8 +457,8 @@ async function boot() {
   if (reduced) { bh.core = true; bh.grow = 1; bh.mass = 1; bh.ring = 1; }
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
-      .add(lettersIn(), 0.1)
-      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 1.7);
+      .add(lettersIn(), 0.6)
+      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 2.6);
     gsap.fromTo(saturn, { y: -6 }, { y: 6, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.fromTo(saturn, { yPercent: 10, scale: 0.94 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '#work', start: 'top bottom', end: 'bottom top', scrub: true } });
     // scroll: fly into the black hole; About comes out of it

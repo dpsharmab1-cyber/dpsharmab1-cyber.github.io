@@ -108,7 +108,7 @@ export class BlackHoleGL {
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
     for (const n of 'uRes uOff uTime uTanF uMass uGrow uRin uRout uDetail uSpin uDopp uExpo uFade uHaze uRing uCam uF uR uU uC0 uC1 uC2'.split(' ')) this.u[n] = gl.getUniformLocation(pr, n);
-    this.grow = 0; this.mass = 0; this.ring = 0; this.dive = 0; this.px = 0; this.py = 0; this.tx = 0; this.ty = 0; this.core = false;
+    this.grow = 0; this.mass = 0; this.ring = 0; this.dive = 0; this.far = 0; this.whirl = 0; this.px = 0; this.py = 0; this.tx = 0; this.ty = 0; this.core = false;
     this.qual = 1; this.on = true; this.ft = []; this.drawn = false;
     this.dust = new Dust(dustCanvas, this);
     this.resize(); addEventListener('resize', () => this.resize());
@@ -150,7 +150,9 @@ export class BlackHoleGL {
     this.drawn = true; this.pace();
     const gl = this.gl, u = this.u, o = LOOK, P = EMBER;
     this.tx += (this.px - this.tx) * 0.05; this.ty += (this.py - this.ty) * 0.05;
-    const d = this.dist(), el = (o.tilt + this.ty * 4) * Math.PI / 180, az = this.tx * 0.12;
+    // far 0..1 pushes the camera back (the hole small and distant, for the
+    // entrance); whirl 0..1 spins the disk faster while it forms
+    const d = this.dist() * (1 + this.far * 7), el = (o.tilt + this.ty * 4) * Math.PI / 180, az = this.tx * 0.12;
     const cam = [d * Math.cos(el) * Math.sin(az), d * Math.sin(el), d * Math.cos(el) * Math.cos(az)];
     const n = Math.hypot(...cam), F = cam.map((v) => -v / n);
     let R = [F[2], 0, -F[0]]; const rl = Math.hypot(...R); R = R.map((v) => v / rl);
@@ -159,7 +161,9 @@ export class BlackHoleGL {
     const R2 = R.map((v, i) => v * cr + U[i] * sr), U2 = R.map((v, i) => -v * sr + U[i] * cr);
     gl.uniform2f(u.uRes, this.c.width, this.c.height);
     gl.uniform2f(u.uOff, 0, -this.offY * this.c.height * (1 - this.dive));
-    gl.uniform1f(u.uTime, t);
+    // the disk's own clock runs faster while it whirls (a faster spin without a jump)
+    this.clk = (this.clk ?? t) + Math.min(0.1, Math.max(0, t - (this.lt ?? t))) * (1 + this.whirl * 3); this.lt = t;
+    gl.uniform1f(u.uTime, this.clk);
     gl.uniform1f(u.uTanF, Math.tan(this.fov() / 2));
     gl.uniform1f(u.uMass, this.mass);
     gl.uniform1f(u.uGrow, this.grow);
@@ -186,13 +190,13 @@ export class BlackHoleGL {
 class Dust {
   constructor(canvas, bh) {
     this.c = canvas; this.g = canvas.getContext('2d'); this.bh = bh;
-    this.gather = 0; this.land = 0; this.burst = 0;
+    this.gather = 0; this.land = 0; this.burst = 0; this.col = 0;
     const N = innerWidth < 760 ? 1300 : 2400;
     this.p = Array.from({ length: N }, () => ({
       // u: where it starts, as a share of the screen's half-diagonal; most start past the edges
       u: Math.random() < 0.78 ? 1.02 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7, a0: Math.random() * 6.283, sw: 2.6 + Math.random() * 2.8,
       dl: Math.random() * 0.35, j: (Math.random() - 0.5) * 0.08, sp: 0.4 + Math.pow(Math.random(), 2) * 1.6,
-      cu: (Math.random() - 0.5) * 1.1, hot: Math.random() < 0.3,
+      cu: (Math.random() - 0.5) * 1.1, hot: Math.random() < 0.3, sz: 0.5 + Math.pow(Math.random(), 3) * 1.6, tw: Math.random() * 6.283,
     }));
     this.st = Array.from({ length: 380 }, () => ({ a: Math.random() * 6.283, k: Math.random(), v: 0.5 + Math.random() }));
   }
@@ -202,28 +206,39 @@ class Dust {
     this.c.width = this.W * d; this.c.height = this.H * d; this.g.setTransform(d, 0, 0, d, 0, 0);
   }
   frame(t) {
-    const g = this.g, bh = this.bh, busy = (this.gather > 0 && this.land < 1) || (this.burst > 0 && this.burst < 1) || bh.dive > 0.02;
+    const g = this.g, bh = this.bh, busy = (this.gather > 0 && this.land < 1 && this.col < 1) || (this.burst > 0 && this.burst < 1) || bh.dive > 0.02;
     if (!busy) { if (this.dirty) { g.clearRect(0, 0, this.W, this.H); this.dirty = false; } return; }
     this.dirty = true;
     g.clearRect(0, 0, this.W, this.H);
     const [cx, cy] = bh.center(), Rs = bh.R, col = '#ff6b38';
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    if (this.gather > 0 && this.land < 1) {
-      const rm = Math.hypot(this.W, this.H) * 0.5 / Rs;
+    if (this.gather > 0 && this.land < 1 && this.col < 1) {
+      // stars, not streaks: each one a point with a short tail, streaming in
+      // from past the screen edges and winding into a ring round the centre;
+      // then (col) the ring pulls in to a point, brighter as it shrinks
+      const rm = Math.hypot(this.W, this.H) * 0.5 / Rs, c = this.col, shrink = 1 - 0.97 * Math.pow(c, 1.4);
+      const A = Math.min(1, this.gather * 6) * (1 - this.land);
       for (const pass of [0, 1]) {
         g.beginPath();
         for (const p of this.p) {
           if (p.hot !== !!pass) continue;
-          // a whirlpool: the fall speeds up and the turn tightens as it nears the ring
           const k = Math.min(1, Math.max(0, (this.gather - p.dl) / 0.65)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-          const r0 = Math.max(1.6, p.u * rm);
-          const at = (q) => { const r = (r0 + (1 + p.j - r0) * q) * Rs, a = p.a0 + p.sw * Math.pow(q, 1.6); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-          const [x1, y1] = at(e), [x0, y0] = at(Math.max(0, e - 0.035 - 0.05 * (1 - e)));
+          const r0 = Math.max(1.6, p.u * rm), spin = c * c * 9;
+          const at = (q) => { const r = (r0 + (1 + p.j - r0) * q) * Rs * shrink, a = p.a0 + p.sw * Math.pow(q, 1.6) + spin; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+          const [x1, y1] = at(e), [x0, y0] = at(Math.max(0, e - 0.006 - 0.012 * (1 - e)));
+          const sz = p.sz * (0.75 + 0.25 * Math.sin(t * 3 + p.tw)) * (1 + c * 0.6);
           g.moveTo(x0, y0); g.lineTo(x1, y1);
+          g.moveTo(x1 + sz, y1); g.arc(x1, y1, sz, 0, 6.283);
         }
-        g.strokeStyle = pass ? '#fff' : col;
-        g.globalAlpha = Math.min(1, this.gather * 6) * (1 - this.land) * (pass ? 0.75 : 0.55);
-        g.lineWidth = pass ? 1.1 : 0.9; g.stroke();
+        g.strokeStyle = g.fillStyle = pass ? col : '#fff';
+        g.globalAlpha = A * (pass ? 0.7 : 0.85) * (0.6 + c * 0.6);
+        g.lineWidth = 0.6; g.stroke(); g.fill();
+      }
+      // the glow where it all pulls in
+      if (c > 0) {
+        const gr = Rs * (0.3 + 1.6 * (1 - c)) + 4, gg = g.createRadialGradient(cx, cy, 0, cx, cy, gr * 2.2);
+        gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.18, 'rgba(255,190,150,.8)'); gg.addColorStop(0.5, 'rgba(255,60,20,.25)'); gg.addColorStop(1, 'rgba(255,0,0,0)');
+        g.globalAlpha = Math.min(1, c * 1.4) * A; g.fillStyle = gg; g.beginPath(); g.arc(cx, cy, gr * 2.2, 0, 6.283); g.fill();
       }
     }
     if (this.burst > 0 && this.burst < 1) {
