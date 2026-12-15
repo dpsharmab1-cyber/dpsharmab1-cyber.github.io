@@ -69,8 +69,10 @@ export class Cursor {
     let tx = this.x, ty = this.y, tw = 11, th = 11, k = 0.3;
     if (big) { tw = th = 54; k = 0.22; }
     else if (this.hot?.isConnected) {
-      const r = this.hot.getBoundingClientRect();
-      if (r.width < 520 && r.height < 220) { tx = r.left + r.width / 2; ty = r.top + r.height / 2; tw = r.width / 2 + 6; th = r.height / 2 + 6; k = 0.24; }
+      // the element's own layout size, not its transformed box, so a tilt or a
+      // hover scale can't make the lock grow and shrink under the pointer
+      const h = this.hot, r = h.getBoundingClientRect(), w = h.offsetWidth || r.width, hh = h.offsetHeight || r.height;
+      if (w < 520 && hh < 220) { tx = r.left + r.width / 2; ty = r.top + r.height / 2; tw = w / 2 + 6; th = hh / 2 + 6; k = 0.32; }
     }
     this.pinch *= 0.86;
     const p = 1 - this.pinch * 0.35;

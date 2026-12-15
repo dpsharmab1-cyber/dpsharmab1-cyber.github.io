@@ -351,9 +351,7 @@
 .pf-word { position: relative; z-index: 1; display: flex; justify-content: space-between; width: var(--pfw, 90%); font: 400 60px/.8 var(--font-display); color: #fff; white-space: nowrap; letter-spacing: 0; }
 .pf-c { display: inline-block; padding-top: .06em; will-change: transform, translate; }
 .pf-c > span { display: inline-block; }
-/* the three O's are hollow, like small portals onto the black hole */
-.pf-o > span { color: transparent; -webkit-text-stroke: max(1.2px, .014em) #fff; }
-.pf-yr { position: absolute; right: 0; top: calc(100% + .22em); font: 400 .3em/.8 var(--font-display); color: transparent; -webkit-text-stroke: max(1px, .02em) var(--red); letter-spacing: .06em; }
+.pf-yr { position: absolute; right: 0; top: calc(100% + .22em); font: 400 .3em/.8 var(--font-display); color: var(--red); letter-spacing: .06em; }
 .pf-yr::before { content: '/'; margin-right: .18em; -webkit-text-stroke: 0; color: rgba(255, 255, 255, .35); font-size: .55em; vertical-align: .35em; }
 .pf-cue { margin-top: clamp(64px, 11vh, 120px); display: inline-flex; flex-direction: column; align-items: center; gap: 12px; font: 600 11px/1 var(--font-body); letter-spacing: .28em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
 .pf-cue i { position: relative; width: 1px; height: 34px; background: rgba(255, 255, 255, .25); overflow: hidden; }
@@ -390,15 +388,12 @@ html.nogl .splash .sp-ring { opacity: 1; }
 #work { margin-top: var(--tear); }
 
 /* About: the name, a red full stop, a red bar wipe and a soft red light under the pointer */
-@property --lr { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .about-title { position: relative; color: #fff; }
 .an-l { position: relative; display: inline-block; }
 .an-l > span { display: inline-block; }
 .an-bar { position: absolute; left: -.04em; right: -.04em; top: .06em; bottom: .02em; background: var(--red); transform: scaleX(0); pointer-events: none; }
 .an-dot { font-style: normal; color: var(--red); }
-.about-title .an-l > span { background: radial-gradient(circle var(--lr) at calc(var(--mx, -999px) - var(--ox, 0px)) calc(var(--my, -999px) - var(--oy, 0px)), #ff0000 0, #ff1a1a 35%, #fff 100%) no-repeat; background-color: #fff; -webkit-background-clip: text; background-clip: text; color: transparent; transition: --lr .7s var(--ease); }
-.about-title .an-l > span .an-dot { -webkit-text-fill-color: var(--red); }
-.about-title.is-lit { --lr: 120px; }
+.an-liquid { position: absolute; z-index: 1; pointer-events: none; filter: url(#an-squig); }
 .about-body .split-word { will-change: opacity; }
 .about-stats { width: 100%; margin-top: 28px; }
 
@@ -434,7 +429,7 @@ html.nogl .splash .sp-ring { opacity: 1; }
 .tb-head h3 em { font-style: normal; color: var(--red); }
 .tb-grid { perspective: 1200px; }
 .tb-grid li { transform-style: preserve-3d; }
-.tb-tool { position: relative; overflow: hidden; transform: perspective(700px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .5s var(--ease), background .5s var(--ease), border-color .5s, box-shadow .6s var(--ease); }
+.tb-tool { position: relative; overflow: hidden; transition: background .5s var(--ease), border-color .5s, box-shadow .6s var(--ease); }
 .tb-tool::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(circle 140px at var(--lx, 50%) var(--ly, 50%), rgba(255, 0, 0, .12), transparent 70%); }
 .tb-tool:hover { translate: 0 0; box-shadow: 0 18px 36px rgba(0, 0, 0, .1); }
 .tb-tool:hover::after { opacity: 1; }
@@ -496,13 +491,11 @@ html.gl .sp-hole .sp-ring { display: none; }
 .footer > :not(.foot-sky) { position: relative; z-index: 1; }
 .footer .foot-grid { border-top-color: rgba(255, 255, 255, .1); }
 
-/* About: one quiet window onto the asset library, under the experience list */
-.al { margin: clamp(28px, 4vw, 44px) 0 0; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; overflow: hidden; background: #000; }
-.al canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
-.al figcaption { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 16px; border-top: 1px solid rgba(255, 255, 255, .08); font: 600 11px/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
-.al-n { color: var(--red); font-variant-numeric: tabular-nums; }
-.al-t { color: #fff; font-weight: 600; letter-spacing: .14em; }
-.al-next { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); color: #fff; font: inherit; letter-spacing: .16em; background: transparent; cursor: pointer; transition: background .3s, border-color .3s; }
-.al-next:hover { background: var(--red); border-color: var(--red); }
-.al-next i { font-style: normal; }
-@media (max-width: 560px) { .al-k { display: none; } }
+/* Services: the Ember aurora as red ink washes on the paper, behind the head.
+   It fades out to the left and below, so the type stays clean */
+.services { position: relative; }
+.services > .wrap { position: relative; z-index: 1; }
+.pa-sky { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: min(86vh, 780px); pointer-events: none;
+  -webkit-mask-image: radial-gradient(62% 80% at 80% 12%, #000 30%, rgba(0, 0, 0, .5) 58%, transparent 88%);
+  mask-image: radial-gradient(62% 80% at 80% 12%, #000 30%, rgba(0, 0, 0, .5) 58%, transparent 88%); }
+@media (max-width: 700px) { .pa-sky { height: 70vh; opacity: .7; -webkit-mask-image: linear-gradient(#000 10%, transparent 75%); mask-image: linear-gradient(#000 10%, transparent 75%); } }
