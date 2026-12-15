@@ -3,7 +3,7 @@
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
 import { PROJECTS } from './data.js?v=119';
-import { SkMorph } from './sk-morph.js?v=124';
+import { SkMorph } from './sk-morph.js?v=125';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],
@@ -124,15 +124,14 @@ export function Skills(app) {
     io.observe(tb.querySelector('.tb-grid'));
     setTimeout(() => { if (lis[0] && +getComputedStyle(lis[0]).opacity === 0 && tb.getBoundingClientRect().top < innerHeight) gsap.set(lis, { clearProps: 'all' }); }, 6000);
   }
-  // a card you point at tilts toward the pointer, with a soft red light under it
+  // a card you point at gets a soft red light under the pointer (no tilt: it
+  // kept the card's box moving, so it was hard to land on)
   if (!still && matchMedia('(pointer: fine)').matches) {
     tb.querySelectorAll('.tb-tool').forEach((b) => {
       b.addEventListener('pointermove', (e) => {
         const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        b.style.setProperty('--tx', `${((0.5 - y) * 10).toFixed(2)}deg`); b.style.setProperty('--ty', `${((x - 0.5) * 12).toFixed(2)}deg`);
         b.style.setProperty('--lx', `${(x * 100).toFixed(1)}%`); b.style.setProperty('--ly', `${(y * 100).toFixed(1)}%`);
       });
-      b.addEventListener('pointerleave', () => { b.style.setProperty('--tx', '0deg'); b.style.setProperty('--ty', '0deg'); });
     });
   }
   const tabs = [...box.querySelectorAll('.sk-tab')], panels = [...box.querySelectorAll('.sk-panel')];

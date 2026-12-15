@@ -2,13 +2,14 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=124';
-import { Skills } from './skills.js?v=124';
-import { BlackHole } from './blackhole.js?v=124';
-import { BlackHoleGL } from './blackhole-gl.js?v=124';
-import { Cursor } from './cursor.js?v=124';
-import { FooterSky } from './footer-sky.js?v=124';
-import { AboutLab } from './about-lab.js?v=124';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=125';
+import { Skills } from './skills.js?v=125';
+import { BlackHole } from './blackhole.js?v=125';
+import { BlackHoleGL } from './blackhole-gl.js?v=125';
+import { Cursor } from './cursor.js?v=125';
+import { liquidName } from './liquid-name.js?v=125';
+import { PaperAurora } from './paper-aurora.js?v=125';
+import { FooterSky } from './footer-sky.js?v=125';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -290,13 +291,13 @@ class Orbits {
 function fitWord() {
   const w = $('.pf-word');
   if (!w) return;
-  // the letters at 60% of the size that would fill the width, spread out to
+  // the letters at about half the size that would fill the width, spread out to
   // nearly the full width, so each one stands well apart from the next
   const fit = () => {
     w.style.fontSize = '100px';
     const room = w.parentElement.clientWidth;
     const natural = $$('.pf-c', w).reduce((a, el) => a + el.getBoundingClientRect().width, 0);
-    const f = Math.floor((100 * room / natural) * 0.6);
+    const f = Math.floor((100 * room / natural) * 0.48);
     w.style.fontSize = f + 'px';
     w.style.setProperty('--pfw', Math.round(room * (innerWidth < 700 ? 0.96 : 0.92)) + 'px');
   };
@@ -316,8 +317,8 @@ function fitWord() {
   });
 }
 
-// About: the name wipes in behind a red bar; the pointer leaves a soft red
-// light in the letters that follows it, a little behind
+// About: the name wipes in behind a red bar; under the pointer red liquid
+// pours into the letters (see liquid-name.js)
 function aboutName() {
   const h = $('#aboutName');
   if (!h) return;
@@ -335,16 +336,7 @@ function aboutName() {
       });
     });
   }
-  if (!fine || reduced) return;
-  let tx = 0, ty = 0, x = 0, y = 0, on = false;
-  h.addEventListener('pointerenter', () => { on = true; h.classList.add('is-lit'); $$('.an-l > span', h).forEach((sp) => { const r = sp.getBoundingClientRect(), hr = h.getBoundingClientRect(); sp.style.setProperty('--ox', (r.left - hr.left).toFixed(1) + 'px'); sp.style.setProperty('--oy', (r.top - hr.top).toFixed(1) + 'px'); }); });
-  h.addEventListener('pointerleave', () => { on = false; h.classList.remove('is-lit'); });
-  h.addEventListener('pointermove', (e) => { const r = h.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (!x && !y) { x = tx; y = ty; } });
-  gsap.ticker.add(() => {
-    if (!on && Math.abs(tx - x) < 0.5) return;
-    x += (tx - x) * 0.12; y += (ty - y) * 0.12;
-    h.style.setProperty('--mx', x.toFixed(1) + 'px'); h.style.setProperty('--my', y.toFixed(1) + 'px');
-  });
+  if (fine && !reduced) liquidName(h);
 }
 
 // ---------------------------------------------------------------- splash
@@ -426,8 +418,8 @@ async function boot() {
   // the footer sky: long-exposure star trails round the mantra
   try { app.footSky = new FooterSky($('#footer'), { gsap, reduced }); } catch (e) { console.warn('footer sky', e); }
 
-  // About: a live shader from the library, beside the experience list
-  try { if ($('.al')) app.lab = new AboutLab($('.al'), { gsap, reduced, v: V }); } catch (e) { console.warn('about lab', e); }
+  // Services: the Ember aurora as ink washes on the paper
+  try { if ($('#services')) app.aurora = new PaperAurora($('#services'), { gsap, reduced }); } catch (e) { console.warn('paper aurora', e); }
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
