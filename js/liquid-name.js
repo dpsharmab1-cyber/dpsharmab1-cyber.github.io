@@ -50,7 +50,7 @@ export function liquidName(h) {
   const tr = Array.from({ length: N }, () => ({ x: 0, y: 0 }));
   const drops = [];
   let px = 0, py = 0, on = false, life = 0, speed = 0, lx = 0, ly = 0, running = false, last = 0, tick = 0;
-  const R = () => Math.min(62, Math.max(32, H * 0.12));
+  const R = () => Math.min(40, Math.max(22, H * 0.08));
 
   h.addEventListener('pointerenter', (e) => {
     measure();

@@ -2,14 +2,14 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=125';
-import { Skills } from './skills.js?v=125';
-import { BlackHole } from './blackhole.js?v=125';
-import { BlackHoleGL } from './blackhole-gl.js?v=125';
-import { Cursor } from './cursor.js?v=125';
-import { liquidName } from './liquid-name.js?v=125';
-import { PaperAurora } from './paper-aurora.js?v=125';
-import { FooterSky } from './footer-sky.js?v=125';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=126';
+import { Skills } from './skills.js?v=126';
+import { BlackHole } from './blackhole.js?v=126';
+import { BlackHoleGL } from './blackhole-gl.js?v=126';
+import { Cursor } from './cursor.js?v=126';
+import { liquidName } from './liquid-name.js?v=126';
+import { Aurora } from './aurora.js?v=126';
+import { FooterSky } from './footer-sky.js?v=126';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -418,8 +418,8 @@ async function boot() {
   // the footer sky: long-exposure star trails round the mantra
   try { app.footSky = new FooterSky($('#footer'), { gsap, reduced }); } catch (e) { console.warn('footer sky', e); }
 
-  // Services: the Ember aurora as ink washes on the paper
-  try { if ($('#services')) app.aurora = new PaperAurora($('#services'), { gsap, reduced }); } catch (e) { console.warn('paper aurora', e); }
+  // The record: the Ember aurora in the black behind the Resume head
+  try { if ($('#resume')) app.aurora = new Aurora($('#resume'), { gsap, reduced }); } catch (e) { console.warn('aurora', e); }
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
