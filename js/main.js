@@ -2,13 +2,13 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=129';
-import { Skills } from './skills.js?v=129';
-import { BlackHole } from './blackhole.js?v=129';
-import { BlackHoleGL } from './blackhole-gl.js?v=129';
-import { Cursor } from './cursor.js?v=129';
-import { Aurora } from './aurora.js?v=129';
-import { FooterSky } from './footer-sky.js?v=129';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=130';
+import { Skills } from './skills.js?v=130';
+import { BlackHole } from './blackhole.js?v=130';
+import { BlackHoleGL } from './blackhole-gl.js?v=130';
+import { Cursor } from './cursor.js?v=130';
+import { Aurora } from './aurora.js?v=130';
+import { FooterSky } from './footer-sky.js?v=130';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);

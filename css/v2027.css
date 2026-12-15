@@ -506,3 +506,35 @@ html.gl .sp-hole .sp-ring { display: none; }
 .pf-flare { position: absolute; left: -10%; right: -10%; top: 50%; height: 2px; margin-top: -1px; transform-origin: 50% 50%; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255, 60, 30, .7) 22%, #fff 50%, rgba(255, 60, 30, .7) 78%, transparent);
   box-shadow: 0 0 18px 3px rgba(255, 70, 30, .55), 0 0 60px 8px rgba(255, 30, 0, .25); }
+
+/* All projects: a gallery. Even 4:3 tiles in four columns, the whole cover
+   shown over a blur of itself, a small caption under each; on hover the tile
+   lifts and the details rise over the picture */
+#pgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+#pgrid .pcard { background: none; box-shadow: none; border: 0; border-radius: 0; overflow: visible; translate: none; transition: transform .6s var(--ease); }
+#pgrid .pcard:hover { translate: none; box-shadow: none; transform: translateY(-4px); }
+#pgrid .pcard-media { aspect-ratio: 4 / 3; height: auto; padding: 0; border-radius: 14px; background: #0d0b0c;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05), 0 12px 28px rgba(0, 0, 0, .1); transition: box-shadow .6s var(--ease); }
+#pgrid .pcard:hover .pcard-media { box-shadow: 0 0 0 1px rgba(255, 30, 10, .5), 0 22px 44px rgba(0, 0, 0, .22); }
+#pgrid .pcard-media::before { display: none; }
+#pgrid .pcard-media img.pcard-bg { object-fit: cover; filter: blur(18px) brightness(.55) saturate(1.2); transform: scale(1.2); }
+#pgrid .pcard-media img.shot { object-fit: contain; padding: 6%; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
+#pgrid .pcard:hover .pcard-media img.shot { transform: scale(1.04); }
+#pgrid .pcard-no { left: 12px; top: 10px; padding: 5px 8px; font-size: 10px; }
+#pgrid .pcard:hover .pcard-no { background: var(--red); }
+#pgrid .pcard-over { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  padding: clamp(14px, 1.3vw, 20px); color: #fff; background: linear-gradient(rgba(8, 4, 4, .15), rgba(8, 4, 4, .9) 55%);
+  opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .6s var(--ease); }
+#pgrid .pcard:hover .pcard-over, #pgrid .pcard:focus-within .pcard-over { opacity: 1; transform: none; }
+#pgrid .pcard-over .pcard-desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, .85); -webkit-line-clamp: 3; }
+#pgrid .pcard-over .pcard-tags { margin: 0; gap: 5px; }
+#pgrid .pcard-over .pcard-tags li { padding: 4px 8px; font-size: 10.5px; background: rgba(255, 255, 255, .12); color: #fff; }
+#pgrid .pcard-over .pcard-open { margin: 2px 0 0; padding: 0; font-size: 12px; color: #fff; }
+#pgrid .pcard-over .pcard-open i { width: 26px; height: 26px; background: var(--red); }
+#pgrid .pcard-body { padding: 12px 2px 0; flex: none; }
+#pgrid .pcard-title { margin: 0; font-size: clamp(17px, 1.3vw, 21px); }
+#pgrid .pcard-kind { margin-top: 5px; font-size: 10px; letter-spacing: .16em; }
+@media (max-width: 1000px) { #pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* touch screens have no hover: keep the picture clean, a tap opens the project */
+@media (hover: none) { #pgrid .pcard-over { display: none; } }
