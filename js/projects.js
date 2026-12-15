@@ -214,16 +214,17 @@ export class Grid {
     const box = document.getElementById('pgrid'), fbox = document.querySelector('.filters');
     if (!box) return;
     box.classList.add('is-all');
-    box.innerHTML = PROJECTS.map((p, i) => `<article class="pcard${i === 0 || i === 6 || i === 10 ? ' feat' : ''}" data-tags="${(TAGS[p.id] || []).join(' ')}">
-        <div class="pcard-media"><img class="shot" src="${p.cover.thumb || p.cover.src}" alt="${p.title}, cover image" loading="lazy" decoding="async"><b class="pcard-no">${p.no}</b></div>
-        <div class="pcard-body"><p class="pcard-kind">${p.kind}</p><h4 class="pcard-title">${p.title}</h4><p class="pcard-desc">${p.desc}</p>
-        <ul class="pcard-tags">${p.meta.slice(0, 3).map((m) => `<li>${m}</li>`).join('')}</ul>
-        <button class="pcard-open" type="button" data-i="${i}">View project <i>${ARROW_R}</i></button></div></article>`).join('');
+    // a gallery: even tiles, the whole cover shown (over a soft blur of
+    // itself, so nothing is cropped), a small caption; the details come up
+    // over the picture on hover or focus
+    box.innerHTML = PROJECTS.map((p, i) => { const src = p.cover.thumb || p.cover.src; return `<article class="pcard" data-tags="${(TAGS[p.id] || []).join(' ')}">
+        <div class="pcard-media"><img class="pcard-bg" src="${src}" alt="" loading="lazy" decoding="async" aria-hidden="true"><img class="shot" src="${src}" alt="${p.title}, cover image" loading="lazy" decoding="async"><b class="pcard-no">${p.no}</b>
+          <div class="pcard-over"><p class="pcard-desc">${p.desc}</p><ul class="pcard-tags">${p.meta.slice(0, 3).map((m) => `<li>${m}</li>`).join('')}</ul>
+          <button class="pcard-open" type="button" data-i="${i}">View project <i>${ARROW_R}</i></button></div></div>
+        <div class="pcard-body"><h4 class="pcard-title">${p.title}</h4><p class="pcard-kind">${p.kind}</p></div></article>`; }).join('');
     box.querySelectorAll('.pcard-open').forEach((b) => b.addEventListener('click', () => page.open(+b.dataset.i, null)));
     box.querySelectorAll('.pcard').forEach((c) => {
       c.addEventListener('click', (e) => { if (!e.target.closest('.pcard-open')) c.querySelector('.pcard-open').click(); });
-      c.addEventListener('pointerenter', () => { if (fine) app.cursor?.state('big', 'OPEN'); });
-      c.addEventListener('pointerleave', () => app.cursor?.state());
     });
     const count = (k) => PROJECTS.filter((p) => k === 'all' || (TAGS[p.id] || []).includes(k)).length;
     fbox.innerHTML = FILTERS.map(([k, n], i) => `<button class="filter${i ? '' : ' is-on'}" type="button" data-k="${k}" aria-pressed="${!i}">${n} <small>${count(k)}</small></button>`).join('');
