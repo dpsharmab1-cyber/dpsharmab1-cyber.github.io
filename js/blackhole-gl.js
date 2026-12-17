@@ -195,7 +195,7 @@ class Dust {
     this.p = Array.from({ length: N }, () => ({
       // u: where it starts, as a share of the screen's half-diagonal; most start past the edges
       u: Math.random() < 0.78 ? 1.02 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7, a0: Math.random() * 6.283, sw: 2.6 + Math.random() * 2.8,
-      dl: Math.random() * 0.35, j: (Math.random() - 0.5) * 0.08, sp: 0.4 + Math.pow(Math.random(), 2) * 1.6,
+      dl: Math.random() * 0.45, j: (Math.random() - 0.5) * 0.08, sp: 0.4 + Math.pow(Math.random(), 2) * 1.6,
       cu: (Math.random() - 0.5) * 1.1, hot: Math.random() < 0.3, sz: 0.5 + Math.pow(Math.random(), 3) * 1.6, tw: Math.random() * 6.283,
     }));
     this.st = Array.from({ length: 380 }, () => ({ a: Math.random() * 6.283, k: Math.random(), v: 0.5 + Math.random() }));
@@ -206,39 +206,46 @@ class Dust {
     this.c.width = this.W * d; this.c.height = this.H * d; this.g.setTransform(d, 0, 0, d, 0, 0);
   }
   frame(t) {
-    const g = this.g, bh = this.bh, busy = (this.gather > 0 && this.land < 1 && this.col < 1) || (this.burst > 0 && this.burst < 1) || bh.dive > 0.02;
+    const g = this.g, bh = this.bh, busy = (this.gather > 0 && this.land < 1) || (this.burst > 0 && this.burst < 1) || bh.dive > 0.02;
     if (!busy) { if (this.dirty) { g.clearRect(0, 0, this.W, this.H); this.dirty = false; } return; }
     this.dirty = true;
     g.clearRect(0, 0, this.W, this.H);
     const [cx, cy] = bh.center(), Rs = bh.R, col = '#ff6b38';
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    if (this.gather > 0 && this.land < 1 && this.col < 1) {
+    if (this.gather > 0 && this.land < 1) {
       // stars, not streaks: each one a point with a short tail, streaming in
-      // from past the screen edges and winding into a ring round the centre;
-      // then (col) the ring pulls in to a point, brighter as it shrinks
-      const rm = Math.hypot(this.W, this.H) * 0.5 / Rs, c = this.col, shrink = 1 - 0.97 * Math.pow(c, 1.4);
-      const A = Math.min(1, this.gather * 6) * (1 - this.land);
+      // from past the screen edges and spiralling in to the centre, smaller
+      // and fainter as it goes, swallowed by a hole you cannot see yet; a
+      // small hot point brightens where they all fall in
+      const rm = Math.hypot(this.W, this.H) * 0.5 / Rs, G = this.gather;
+      const A = Math.min(1, G * 6) * (1 - this.land);
       for (const pass of [0, 1]) {
         g.beginPath();
         for (const p of this.p) {
           if (p.hot !== !!pass) continue;
-          const k = Math.min(1, Math.max(0, (this.gather - p.dl) / 0.65)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-          const r0 = Math.max(1.6, p.u * rm), spin = c * c * 9;
-          const at = (q) => { const r = (r0 + (1 + p.j - r0) * q) * Rs * shrink, a = p.a0 + p.sw * Math.pow(q, 1.6) + spin; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-          const [x1, y1] = at(e), [x0, y0] = at(Math.max(0, e - 0.006 - 0.012 * (1 - e)));
-          const sz = p.sz * (0.75 + 0.25 * Math.sin(t * 3 + p.tw)) * (1 + c * 0.6);
+          const k = Math.min(1, Math.max(0, (G - p.dl) / 0.55));
+          if (k <= 0 || k >= 1) continue;
+          const e = k * k * (3 - 2 * k), r0 = Math.max(1.6, p.u * rm);
+          const at = (q) => { const r = r0 * Rs * Math.pow(1 - q, 1.35), a = p.a0 + p.sw * 1.6 * Math.pow(q, 1.8); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+          const [x1, y1] = at(e), [xa, ya] = at(Math.max(0, e - 0.012 - 0.02 * e));
+          // a short tail, never longer than a few pixels: stars, not streaks
+          const dx = xa - x1, dy = ya - y1, dl = Math.hypot(dx, dy) || 1, tl = Math.min(dl, 7), x0 = x1 + dx / dl * tl, y0 = y1 + dy / dl * tl;
+          const fade = Math.min(1, (1 - e) * 5);
+          const sz = p.sz * (0.75 + 0.25 * Math.sin(t * 3 + p.tw)) * (0.25 + 0.75 * (1 - e)) * fade;
+          if (sz < 0.05) continue;
           g.moveTo(x0, y0); g.lineTo(x1, y1);
           g.moveTo(x1 + sz, y1); g.arc(x1, y1, sz, 0, 6.283);
         }
         g.strokeStyle = g.fillStyle = pass ? col : '#fff';
-        g.globalAlpha = A * (pass ? 0.7 : 0.85) * (0.6 + c * 0.6);
+        g.globalAlpha = A * (pass ? 0.75 : 0.9);
         g.lineWidth = 0.6; g.stroke(); g.fill();
       }
-      // the glow where it all pulls in
-      if (c > 0) {
-        const gr = Rs * (0.3 + 1.6 * (1 - c)) + 4, gg = g.createRadialGradient(cx, cy, 0, cx, cy, gr * 2.2);
-        gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.18, 'rgba(255,190,150,.8)'); gg.addColorStop(0.5, 'rgba(255,60,20,.25)'); gg.addColorStop(1, 'rgba(255,0,0,0)');
-        g.globalAlpha = Math.min(1, c * 1.4) * A; g.fillStyle = gg; g.beginPath(); g.arc(cx, cy, gr * 2.2, 0, 6.283); g.fill();
+      // the point they fall into
+      const hot = Math.max(0, (G - 0.35) / 0.65);
+      if (hot > 0) {
+        const gr = Rs * (0.06 + 0.22 * hot) + 3, gg = g.createRadialGradient(cx, cy, 0, cx, cy, gr * 2.4);
+        gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.2, 'rgba(255,190,150,.8)'); gg.addColorStop(0.55, 'rgba(255,60,20,.22)'); gg.addColorStop(1, 'rgba(255,0,0,0)');
+        g.globalAlpha = Math.min(1, hot * 1.3) * A; g.fillStyle = gg; g.beginPath(); g.arc(cx, cy, gr * 2.4, 0, 6.283); g.fill();
       }
     }
     if (this.burst > 0 && this.burst < 1) {
