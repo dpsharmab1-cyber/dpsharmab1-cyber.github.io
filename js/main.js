@@ -2,13 +2,13 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=130';
-import { Skills } from './skills.js?v=130';
-import { BlackHole } from './blackhole.js?v=130';
-import { BlackHoleGL } from './blackhole-gl.js?v=130';
-import { Cursor } from './cursor.js?v=130';
-import { Aurora } from './aurora.js?v=130';
-import { FooterSky } from './footer-sky.js?v=130';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=131';
+import { Skills } from './skills.js?v=131';
+import { BlackHole } from './blackhole.js?v=131';
+import { BlackHoleGL } from './blackhole-gl.js?v=131';
+import { Cursor } from './cursor.js?v=131';
+import { Aurora } from './aurora.js?v=131';
+import { FooterSky } from './footer-sky.js?v=131';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -343,25 +343,23 @@ function splash(bh) {
   el.style.setProperty('--spY', `${Math.round(bh.cy)}px`);
   return new Promise((res) => {
     if (bh.gl) {
-      // the entrance, like a film opening: stars stream in from past the
-      // edges of the screen while space starts to bend, wind into a ring,
-      // the ring pulls in to one burning point, a flash, a beat of
-      // darkness, and out of it the black hole, far off and spinning fast,
-      // comes up to full size
+      // the entrance: stars stream in from past the edges of the screen and
+      // spiral down into the centre, shrinking as they go, swallowed by a
+      // hole you cannot see yet; a flash, and the black hole bursts out,
+      // spinning fast, throwing dust as it grows to full size
       if (reduced) { bh.dust.gather = 1; bh.mass = 1; bh.ring = 1; bh.dust.land = 1; el.remove(); res(); return; }
       const flash = document.createElement('i'); flash.className = 'sp-flash'; el.append(flash);
       gsap.timeline({ onComplete: () => el.remove() })
-        .to(bh.dust, { gather: 1, duration: 2.6, ease: 'power1.inOut' }, 0)
-        .to(bh, { mass: 0.16, duration: 2.6, ease: 'power1.in' }, 0)
-        .to(bh.dust, { col: 1, duration: 0.95, ease: 'power3.in' }, 2.55)
-        .fromTo(flash, { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, 3.45)
-        .to(el, { backgroundColor: '#000', duration: 0.1, ease: 'none' }, 3.52)
-        .add(() => { bh.dust.land = 1; bh.mass = 1; bh.ring = 1; bh.far = 1; bh.whirl = 1; }, 3.6)
-        .to(flash, { opacity: 0, scale: 2.4, duration: 0.5, ease: 'power2.out' }, 3.63)
-        .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 1.1, ease: 'power2.in' }, 3.95)
-        .to(bh, { far: 0, duration: 3, ease: 'expo.out' }, 3.95)
-        .to(bh, { whirl: 0, duration: 3.6, ease: 'power2.out' }, 3.95)
-        .add(res, 4.2);
+        .to(bh.dust, { gather: 1, duration: 2.4, ease: 'none' }, 0)
+        .to(bh, { mass: 0.12, duration: 2.4, ease: 'power1.in' }, 0)
+        .fromTo(flash, { opacity: 0, scale: 0.08 }, { opacity: 1, scale: 0.55, duration: 0.12, ease: 'power2.out' }, 2.3)
+        .add(() => { bh.dust.land = 1; bh.mass = 1; bh.ring = 1; bh.far = 1; bh.whirl = 1; }, 2.4)
+        .fromTo(bh.dust, { burst: 0 }, { burst: 1, duration: 1.4, ease: 'power2.out' }, 2.4)
+        .to(flash, { opacity: 0, scale: 2.2, duration: 0.45, ease: 'power2.out' }, 2.42)
+        .to(el, { backgroundColor: 'rgba(0,0,0,0)', duration: 0.5, ease: 'power1.out' }, 2.4)
+        .to(bh, { far: 0, duration: 1.7, ease: 'expo.out' }, 2.4)
+        .to(bh, { whirl: 0, duration: 2.6, ease: 'power2.out' }, 2.4)
+        .add(res, 2.6);
       return;
     }
     // no WebGL: the ring fills, then opens onto the page (no numbers)

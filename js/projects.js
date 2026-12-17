@@ -10,10 +10,10 @@ import { PROJECTS } from './data.js?v=119';
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// each project's card art (assets/posters-2027, 800 x 1200)
+// each project's card art (assets/posters-2028, 800 x 1200): colourful, glossy icon-style illustrations
 const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-web-concepts', '12-edify-books'];
 // cards drawn with live text are put inline so they use the page's fonts
-const INLINE = new Set(['10-teacher-app']);
+const INLINE = new Set();
 // how far a card turns for an offset a from the middle, like books on a
 // shelf: square-on in the middle, 72 degrees just beside it, opening to 22
 // degrees at the ends (the old corridor's curve)
@@ -61,7 +61,7 @@ export class Cards {
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
     el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2027/${POSTER[i]}.svg?v=119`;
+    const src = `assets/posters-2028/${POSTER[i]}.svg?v=131`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
     const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');

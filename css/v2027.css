@@ -538,3 +538,36 @@ html.gl .sp-hole .sp-ring { display: none; }
 @media (max-width: 760px) { #pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* touch screens have no hover: keep the picture clean, a tap opens the project */
 @media (hover: none) { #pgrid .pcard-over { display: none; } }
+
+/* Dec 2026: colourful icons. What I do tabs and panel, the Skill set tiles,
+   the tool chips and The record's headings use glossy app-style icons */
+.sk-ic { background: none; width: 44px; height: 44px; }
+.sk-ic img { width: 44px; height: 44px; display: block; transition: transform .5s var(--ease); filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+.sk-tab.is-on .sk-ic { background: none; }
+.sk-tab:hover .sk-ic img, .sk-tab.is-on .sk-ic img { transform: scale(1.1) rotate(-4deg); }
+.sk-big { width: 72px; height: 72px; border: 0; background: none; }
+.sk-big img { width: 72px; height: 72px; display: block; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); }
+.sk-tools button { display: inline-flex; align-items: center; gap: 8px; }
+.sk-tools .sk-tic { width: 22px; height: 22px; margin-left: -4px; }
+.tb-tool .tb-art { background: none; overflow: visible; }
+.tb-tool .tb-art img { width: 64px; height: 64px; display: block; transition: transform .5s var(--ease); }
+.tb-tool:hover .tb-art, .tb-tool.is-on .tb-art { box-shadow: none; }
+.tb-tool:hover .tb-art img, .tb-tool.is-on .tb-art img { transform: translateY(-3px) scale(1.06); }
+.tb-tool.is-on .tb-art { background: none; }
+@media (max-width: 560px) { .tb-tool .tb-art img { width: 48px; height: 48px; } .sk-ic, .sk-ic img { width: 36px; height: 36px; } }
+.rs-h { align-items: center; }
+.rs-ic { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+.rs-skills li[data-ic] { display: inline-flex; align-items: center; gap: 6px; padding-left: 5px; }
+.rs-skills li[data-ic] img { width: 20px; height: 20px; }
+/* What I do: a big glossy icon floats in the panel's corner (it replaces the
+   dotted line drawing) */
+.sk-orbit { display: none; }
+.sk-hero { position: absolute; z-index: 1; top: clamp(20px, 3vw, 40px); right: clamp(20px, 3.4vw, 48px); width: min(24%, 190px); aspect-ratio: 1; pointer-events: none; }
+.sk-hero img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 22px 30px rgba(0, 0, 0, .55)); animation: skHero 5s ease-in-out infinite alternate; }
+.sk-panel.is-on .sk-hero img { animation-name: skHeroIn, skHero; animation-duration: .9s, 5s; animation-timing-function: cubic-bezier(.2, 1.4, .4, 1), ease-in-out; animation-iteration-count: 1, infinite; animation-direction: normal, alternate; animation-delay: 0s, .9s; }
+@keyframes skHero { from { transform: translateY(-6px) rotate(-3deg); } to { transform: translateY(8px) rotate(3deg); } }
+@keyframes skHeroIn { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: translateY(-6px) rotate(-3deg); opacity: 1; } }
+.sk-panel h3, .sk-panel .sk-desc { position: relative; z-index: 2; }
+.sk-panel .sk-desc { max-width: 70%; }
+@media (max-width: 700px) { .sk-hero { width: 96px; top: 18px; right: 18px; } .sk-panel .sk-desc { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .sk-hero img { animation: none !important; } }
