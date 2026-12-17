@@ -6,12 +6,13 @@
 // to bring it to the middle, click the middle card to open the project.
 import Lenis from '../vendor/lenis.mjs';
 import { PROJECTS } from './data.js?v=119';
+import { CATS } from './categories.js?v=132';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// each project's card art (assets/posters-2028, 800 x 1200): colourful, glossy icon-style illustrations
-const POSTER = ['01-oaks-dashboard', '02-gaurav', '03-elixir', '04-coldtrace', '05-p7', '06-momma', '07-social', '08-ergonxlu', '09-fibril', '10-teacher-app', '11-web-concepts', '12-edify-books'];
+// each category's card art (assets/posters-2028, 800 x 1200): colourful, glossy icon-style illustrations
+const POSTER = ['c1-logo-folio', 'c2-social-posters', 'c3-prints-labels', 'c4-user-interface', 'c5-screens-assets'];
 // cards drawn with live text are put inline so they use the page's fonts
 const INLINE = new Set();
 // how far a card turns for an offset a from the middle, like books on a
@@ -27,10 +28,10 @@ export class Cards {
     this.sec = document.getElementById('projects');
     this.box = this.sec.querySelector('.cards');
     this.page = new ProjectPage(app, this);
-    this.n = PROJECTS.length;
+    this.n = CATS.length;
     this.c = this.goal = 0;
     this.vel = 0; this.rise = { v: 0 }; this.hover = -1;
-    this.items = PROJECTS.map((p, i) => this.build(p, i));
+    this.items = CATS.map((p, i) => this.build(p, i));
     // the Tracking boxes asset: four corner brackets lock onto the card in the
     // middle, let go while the corridor moves and snap back when it settles
     this.lock = document.createElement('div'); this.lock.className = 'cards-lock'; this.lock.setAttribute('aria-hidden', 'true');
@@ -40,7 +41,7 @@ export class Cards {
     this.count = this.sec.querySelector('.cn-count b');
     const total = this.sec.querySelector('.cn-count i'); if (total) total.textContent = pad(this.n);
     this.sec.querySelectorAll('.cn-arrow').forEach((b) => b.addEventListener('click', () => { this.goal = Math.round(this.goal) + +b.dataset.step; }));
-    this.sec.querySelector('.cn-open')?.addEventListener('click', () => this.page.open(this.at(), null));
+    this.sec.querySelector('.cn-open')?.addEventListener('click', () => this.page.open(this.at(), null, CATS));
     this.size();
     addEventListener('resize', () => this.size());
     this.bind();
@@ -60,11 +61,11 @@ export class Cards {
     el.className = 'card';
     el.setAttribute('role', 'listitem');
     el.tabIndex = 0;
-    el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open the project`);
-    const src = `assets/posters-2028/${POSTER[i]}.svg?v=131`;
+    el.setAttribute('aria-label', `${p.title}, ${p.kind}. Press Enter to open`);
+    const src = `assets/posters-2028/${POSTER[i]}.svg?v=132`;
     // a tall door: the illustration from the card art in a window, the words
     // set as real text so every door lines up the same way
-    const tags = p.meta.slice(0, 2).map((m) => `<li>${m}</li>`).join('');
+    const tags = [`${p.count} works`, p.meta[0]].map((m) => `<li>${m}</li>`).join('');
     el.innerHTML = `<div class="card-in">
         <div class="door-top"><b>${p.no}</b><span>${p.kind}</span></div>
         <div class="door-art">${INLINE.has(POSTER[i]) ? '' : `<img class="poster" src="${src}" alt="" loading="lazy" decoding="async">`}</div>
@@ -73,7 +74,7 @@ export class Cards {
     if (INLINE.has(POSTER[i])) fetch(src).then((r) => r.text()).then((t) => { const a = el.querySelector('.door-art'); a.innerHTML = t; a.querySelector('svg').classList.add('poster'); }).catch(() => {});
     this.box.append(el);
     const it = { p, i, el, last: {} };
-    const open = () => { if (!this.dragged) this.page.open(i, null); };
+    const open = () => { if (!this.dragged) this.page.open(i, null, CATS); };
     el.addEventListener('click', () => {
       if (this.dragged) return;
       const d = this.rel(i);
@@ -206,6 +207,7 @@ export class Cards {
 export const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
   momma: ['packaging', 'brand'], social: ['social'], ergonxlu: ['ui', 'brand'], fibril: ['packaging', 'print'], 'teacher-app': ['ui'],
   'web-concepts': ['ui'], 'edify-books': ['print'] };
+const ICON = { ui: 'd-ui', brand: 'd-brand', packaging: 'd-print', print: 'd-print', game: 'd-game', social: 'd-social', web: 'd-web' };
 export const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
 const ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 
@@ -267,156 +269,80 @@ class ProjectPage {
     document.body.append(this.zoom);
     const m = /^#work\/([\w-]+)$/.exec(location.hash);
     if (m) {
-      const i = PROJECTS.findIndex((p) => p.id === m[1]);
-      if (i >= 0) app.afterIntro = () => this.open(i, null);
+      const c = CATS.findIndex((p) => p.id === m[1]), i = PROJECTS.findIndex((p) => p.id === m[1]);
+      if (c >= 0) app.afterIntro = () => this.open(c, null, CATS);
+      else if (i >= 0) app.afterIntro = () => this.open(i, null);
     }
   }
 
   render(i) {
-    const p = PROJECTS[i];
-    const next = PROJECTS[(i + 1) % PROJECTS.length];
-    const fig = (im, k, cls = '') => `<figure class="${cls}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${p.title}, image ${k + 1}" loading="lazy" decoding="async"></figure>`;
-    // UI work: the live prototype first, then the screens
-    const live = p.liveKind === 'proto'
+    const L = this.L, p = L[i], next = L[(i + 1) % L.length];
+    const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
+    let k = 0;
+    // every image whole: its box takes the image's own shape
+    const fig = (im, alt) => `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${alt}, image ${++k}" loading="lazy" decoding="async"></figure>`;
+    const block = (t, alt) => {
+      const kind = t.small ? 'is-small' : t.cols ? 'is-cols' : 'is-rows';
+      const st = t.small ? `--h:${t.small}px` : t.cols ? `--cols:${t.cols}` : `--row:${t.row || 240}px`;
+      return `<div class="pj-set ${kind}${t.top ? ' is-top' : ''}" style="${st}">${t.images.map((im) => fig(im, alt)).join('')}</div>`;
+    };
+    // the categories come in sections; a single project is one section
+    const sections = p.sections
+      || (p.groups ? p.groups.map((g) => ({ title: g.title, sets: [{ images: g.images, row: 240 }] }))
+        : [{ title: '', sets: [{ images: p.liveKind ? p.images : (p.images.length > 1 ? p.images.slice(1) : p.images), row: 260 }] }]);
+    const icon = p.icon || ICON[(TAGS[p.id] || ['web'])[0]] || 'd-web';
+    const liveBox = p.liveKind === 'proto'
       ? `<section class="pj-live-frame"><div class="pj-device"><iframe src="${p.live}" title="${p.title}, live prototype" loading="lazy"></iframe></div>
-         <a class="btn pj-live" href="${p.live}" target="_blank" rel="noopener"><span>OPEN FULL SCREEN</span><i class="go"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></i></a></section>`
+         <a class="btn pj-live" href="${p.live}" target="_blank" rel="noopener"><span>OPEN FULL SCREEN</span><i class="go">${arrow}</i></a></section>`
       : p.liveKind === 'site'
-        ? `<section class="pj-live-frame"><a class="pj-device pj-site" href="${p.live}" target="_blank" rel="noopener"><img src="${p.cover.src}" alt="${p.title} website"><span class="btn btn-solid pj-live"><span>VISIT THE LIVE SITE</span><i class="go"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></i></span></a></section>`
+        ? `<section class="pj-live-frame"><a class="btn pj-live" href="${p.live}" target="_blank" rel="noopener"><span>VISIT THE LIVE SITE</span><i class="go">${arrow}</i></a></section>`
         : '';
-    let gallery;
-    if (p.groups) {
-      // social: first a mix of every client (the intro settles into it), then
-      // the rest of each client's posts as their own collage
-      const pick = [], left = p.groups.map((g) => [...g.images]);
-      for (let k = 0; pick.length < 30 && left.some((l) => l.length); k++) { const l = left[k % left.length]; if (l.length) pick.push(l.shift()); }
-      const tile = (im, k) => fig(im, k, (k % 7 === 0 ? 'big' : k % 5 === 3 ? 'tall' : ''));
-      gallery = `<section class="pj-group pj-hl"><h3 class="eyebrow">HIGHLIGHTS <small>${p.groups.length} brands</small></h3><div class="pj-collage pj-hl-grid">${pick.map(tile).join('')}</div></section>`
-        + p.groups.map((g, gi) => left[gi].length ? `<section class="pj-group"><h3 class="eyebrow">${g.title} <small>${g.images.length}</small></h3>
-        <div class="pj-collage">${left[gi].map(tile).join('')}</div></section>` : '').join('');
-    } else {
-      const imgs = p.liveKind ? p.images : p.images.slice(1);
-      const list = imgs.length ? imgs : [p.cover];
-      // book pages and other portrait work keep a portrait tile
-      const tall = list.filter((im) => im.h > im.w * 1.1).length > list.length / 2;
-      gallery = `<div class="pj-grid${tall ? ' is-tall' : ''}">${list.map((im, k) => fig(im, k)).join('')}</div>`;
-    }
+    const others = L.map((c, j) => (j === i ? '' : `<button type="button" class="pj-jump" data-i="${j}"><img src="assets/icons3d/${c.icon || ICON[(TAGS[c.id] || ['web'])[0]] || 'd-web'}.svg?v=132" alt="">${c.title}</button>`)).join('');
     this.inner.innerHTML = `
-      <header class="pj-hero">
-        <div class="pj-glow"></div>
-        <div class="pj-head">
-          <p class="eyebrow pj-no"><i class="bar"></i>${p.no} / ${String(PROJECTS.length).padStart(2, '0')} · ${p.kind}</p>
-          <h2 class="t-anton pj-title" id="pj-title">${p.title}</h2>
+      <div class="pj-wrap">
+        <header class="pj-head">
+          <p class="pj-no">${p.no} / ${String(L.length).padStart(2, '0')} · ${p.kind}</p>
+          <h2 class="pj-title" id="pj-title"><img class="pj-ic" src="assets/icons3d/${icon}.svg?v=132" alt="">${p.title}</h2>
+          <p class="pj-desc">${p.desc}</p>
           <ul class="pj-meta">${p.meta.map((m) => `<li>${m}</li>`).join('')}</ul>
-        </div>
-        <figure class="pj-cover"><img src="${p.cover.thumb || p.cover.src}" alt="${p.title}, cover"></figure>
-        <img class="pj-planet" src="assets/theme/elements/red-planet.svg?v=100" alt="">
-      </header>
-      <section class="pj-body">
-        <p class="eyebrow"><i class="bar"></i>ABOUT THE PROJECT</p><p class="pj-desc">${p.desc}</p>
-      </section>
-      ${live}
-      <section class="pj-gallery"><p class="eyebrow"><i class="bar"></i>${p.groups ? 'SELECTED POSTS' : 'SCREENS & DETAILS'}</p>${gallery}</section>
-      <a class="pj-next" href="#work/${next.id}"><small class="eyebrow">NEXT PROJECT</small><b class="t-anton">${next.title}</b></a>`;
-    this.inner.querySelector('.pj-next').addEventListener('click', (e) => { e.preventDefault(); this.swap((i + 1) % PROJECTS.length); });
-    this.inner.querySelectorAll('.pj-gallery figure').forEach((f) => f.addEventListener('click', () => {
+        </header>
+        ${liveBox}
+        ${sections.map((sec) => `<section class="pj-sec">${sec.title ? `<div class="pj-sec-h"><h3>${sec.title}</h3>${sec.sub ? `<small>${sec.sub}</small>` : ''}${sec.live ? `<a class="pj-sec-live" href="${sec.live}" target="_blank" rel="noopener">Open live ${arrow}</a>` : ''}</div>` : ''}
+          ${sec.sets.map((t) => block(t, sec.title || p.title)).join('')}</section>`).join('')}
+        <nav class="pj-end" aria-label="More work">
+          <a class="pj-next" href="#work/${next.id}"><small>Next</small><b>${next.title}</b><i>${arrow}</i></a>
+          <div class="pj-others">${others}</div>
+        </nav>
+      </div>`;
+    this.inner.querySelector('.pj-next').addEventListener('click', (e) => { e.preventDefault(); this.swap((i + 1) % L.length); });
+    this.inner.querySelectorAll('.pj-jump').forEach((b) => b.addEventListener('click', () => this.swap(+b.dataset.i)));
+    this.inner.querySelectorAll('.pj-set figure').forEach((f) => f.addEventListener('click', () => {
       this.zoom.querySelector('img').src = f.querySelector('img').dataset.full;
       this.zoom.classList.add('is-open');
     }));
-    this.reveals(false);
-    if (p.groups) this.socialIntro();
+    this.reveals();
   }
 
-  // gallery images unfold as they scroll into view
-  reveals(skipFigures) {
+  // each set fades up, whole, as it scrolls into view
+  reveals() {
     this.io?.disconnect();
+    if (reduced) return;
     this.io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       this.io.unobserve(e.target);
-      gsap.fromTo(e.target, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out' });
-    }), { root: this.scroller, threshold: 0.08 });
-    this.inner.querySelectorAll(skipFigures ? '.pj-live-frame' : '.pj-collage:not(.pj-hl-grid) figure, .pj-grid figure, .pj-live-frame').forEach((f) => { f.style.opacity = 0; this.io.observe(f); });
-  }
-
-  // Social media: the posts first spin in a ring, scatter, gather into one
-  // stack, fan out into thin strips, then each flies to its place in the grid
-  socialIntro() {
-    const box = this.inner.querySelector('.pj-hl-grid');
-    if (!box) return;
-    const figs = [...box.querySelectorAll('figure')];
-    if (!figs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    figs.forEach((f) => { f.style.opacity = 0; });
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      this.playSocial(box, figs);
-    }, { root: this.scroller, rootMargin: '0px 0px -35% 0px' });
-    io.observe(box);
-  }
-
-  // inside the highlights grid only (clipped there, under the headings): the
-  // posts spin in a ring, scatter, gather into one stack, fan out into thin
-  // strips, then each flies to its own place in the grid
-  playSocial(box, figs) {
-    const N = figs.length;
-    const stage = document.createElement('div');
-    stage.className = 'sx-stage';
-    box.append(stage);
-    const W = box.clientWidth, H = box.clientHeight;
-    const vr = this.scroller.getBoundingClientRect(), br = box.getBoundingClientRect();
-    // the middle of what is on screen of the grid
-    const vis0 = Math.max(0, vr.top - br.top), vis1 = Math.min(H, vr.bottom - br.top);
-    const cx = W / 2, cy = Math.max(180, Math.min(H - 180, (vis0 + vis1) / 2));
-    const room = Math.min(H, vis1 - vis0, 620);
-    const tw = Math.max(64, Math.min(96, W / 14)), th = tw * 1.3;
-    const tiles = figs.map((f) => {
-      const t = document.createElement('div');
-      t.className = 'sx-tile';
-      t.innerHTML = `<img src="${f.querySelector('img').src}" alt="">`;
-      stage.append(t);
-      return t;
-    });
-    const R = Math.min(W, room) * 0.3, spin = { a: 0 };
-    const ring = () => tiles.forEach((t, i) => {
-      const a = (i / N) * Math.PI * 2 + spin.a;
-      gsap.set(t, { x: cx + Math.cos(a) * R - tw / 2, y: cy + Math.sin(a) * R - th / 2, rotation: (a * 180) / Math.PI + 90 });
-    });
-    gsap.set(tiles, { width: tw, height: th, scale: 0, transformOrigin: '50% 50%' });
-    ring();
-    const total = Math.min(W * 0.78, N * 28), sw = total / N, sh = Math.min(380, room * 0.6);
-    const tl = gsap.timeline({ onComplete: () => stage.remove() });
-    tl.to(tiles, { scale: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.015 }, 0)
-      .to(spin, { a: Math.PI * 1.6, duration: 1.9, ease: 'power2.inOut', onUpdate: ring }, 0)
-      .to(tiles, { x: () => W * (0.06 + Math.random() * 0.88) - tw / 2, y: () => cy + (Math.random() - 0.5) * room * 0.8 - th / 2, rotation: () => (Math.random() - 0.5) * 50, scale: 0.75, duration: 1, ease: 'expo.out', stagger: { each: 0.008, from: 'random' } }, 1.9)
-      .to(tiles, { x: cx - tw * 0.8, y: cy - th * 0.8, width: tw * 1.6, height: th * 1.6, scale: 1, rotation: () => (Math.random() - 0.5) * 10, duration: 0.8, ease: 'expo.inOut', stagger: 0.006 }, 3.0)
-      .to(tiles, { rotation: 0, duration: 0.3, ease: 'power2.out' }, 3.8)
-      .to(tiles, { x: (i) => cx - total / 2 + i * sw, y: cy - sh / 2, width: sw + 0.5, height: sh, duration: 0.9, ease: 'expo.inOut', stagger: 0.012 }, 4.15)
-      .add(() => {
-        const base = box.getBoundingClientRect();
-        tiles.forEach((t, i) => {
-          const r = figs[i].getBoundingClientRect();
-          gsap.to(t, { x: r.left - base.left, y: r.top - base.top, width: r.width, height: r.height, borderRadius: 12, duration: 1.1, ease: 'expo.inOut', delay: i * 0.014,
-            onComplete: () => { figs[i].style.opacity = 1; t.style.visibility = 'hidden'; } });
-        });
-      }, 5.3)
-      .to({}, { duration: 1.8 });
+      gsap.fromTo(e.target, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out' });
+    }), { root: this.scroller, threshold: 0.04 });
+    this.inner.querySelectorAll('.pj-sec-h, .pj-set, .pj-live-frame, .pj-end').forEach((f) => { f.style.opacity = 0; this.io.observe(f); });
   }
 
   intro() {
-    const title = this.inner.querySelector('.pj-title');
-    const split = SplitText.create(title, { type: 'chars,lines', mask: 'lines' });
-    const tl = gsap.timeline();
-    tl.from(split.chars, { yPercent: 115, rotate: 6, duration: 1.1, ease: 'expo.out', stagger: 0.025 })
-      .from('.pj-no', { y: 20, opacity: 0, duration: 0.9, ease: 'expo.out' }, 0.15)
-      .from('.pj-cover', { y: 80, rotate: 4, opacity: 0, filter: 'blur(12px)', duration: 1.8, ease: 'expo.out' }, 0.1)
-      .from('.pj-planet', { x: 120, opacity: 0, duration: 2.4, ease: 'expo.out' }, 0.2)
-      .from('.pj-meta li', { y: 20, opacity: 0, filter: 'blur(6px)', duration: 1, ease: 'expo.out', stagger: 0.06 }, 0.5)
-      .from('.pj-body > *', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.1 }, 0.35);
-    gsap.to(this.inner.querySelector('.pj-cover'), { y: -14, rotate: 1, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.8 });
-    return tl;
+    if (reduced) return gsap.timeline();
+    return gsap.timeline().from(this.inner.querySelectorAll('.pj-head > *'), { y: 24, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07 });
   }
 
-  open(i, face) {
-    if (this.open_) return this.swap(i);
+  open(i, face, list = PROJECTS) {
+    if (this.open_) { this.L = list; return this.swap(i); }
+    this.L = list;
     this.i = i;
     this.open_ = true;
     this.render(i);
@@ -424,14 +350,14 @@ class ProjectPage {
     this.app.lenis.stop();
     this.el.classList.add('is-open');
     this.el.setAttribute('aria-hidden', 'false');
-    try { history.pushState({ work: PROJECTS[i].id }, '', '#work/' + PROJECTS[i].id); } catch (e) {}
+    try { history.pushState({ work: list[i].id }, '', '#work/' + list[i].id); } catch (e) {}
     const tl = gsap.timeline();
     if (face) {
       // the panel image flies flat and fills the screen
       const r = face.getBoundingClientRect();
       const fly = document.createElement('img');
       fly.className = 'fly';
-      fly.src = PROJECTS[i].cover.src;
+      fly.src = list[i].cover.src;
       Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
       document.body.append(fly);
       tl.to(fly, { left: 0, top: 0, width: innerWidth, height: innerHeight, duration: 1.05, ease: 'expo.inOut' }, 0)
@@ -450,7 +376,7 @@ class ProjectPage {
         this.i = i;
         this.render(i);
         this.lenis.scrollTo(0, { immediate: true });
-        try { history.replaceState({ work: PROJECTS[i].id }, '', '#work/' + PROJECTS[i].id); } catch (e) {}
+        try { history.replaceState({ work: this.L[i].id }, '', '#work/' + this.L[i].id); } catch (e) {}
       })
       .set(this.inner, { opacity: 1, y: 0 })
       .add(() => this.intro());
