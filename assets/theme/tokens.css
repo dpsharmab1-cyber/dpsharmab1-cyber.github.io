@@ -28,7 +28,7 @@
   --glass-light: rgba(255, 255, 255, .72);
 
   /* ---- type ------------------------------------------------------------ */
-  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;   /* always upper case */
+  --font-display: 'Jost', 'Montserrat', sans-serif;   /* thin and open, upper case */
   --font-body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mantra: 'Noto Sans Devanagari', 'Mangal', sans-serif;
   /* the frame's sizes (px at 1512 wide); the site scales the frame, the

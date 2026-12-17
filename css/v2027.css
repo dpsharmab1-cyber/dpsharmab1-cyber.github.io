@@ -380,11 +380,13 @@ html.nogl .splash .sp-ring { opacity: 1; }
 /* the welcome marquee, right after the void */
 .mq-welcome { margin-top: 0; height: auto; padding-block: clamp(22px, 3vw, 40px); border-block: 1px solid rgba(255, 255, 255, .08); }
 .mq-welcome { padding-block: clamp(16px, 2.2vw, 30px); }
-/* a long, flowing script: one clean line, smaller */
-.mq-welcome .mq-track { position: relative; font: 400 clamp(34px, 4.2vw, 64px)/1.25 'Great Vibes', cursive; letter-spacing: .01em; text-transform: none; color: #fff; }
-.mq-welcome .mq-track span { padding: 0 clamp(28px, 3.4vw, 56px); }
+/* a thin, long, curvy hand: small and quiet, one line */
+.mq-welcome .mq-track { position: relative; font: 400 clamp(26px, 2.5vw, 38px)/1.5 'Monsieur La Doulaise', cursive; letter-spacing: .02em; text-transform: none; color: #fff; }
+.mq-welcome .mq-track span { padding: 0 clamp(26px, 3vw, 48px); }
 .mq-welcome .mq-track span:nth-of-type(2n) { color: rgba(255, 255, 255, .55); }
-.mq-welcome .mq-track i { width: clamp(14px, 1.4vw, 20px); height: clamp(14px, 1.4vw, 20px); }
+/* between the words: a tiny planet on a thin tilted orbit, in place of the star */
+.mq-welcome .mq-track i { width: clamp(34px, 3vw, 46px); height: clamp(14px, 1.2vw, 18px); animation: none; opacity: .9;
+  -webkit-mask: url(../assets/theme/elements/mq-orbit.svg) center / contain no-repeat; mask: url(../assets/theme/elements/mq-orbit.svg) center / contain no-repeat; }
 #work { margin-top: var(--tear); }
 
 /* About: the name, a red full stop, a red bar wipe and a soft red light under the pointer */
@@ -571,3 +573,67 @@ html.gl .sp-hole .sp-ring { display: none; }
 .sk-panel .sk-desc { max-width: 70%; }
 @media (max-width: 700px) { .sk-hero { width: 96px; top: 18px; right: 18px; } .sk-panel .sk-desc { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .sk-hero img { animation: none !important; } }
+
+/* ===================================================================== 2028
+   The opened card: a narrow, quiet page. A small heading with its icon, the
+   line about it right under, then the work. Every image is shown whole: posts
+   of one size sit edge to edge as one grid; the rest fill justified rows,
+   each picture keeping its own shape. */
+.pj-wrap { max-width: 1040px; margin: 0 auto; padding: clamp(96px, 12vh, 140px) var(--gut) 80px; }
+.pj-head { max-width: 680px; margin-bottom: clamp(40px, 6vh, 64px); }
+.pj-no { font: 600 11px/1 var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--red); }
+.project .pj-title { display: flex; align-items: center; gap: .4em; margin: 16px 0 0; font: 200 clamp(34px, 4.2vw, 54px)/1.05 var(--font-display); letter-spacing: .04em; color: #fff; text-transform: none; }
+.pj-ic { width: 1.15em; height: 1.15em; flex: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5)); }
+.project .pj-desc { margin-top: 12px; max-width: 56ch; font: 400 clamp(15px, 1.25vw, 17px)/1.65 var(--font-body); color: rgba(255, 255, 255, .72); }
+.project .pj-meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.project .pj-meta li { height: 30px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 15px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); box-shadow: none; font: 500 12px/1 var(--font-body); }
+.project .pj-live-frame { padding: 0 0 56px; }
+.pj-sec + .pj-sec { margin-top: clamp(44px, 6vh, 64px); }
+.pj-sec-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.pj-sec-h h3 { font: 300 clamp(18px, 1.6vw, 22px)/1.2 var(--font-display); letter-spacing: .06em; color: #fff; }
+.pj-sec-h small { font: 500 12px/1 var(--font-body); color: rgba(255, 255, 255, .5); letter-spacing: .04em; }
+.pj-sec-live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.pj-sec-live svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pj-set + .pj-set { margin-top: 6px; }
+.pj-set figure { position: relative; overflow: hidden; margin: 0; background: #0e0e0e; cursor: zoom-in; aspect-ratio: var(--a); }
+.pj-set img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), filter .5s var(--ease); }
+.pj-set figure:hover img { transform: scale(1.025); }
+/* one grid: posts edge to edge, the set rounded as a whole */
+.pj-set.is-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0; max-width: min(100%, calc(var(--cols) * 230px)); border-radius: 10px; overflow: hidden; }
+/* justified rows: each image grows in step with its shape, so every row is one height */
+.pj-set.is-rows { display: flex; flex-wrap: wrap; gap: 6px; --k: 1; }
+.pj-set.is-rows figure { flex: var(--a) 1 calc(var(--a) * var(--row) * var(--k)); border-radius: 4px;
+  /* a short row may not swell: every image stops at the same point, so the row stays one height */
+  max-width: calc(var(--a) * var(--row) * var(--k) * 1.35); }
+.pj-set.is-rows::after { content: ''; flex: 999 1 0; }
+/* tiny assets keep their own size */
+.pj-set.is-small { display: flex; flex-wrap: wrap; gap: 14px; padding: 18px; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.pj-set.is-small figure { height: var(--h); width: auto; background: none; }
+.pj-set.is-small img { width: auto; height: 100%; object-fit: contain; }
+/* long web pages: the top shows; hover slides down the page */
+.pj-set.is-top figure { aspect-ratio: 3 / 4; }
+.pj-set.is-top img { object-position: 50% 0; transition: object-position 5s linear; }
+.pj-set.is-top figure:hover img { object-position: 50% 100%; transform: none; }
+/* the end of the page: the next card, and the others one tap away */
+.pj-end { margin-top: clamp(64px, 9vh, 100px); padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.project .pj-next { display: inline-flex; align-items: center; gap: 18px; margin: 0; padding: 0; background: none; color: #fff; }
+.project .pj-next::before { content: none; }
+.project .pj-next small { display: inline; margin: 0; font: 600 11px/1 var(--font-body); letter-spacing: .24em; text-transform: uppercase; color: var(--red); }
+.project .pj-next b { font: 200 clamp(30px, 4vw, 52px)/1.1 var(--font-display); letter-spacing: .04em; color: #fff; transition: transform .7s var(--ease); }
+.project .pj-next i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .25); transition: background .4s, border-color .4s; }
+.project .pj-next i svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
+.project .pj-next:hover b { color: #fff; transform: translateX(10px); }
+.project .pj-next:hover i { background: var(--red); border-color: var(--red); }
+.pj-others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.pj-jump { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 8px; border-radius: 19px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); font: 500 13px/1 var(--font-body); cursor: pointer; transition: background .3s, border-color .3s; }
+.pj-jump img { width: 24px; height: 24px; }
+.pj-jump:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); }
+@media (max-width: 760px) {
+  .pj-set.is-rows { --k: .5; gap: 4px; }
+  .pj-set.is-cols[style*='--cols:4'], .pj-set.is-cols[style*='--cols:6'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pj-set.is-small { gap: 10px; padding: 12px; }
+}
+/* the thin display face is wider than the old condensed one: the big words come down a size */
+.work-kicker { font-size: clamp(34px, 5.4vw, 92px); letter-spacing: .14em; }
+.work-title { font-size: clamp(72px, 15vw, 250px); line-height: .9; letter-spacing: .04em; }
+.think { letter-spacing: .3em; }

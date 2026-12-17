@@ -19,7 +19,7 @@ const TOOLS = {
 };
 
 // colourful app-style icon per tool (assets/icons3d)
-const tic = (k, cls = '') => `<img class="${cls}" src="assets/icons3d/t-${k}.svg?v=131" alt="" width="64" height="64" loading="lazy" decoding="async">`;
+const tic = (k, cls = '') => `<img class="${cls}" src="assets/icons3d/t-${k}.svg?v=132" alt="" width="64" height="64" loading="lazy" decoding="async">`;
 const SKILLS = [
   { k: 'ui', name: 'UI / UX Design', line: 'Dashboards · Apps · Prototypes',
     desc: 'User-centred web and app interfaces, built around clear flows and high engagement.',
@@ -52,7 +52,7 @@ const SKILLS = [
 ];
 
 // a colourful, glossy icon per discipline (assets/icons3d)
-const ic = (k) => `<img src="assets/icons3d/d-${k}.svg?v=131" alt="" width="64" height="64" decoding="async">`;
+const ic = (k) => `<img src="assets/icons3d/d-${k}.svg?v=132" alt="" width="64" height="64" decoding="async">`;
 
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
