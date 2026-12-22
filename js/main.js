@@ -2,11 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=133';
+import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=134';
 import { Skills } from './skills.js?v=132';
 import { BlackHole } from './blackhole.js?v=132';
 import { BlackHoleGL } from './blackhole-gl.js?v=132';
-import { Cursor } from './cursor.js?v=132';
+import { Cursor } from './cursor.js?v=134';
 import { Aurora } from './aurora.js?v=132';
 import { FooterSky } from './footer-sky.js?v=132';
 
@@ -169,7 +169,7 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------- cursor
-// a pocket black hole that pulls in its own dust (js/cursor.js)
+// a designer's pointer: a red arrow and a follower that changes shape (js/cursor.js)
 app.cursor = new Cursor();
 
 // ---------------------------------------------------------------- the solar system round Saturn

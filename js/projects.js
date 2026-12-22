@@ -13,7 +13,7 @@ export class Cards {
     this.page = new ProjectPage(app, this);
     const dv = document.getElementById('dv');
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
-    dv.addEventListener('dv:hover', (e) => { if (e.detail !== this.label) { this.label = e.detail; app.cursor?.state(e.detail ? 'big' : '', e.detail); } });
+    dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
     new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=133'); } }, { rootMargin: '900px' }).observe(dv);
   }
 }
