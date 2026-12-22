@@ -51,8 +51,11 @@ const SKILLS = [
     tools: ['wordpress', 'woocommerce', 'ai', 'figma'], work: ['ergonxlu', 'web-concepts'] },
 ];
 
-// a colourful, glossy icon per discipline (assets/icons3d)
-const ic = (k) => `<img src="assets/icons3d/d-${k}.svg?v=132" alt="" width="64" height="64" decoding="async">`;
+// a colourful, glossy icon per discipline (the Glass Pack icons)
+const GI = { ui: 'desktop-blue', brand: 'palette-red', print: 'book-amber', game: 'gamepad-violet', '3d': 'cube-blue', social: 'heart-red', web: 'globe-violet' };
+// the glass object that opens beside each discipline (assets/glass)
+const GX = { ui: 'phone', brand: 'fan', print: 'print', game: 'cartridge', '3d': 'case', social: 'vinyl', web: 'holder' };
+const ic = (k) => `<img src="assets/glass/icons/${GI[k]}.svg?v=141" alt="" width="64" height="64" decoding="async">`;
 
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
@@ -70,7 +73,7 @@ export function Skills(app) {
     </div>
     <div class="sk-stage">${SKILLS.map((s, i) => `
       <article class="sk-panel${i ? '' : ' is-on'}" role="tabpanel" id="sk-p-${s.k}" aria-labelledby="sk-t-${s.k}"${i ? ' hidden' : ''}>
-        <i class="sk-hero" aria-hidden="true">${ic(s.k)}</i>
+        <i class="sk-hero" aria-hidden="true"><i class="gx" data-gx="${GX[s.k]}"></i></i>
         <p class="sk-kicker">${pad(i + 1)} / ${pad(SKILLS.length)}</p>
         <h3>${s.name}</h3>
         <p class="sk-desc">${s.desc}</p>
