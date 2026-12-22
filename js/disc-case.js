@@ -1,8 +1,12 @@
 // The corridor: a looping row of frosted 3D disc cases, one per collection.
 // Same engine as squarewoodstudio.com, on three.js (MIT). It talks to the page
-// with two events on #dv: dv:open {i, sec} and dv:hover (the cursor's label).
+// with events on #dv: dv:open {i}, dv:hover (the cursor's label), dv:toggle
+// {i, open} and dv:rest (the row stands still or is about to be clicked); the
+// page can send dv:shut and dv:show (a project's name).
+// The row turns slowly by itself while every case is shut; hold and drag to
+// spin it. Moving never opens a case.
 import * as T from '../vendor/three.module.min.js';
-import CASES from './data/disc-cases.js?v=133';
+import CASES from './data/disc-cases.js?v=137';
 
 const BASE = new URL('../assets/works/', import.meta.url).href;
 const $ = id => document.getElementById(id);
@@ -18,11 +22,13 @@ const part = (t, a, b) => clamp((t - a) / (b - a));
 const ARC = 9 * Math.PI / 180, RADIUS = 2.12 / ARC;       // the row bends 9 degrees per case; set root data-row="straight" for a flat row
 const ROOM = 1.3;                                         // canvas height / stage height, same as in disc-case.css
 const SLIDE = 2.6, SWAP = .7, OPEN = .95;                 // seconds
+const CRUISE = .17, WAIT = 2.2;                           // cases a second by itself, and seconds of quiet before it starts
 
 /* ---------- state ---------- */
 let at = 0;                       // case in the middle
 let pos = 0;                      // where the row is now, eased towards `goal`
 let goal = 0, wantOpen = false, playing = !calm;   // cases stay shut until someone opens one
+let cruise = 0, quiet = 0, gliding = false, grip = null, keys = false, inside = null, looked = 0, unit = 300;   // unit: pixels between two cases
 let bend = root.dataset.row === 'straight' ? 0 : 1, hoverDisc = false, visible = true;
 const S = CASES.map(() => ({ p: 0, i: 0, from: 0, t: 1, clock: 0, spin: 0, pull: 0 }));
 
@@ -36,7 +42,7 @@ CASES.forEach((c, i) => {
   $('dvDots').append(b);
 });
 const ring = document.createElement('i'); $('dvDots').append(ring);
-let listed = -1;
+let listed = -1, iconOn = null;
 function ui() {
   const c = CASES[at], s = S[at], cur = c.slides[s.i];
   [...$('dvDots').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', i === at));
@@ -44,30 +50,15 @@ function ui() {
   $('dvCat').textContent = c.name;
   $('dvState').textContent = wantOpen ? (playing ? 'Playing' : 'Paused') : c.note + (matchMedia('(pointer: coarse)').matches ? ' · Tap to open' : ' · Click to open');
   root.classList.toggle('play', wantOpen && playing);
-  const on = wantOpen && playing;
-  $('dvPlay').innerHTML = on ? ICON.pause : ICON.play;
-  $('dvPlay').setAttribute('aria-label', on ? 'Pause the loop' : wantOpen ? 'Play the loop' : 'Open and play');
+  if (iconOn !== playing) { iconOn = playing; $('dvPlay').innerHTML = playing ? ICON.pause : ICON.play; $('dvPlay').setAttribute('aria-label', playing ? 'Pause all movement' : 'Play'); }
   canvas.setAttribute('aria-label', (wantOpen ? 'Close ' : 'Open ') + c.name + ' case');
-  const names = [...new Set(c.slides.map(x => x[0]))], ul = $('dvList');
-  if (listed !== at) {
-    listed = at; ul.replaceChildren(...names.map(n => {
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.textContent = n;
-      b.onclick = () => { wantOpen = true; show(c.slides.findIndex(x => x[0] === n)); tick('tap'); ui(); };
-      li.append(b); return li;
-    }));
-    ul.scrollLeft = 0;
-  }
-  [...ul.querySelectorAll('button')].forEach((b, i) => {
-    const on = names[i] === cur[0]; b.setAttribute('aria-current', on);
-    if (on && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: b.offsetLeft - ul.offsetLeft - (ul.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
-  });
-  $('dvGo').firstElementChild.textContent = wantOpen ? 'View ' + cur[0] : 'Open ' + c.name;
+  if (listed !== at) { listed = at; $('dvBrief').textContent = c.brief; $('dvGo').firstElementChild.textContent = 'View all ' + c.note; }
+  if (!root.classList.contains('nogl')) say('toggle', { i: at, open: wantOpen });   // js/case-wall.js grows the work above
   if (root.classList.contains('nogl')) { $('dvFlat').src = BASE + cur[3] + '.webp'; $('dvFlat').alt = cur[0] + ', ' + cur[2]; }
 }
 function go(i) {                                         // bring a case to the middle, always shut
   i = (i % N + N) % N;
-  goal += wrap(i - goal); at = i; wantOpen = false; S[i].clock = 0; ui(); wake();
+  goal += wrap(i - goal); at = i; wantOpen = false; cruise = quiet = 0; gliding = false; S[i].hold = false; S[i].clock = 0; ui(); wake();
 }
 function show(i) {
   const s = S[at]; if (i === s.i) return;
@@ -75,16 +66,22 @@ function show(i) {
 }
 $('dvPrev').onclick = () => { go(at - 1); tick('tap'); };
 $('dvNext').onclick = () => { go(at + 1); tick('tap'); };
-$('dvPlay').onclick = () => { if (wantOpen) playing = !playing; else { playing = true; flip(); } ui(); wake(); };
-// the button: the whole collection, or the project that is showing
+$('dvPlay').onclick = () => { playing = !playing; quiet = playing ? WAIT : 0; tick('tap'); ui(); wake(); };   // everything that moves
+// the row is between two cases: the nearest one is the one in the middle
+function follow() { const i = (Math.round(pos) % N + N) % N; if (i !== at) { at = i; S[i].clock = 0; ui(); } }
+// the button: the whole collection
 $('dvGo').onclick = () => {
-  say('open', { i: at, sec: wantOpen ? CASES[at].slides[S[at].i][1] : 0 });
+  say('open', { i: at, sec: 0 });
   if (wantOpen) setTimeout(() => { if (wantOpen) flip(true); }, 1000);     // shut it behind the page
 };
-function flip(quiet) { wantOpen = !wantOpen; S[at].clock = 0; if (quiet !== true) tick(wantOpen ? 'open' : 'shut'); ui(); wake(); }
+root.addEventListener('dv:shut', () => { if (wantOpen) flip(); });
+root.addEventListener('dv:show', e => { const i = CASES[at].slides.findIndex(x => x[0] === e.detail); if (i >= 0) { S[at].hold = true; show(i); } });   // picked by hand: the card stays on it
+function flip(silent) { wantOpen = !wantOpen; goal += wrap(at - goal); cruise = quiet = 0; gliding = false; S[at].hold = false; S[at].clock = 0; if (silent !== true) tick(wantOpen ? 'open' : 'shut'); ui(); wake(); }
 
 /* ---------- small click sounds, only after a click ---------- */
 let ac;
+// start the audio on the press, so the click's own frame has nothing to wait for
+root.addEventListener('pointerdown', () => { try { ac ||= new AudioContext(); } catch { /* sound is optional */ } }, { capture: true });
 function tick(kind) {
   try {
     ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume();
@@ -272,13 +269,15 @@ function size() {
 }
 const tilt = { x: 0, y: 0, tx: 0, ty: 0 }, tone = new T.Color('#fff');
 function pose() {
-  const o = inOut(S[at].p), asp = wide / high, roomy = clamp((asp - 1.1) / .4);
+  const P = Math.max(...S.map(s => s.p)), o = inOut(P), asp = wide / high, roomy = clamp((asp - 1.1) / .4);
   const span = lerp(3.02, 4.95, roomy), k = 2 * Math.tan(12 * Math.PI / 180);
   const near = Math.max(PH / (.70 * k), 2.15 / (k * asp)), far = Math.max(near, span / (k * asp));
-  const ease = inOut(clamp(S[at].p * 1.15));
+  const ease = inOut(clamp(P * 1.15));
   cam.aspect = asp; cam.position.set(lerp(0, lerp(.60, -.08, roomy), ease), lerp(-.05 - .10 * bend, -.05, ease), lerp(near * (1 + .06 * bend), far, ease) + .05); cam.setViewOffset(wide, high, 0, 0, wide, high * ROOM);
+  unit = 2.12 * high / (k * cam.position.z);
   const edge = k * asp / 2;                                // half the view width, per unit of depth
-  tone.lerp(V3(CASES[at].glass.body), .08); sky.material.uniforms.uTint.value.copy(tone);
+  const mix = new T.Color(0); CASES.forEach((c, i) => { const w = Math.max(0, 1 - Math.abs(wrap(i - pos))), b = V3(c.glass.body); mix.r += b.r * w; mix.g += b.g * w; mix.b += b.b * w; });   // the light changes with the row
+  tone.lerp(mix, .08); sky.material.uniforms.uTint.value.copy(tone);
   cases.forEach((c, i) => {
     const s = S[i], d = wrap(i - pos), a = Math.abs(d), show = a < 2.45;
     c.grp.visible = c.floor.visible = show; if (!show) return;
@@ -316,10 +315,17 @@ function wake() { if (!raf && visible && cases.length) raf = requestAnimationFra
 function step(dt) {
   let busy = false;
   const ease = (v, to, k) => { const n = lerp(v, to, 1 - Math.exp(-dt * k)); if (Math.abs(n - to) > 5e-4) { busy = true; return n; } return to; };
-  pos = calm ? goal : ease(pos, goal, 5.2);
+  // by itself: slow, loops for ever, waits while someone is using it
+  const free = playing && !calm && !wantOpen && !grip && !keys && !gliding && !covered();
+  if (free && P0()) { busy = true; quiet += dt; }
+  const was = cruise; cruise = lerp(cruise, free && quiet > WAIT ? CRUISE : 0, 1 - Math.exp(-dt * (free ? 1.6 : 7)));
+  if (cruise > .002) { busy = true; goal += cruise * dt; pos += cruise * dt; follow(); if (inside && (looked += dt) > .25) { looked = 0; label(inside); } }
+  else { cruise = 0; if (was && !grip) goal = Math.round(goal); }
+  if (!grip) pos = calm ? goal : ease(pos, goal, gliding ? 3.6 : 5.2);
+  if (gliding) { follow(); if (Math.abs(pos - goal) < .02) { gliding = false; say('rest'); } }
   bend = ease(bend, root.dataset.row === 'straight' ? 0 : 1, 6);
   tilt.x = ease(tilt.x, tilt.tx, 7); tilt.y = ease(tilt.y, tilt.ty, 7);
-  const settled = Math.abs(pos - goal) < .12;
+  const settled = !grip && Math.abs(pos - goal) < .12;
   S.forEach((s, i) => {
     const to = i === at && wantOpen && settled ? 1 : 0;
     if (s.p !== to) { busy = true; s.p = clamp(s.p + Math.sign(to - s.p) * dt / (calm ? .01 : OPEN)); }
@@ -328,9 +334,10 @@ function step(dt) {
     if (playing && s.p > .3) { s.spin += dt * 1.15 * s.p; busy = true; }
   });
   const s = S[at], n = CASES[at].slides.length;
-  if (playing && wantOpen && s.p === 1) { busy = true; if ((s.clock += dt) > SLIDE) show((s.i + 1) % n); }
+  if (playing && wantOpen && s.p === 1) { busy = true; if ((s.clock += dt) > SLIDE && !s.hold) show((s.i + 1) % n); }
   return busy || dirty;
 }
+const P0 = () => S.every(s => s.p === 0), covered = () => page?.classList.contains('is-open'), page = $('project');
 function frame(t) {
   raf = 0; const dt = clamp((t - (last || t)) / 1000, 0, .05); last = t;
   const more = step(dt); draw(); if (more) wake(); else last = 0;
@@ -345,19 +352,42 @@ function hit(e) {
   const i = cases.findIndex(c => { let o = h.object; while (o) { if (o === c.grp) return true; o = o.parent; } });
   return { i, disc: h.object === cases[i].disc };
 }
+function label(e) {
+  const h = hit(e); hoverDisc = !!(h && h.disc && h.i === at);
+  if (!document.documentElement.classList.contains('has-cursor')) canvas.style.cursor = h ? 'pointer' : 'grab';
+  say('hover', !h ? '' : h.i !== at ? 'TURN' : !wantOpen ? 'OPEN' : hoverDisc && S[at].p > .7 ? (playing ? 'PAUSE' : 'PLAY') : 'CLOSE');
+}
 function controls() {
   let down = null, dragged = false;
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; dragged = false; });
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button) return; down = { x: e.clientX, y: e.clientY, pos }; dragged = false; quiet = 0;
+    if (gliding || cruise) { cruise = 0; gliding = false; goal = pos; down.caught = true; }        // a hand on the row stops it
+    say('rest'); wake();
+  });
   canvas.addEventListener('pointermove', e => {
-    if (down && e.buttons && !dragged && Math.abs(e.clientX - down.x) > 46 && Math.abs(e.clientX - down.x) > Math.abs(e.clientY - down.y)) { dragged = true; go(at - Math.sign(e.clientX - down.x)); }
+    quiet = 0;
+    const dx = down ? e.clientX - down.x : 0;
+    if (down && e.buttons && !grip && Math.abs(dx) > (wantOpen ? 28 : 6) && Math.abs(dx) > Math.abs(e.clientY - down.y)) {
+      dragged = true; grip = { x: e.clientX, t: e.timeStamp, v: 0 }; down.x = e.clientX; down.pos = pos;
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer has gone */ }
+      if (wantOpen) { wantOpen = false; tick('shut'); ui(); }
+    }
+    if (grip) {                                              // the row follows the hand, all the way round
+      const to = down.pos - (e.clientX - down.x) / unit * 1.25, dt = Math.max(1, e.timeStamp - grip.t) / 1000;
+      grip.v = grip.v * .55 + (to - pos) / dt * .45; grip.t = e.timeStamp; pos = goal = to; follow(); wake(); return;
+    }
     if (e.pointerType === 'touch') return;
-    const h = hit(e), r = canvas.getBoundingClientRect(); hoverDisc = !!(h && h.disc && h.i === at);
-    if (!document.documentElement.classList.contains('has-cursor')) canvas.style.cursor = h ? 'pointer' : 'grab';
-    say('hover', !h ? '' : h.i !== at ? 'TURN' : !wantOpen ? 'OPEN' : hoverDisc && S[at].p > .7 ? (playing ? 'PAUSE' : 'PLAY') : 'CLOSE');
+    inside = { clientX: e.clientX, clientY: e.clientY }; label(e); const r = canvas.getBoundingClientRect();
     if (!calm) { tilt.tx = ((e.clientX - r.left) / r.width - .5) * .30; tilt.ty = ((e.clientY - r.top) / r.height - .5) * .16; } wake();
   });
-  canvas.addEventListener('pointerleave', () => { hoverDisc = false; say('hover', ''); tilt.tx = tilt.ty = 0; wake(); });
-  canvas.addEventListener('pointercancel', () => { down = null; });
+  const up = e => {
+    if (grip) {                                              // let go: it runs on with the speed of the hand, then rests on a case
+      const v = e.timeStamp - grip.t < 90 ? clamp(grip.v, -14, 14) : 0; grip = null; goal = Math.round(pos + v * .34); gliding = true;
+    } else if (down?.caught) { goal = Math.round(pos); gliding = true; }
+    down = null; quiet = 0; wake();
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', () => { inside = null; hoverDisc = false; say('hover', ''); tilt.tx = tilt.ty = 0; wake(); });
   canvas.addEventListener('click', e => {
     if (dragged) return; const h = hit(e); if (!h) return;
     say('hover', '');                                      // the label under the pointer has just changed
@@ -365,6 +395,9 @@ function controls() {
     else if (h.disc && S[at].p > .7) { playing = !playing; tick('tap'); ui(); wake(); }
     else flip();
   });
+  root.addEventListener('focusin', e => { keys = e.target.matches(':focus-visible'); });
+  root.addEventListener('focusout', () => { keys = false; quiet = 0; wake(); });
+  new MutationObserver(wake).observe(page, { attributes: true, attributeFilter: ['class'] });     // the project page has closed
   canvas.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') go(at + (e.key === 'ArrowRight' ? 1 : -1));
     else if (e.key === ' ' || e.key === 'Enter') flip(); else return;
@@ -383,9 +416,9 @@ async function start() {
   size(); controls(); new ResizeObserver(() => { size(); wake(); }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); }, { threshold: .15 }).observe(canvas);
   canvas.addEventListener('webglcontextrestored', () => { size(); wake(); });
-  wake();
+  wake(); say('rest');
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-row'] });
-  window.discCases = { state: () => ({ at, wantOpen, playing, open: S[at].p, slide: S[at].i, title: CASES[at].slides[S[at].i][0], pull: S[at].pull }),
+  window.discCases = { state: () => ({ at, wantOpen, playing, open: S[at].p, slide: S[at].i, title: CASES[at].slides[S[at].i][0], pull: S[at].pull, pos, goal, cruise, unit }),
     // Jump the clock forward (used for tests and for recording clips).
     advance: sec => { for (let t = 0; t < sec; t += .05) step(.05); draw(); }, stop: () => { visible = false; cancelAnimationFrame(raf); raf = 0; } };
 }

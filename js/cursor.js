@@ -11,7 +11,7 @@
 // (js/projects.js passes it on); '' for nothing.
 const fine = matchMedia('(pointer: fine)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TAGS = [['.zoom', 'Close'], ['.pj-grid figure, .pj-collage figure, .pj-set figure', 'Zoom'], ['.pcard', 'View']];
+const TAGS = [['.lb-bg', 'Close'], ['.pj-grid figure, .pj-collage figure, .pj-set figure, .wl-i', 'Zoom'], ['.pcard', 'View']];
 const HOT = 'a, button, [role="button"]';
 const PAD = 5, DOT = 9, TAG_H = 28;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -30,7 +30,7 @@ export class Cursor {
     addEventListener('pointermove', (e) => this.move(e), { passive: true });
     addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse') return;
-      this.down = { x: e.clientX, y: e.clientY, cv: e.target.id === 'dvC' }; this.el.classList.add('is-down');
+      this.down = { x: e.clientX, y: e.clientY, cv: !!e.target.closest?.('#dvC, .wl-rail') }; this.el.classList.add('is-down');
       this.ring.style.translate = `${this.x}px ${this.y}px`;
       this.ring.animate([{ scale: .2, opacity: .9 }, { scale: 1, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' });
       this.stir(2200);                                  // pages open and close after a click
@@ -39,6 +39,7 @@ export class Cursor {
     addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
     // the page can move under a still pointer: look again at what is there
     document.addEventListener('scroll', () => this.stir(300), { capture: true, passive: true });
+    document.addEventListener('pointerover', (e) => { if (e.target.tagName === 'IFRAME') this.look(e.target); }, { passive: true });
     addEventListener('keyup', () => this.stir(1500));
     document.documentElement.addEventListener('mouseleave', () => { this.on = false; this.el.classList.remove('is-on'); });
   }
@@ -61,6 +62,7 @@ export class Cursor {
   }
   look(t) {
     if (t?.nodeType !== 1) return;
+    if (t.tagName === 'IFRAME') { this.on = false; this.el.classList.remove('is-on'); return; }   // a live prototype has its own cursor
     this.target = t;
     const cv = t.id === 'dvC'; if (!cv) this.canvas = '';
     let mode = 'dot', text = '', hot = null;
