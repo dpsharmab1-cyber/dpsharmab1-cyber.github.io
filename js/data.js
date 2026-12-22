@@ -3,8 +3,8 @@
 // each opens straight into its own project page.
 //   - Ergon Xlu is one project: the live website, then the brand work.
 //   - Every social-media client shares one card, shown as a mixed grid.
-import { WORKS } from './data/works.js?v=119';
-import { EXTRA } from './data/extra-works.js?v=119';
+import { WORKS } from './data/works.js?v=139';
+import { EXTRA } from './data/extra-works.js?v=139';
 
 const find = (cat, id) => WORKS[cat].find((x) => x.id === id);
 const imgs = (w) => (w.images || []).map((im) => ({ ...im }));
@@ -53,7 +53,7 @@ const LIST = [
     desc: `${ergonSite.desc} ${ergonBrand.desc || ''}`.trim(),
     meta: ['Website design', 'Brand identity', 'Product catalogue', 'Premium seating'],
     live: ergonSite.live,
-    liveKind: 'site',
+    liveKind: ergonSite.live ? 'site' : null,
     images: [...imgs(ergonSite), ...imgs(ergonBrand)],
   },
   work('art', 'fibril', 'Packaging & Print'),

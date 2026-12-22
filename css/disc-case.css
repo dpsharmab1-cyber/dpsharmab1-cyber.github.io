@@ -40,6 +40,8 @@
 
 /* the wall of work that grows above the row while a case is open (js/case-wall.js) */
 html.wall-moves { overflow-anchor: none; }
+/* the scrollbar stays while a case moves or a picture is open: without it the page changes width and jumps */
+html.lenis.lenis-stopped:is(.wall-moves, .lb-on) { overflow: visible; overflow-x: clip; }
 .dv-wall { height: 0; overflow: hidden; background: #fff; }
 .dv-wall.is-warm { position: absolute; left: 0; right: 0; height: auto !important; opacity: .002; pointer-events: none; }
 .wl { display: flex; flex-direction: column; box-sizing: border-box; padding: 4px 0 34px; color: var(--ink); }

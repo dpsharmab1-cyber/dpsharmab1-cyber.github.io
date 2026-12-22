@@ -2,11 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, Grid, TAGS, FILTERS } from './projects.js?v=137';
-import { Skills } from './skills.js?v=132';
+import { Cards, TAGS, FILTERS } from './projects.js?v=139';
+import { Skills } from './skills.js?v=139';
 import { BlackHole } from './blackhole.js?v=132';
 import { BlackHoleGL } from './blackhole-gl.js?v=132';
-import { Cursor } from './cursor.js?v=137';
+import { Cursor } from './cursor.js?v=139';
 import { Aurora } from './aurora.js?v=132';
 import { FooterSky } from './footer-sky.js?v=132';
 
@@ -428,7 +428,6 @@ async function boot() {
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
-  app.grid = new Grid(app, app.cards.page);
   Skills(app);
   if ($('.orbits')) app.orbits = new Orbits($('.orbits'));
 

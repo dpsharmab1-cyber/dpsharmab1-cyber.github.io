@@ -11,8 +11,8 @@
 //
 // The height and the page's scroll move in one tween, so nothing jumps: every
 // frame sets the height, then scrolls so the row sits on its own eased path.
-import { CATS } from './categories.js?v=132';
-import { DARK } from './lightbox.js?v=137';
+import { CATS } from './categories.js?v=139';
+import { DARK } from './lightbox.js?v=139';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

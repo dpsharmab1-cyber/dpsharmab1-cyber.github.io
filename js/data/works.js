@@ -131,14 +131,14 @@ export const WORKS = {
    "title": "Ergon Xlu Website",
    "sub": "Web Design",
    "kind": "site",
-   "live": "https://ergonxlu.in",
+   "live": null, // was https://ergonxlu.in: hidden Dec 2026, the domain had expired
    "frame": "desktop",
    "meta": [
     "Design + Build",
     "E-commerce Website",
     "Furniture Brand"
    ],
-   "desc": "The live website for Ergon Xlu — a premium seating brand since 1995. Dark editorial storytelling, product discovery by category and a journal, all on WordPress.",
+   "desc": "The website for Ergon Xlu — a premium seating brand since 1995. Dark editorial storytelling, product discovery by category and a journal, all on WordPress.",
    "images": [
     {
      "src": "assets/works/ui/ergonxlu/00.webp",

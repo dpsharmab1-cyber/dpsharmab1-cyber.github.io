@@ -3,8 +3,8 @@
 // A section holds one or more sets; a set is shown as one piece:
 //   - posts of one size sit edge to edge in columns, like one Instagram grid
 //   - anything else is laid in justified rows, every image whole, never cropped
-import { WORKS } from './data/works.js?v=119';
-import { EXTRA } from './data/extra-works.js?v=119';
+import { WORKS } from './data/works.js?v=139';
+import { EXTRA } from './data/extra-works.js?v=139';
 
 const W = (cat, id) => WORKS[cat].find((x) => x.id === id);
 const file = (im) => +im.src.split('/').pop().split('.')[0];

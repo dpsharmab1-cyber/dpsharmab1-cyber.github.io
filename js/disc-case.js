@@ -6,7 +6,7 @@
 // The row turns slowly by itself while every case is shut; hold and drag to
 // spin it. Moving never opens a case.
 import * as T from '../vendor/three.module.min.js';
-import CASES from './data/disc-cases.js?v=137';
+import CASES from './data/disc-cases.js?v=139';
 
 const BASE = new URL('../assets/works/', import.meta.url).href;
 const $ = id => document.getElementById(id);
@@ -272,8 +272,8 @@ function pose() {
   const P = Math.max(...S.map(s => s.p)), o = inOut(P), asp = wide / high, roomy = clamp((asp - 1.1) / .4);
   const span = lerp(3.02, 4.95, roomy), k = 2 * Math.tan(12 * Math.PI / 180);
   const near = Math.max(PH / (.70 * k), 2.15 / (k * asp)), far = Math.max(near, span / (k * asp));
-  const ease = inOut(clamp(P * 1.15));
-  cam.aspect = asp; cam.position.set(lerp(0, lerp(.60, -.08, roomy), ease), lerp(-.05 - .10 * bend, -.05, ease), lerp(near * (1 + .06 * bend), far, ease) + .05); cam.setViewOffset(wide, high, 0, 0, wide, high * ROOM);
+  const ease = inOut(clamp(P * 1.15)), swing = 1 + .13 * Math.sin(Math.PI * inOut(part(P, 0, .86))) ** 2;   // steps back while the lid swings past, so its top is never cut
+  cam.aspect = asp; cam.position.set(lerp(0, lerp(.60, -.08, roomy), ease), lerp(-.05 - .10 * bend, -.05, ease), lerp(near * (1 + .06 * bend), far, ease) * swing + .05); cam.setViewOffset(wide, high, 0, 0, wide, high * ROOM);
   unit = 2.12 * high / (k * cam.position.z);
   const edge = k * asp / 2;                                // half the view width, per unit of depth
   const mix = new T.Color(0); CASES.forEach((c, i) => { const w = Math.max(0, 1 - Math.abs(wrap(i - pos))), b = V3(c.glass.body); mix.r += b.r * w; mix.g += b.g * w; mix.b += b.b * w; });   // the light changes with the row
@@ -413,7 +413,7 @@ async function start() {
     if (!calm) setInterval(() => { if (playing) show((S[at].i + 1) % CASES[at].slides.length); }, 3200);
     return;
   }
-  size(); controls(); new ResizeObserver(() => { size(); wake(); }).observe(canvas);
+  size(); controls(); new ResizeObserver(() => { size(); draw(); wake(); }).observe(canvas);   // a new size empties the canvas: draw in the same frame, or it flashes white
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); }, { threshold: .15 }).observe(canvas);
   canvas.addEventListener('webglcontextrestored', () => { size(); wake(); });
   wake(); say('rest');

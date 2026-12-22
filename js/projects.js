@@ -1,12 +1,12 @@
 // The work: the corridor of disc cases (js/disc-case.js, loaded when it is
-// near), the grid of all projects, and the page a project or collection opens.
+// near), and the page a project or collection opens.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=119';
-import { CATS } from './categories.js?v=132';
-import { CaseWall } from './case-wall.js?v=137';
-import { Lightbox } from './lightbox.js?v=137';
+import { PROJECTS } from './data.js?v=139';
+import { CATS } from './categories.js?v=139';
+import { CaseWall } from './case-wall.js?v=139';
+import { Lightbox } from './lightbox.js?v=139';
 
-const { gsap, ScrollTrigger, SplitText } = window;
+const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The five collections as glass disc cases. They stay shut until clicked; the
 // button under them opens the collection, at the project that is showing.
@@ -17,56 +17,17 @@ export class Cards {
     this.wall = new CaseWall(app, this.page);
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
     dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=137'); } }, { rootMargin: '900px' }).observe(dv);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=139'); } }, { rootMargin: '900px' }).observe(dv);
   }
 }
 
 // ---------------------------------------------------------------------------
-// All ten projects as a grid of cards, with filters by discipline. Each card
-// opens the same project page as the corridor.
+// What kind of work each project is.
 export const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
   momma: ['packaging', 'brand'], social: ['social'], ergonxlu: ['ui', 'brand'], fibril: ['packaging', 'print'], 'teacher-app': ['ui'],
   'web-concepts': ['ui'], 'edify-books': ['print'] };
 const ICON = { ui: 'd-ui', brand: 'd-brand', packaging: 'd-print', print: 'd-print', game: 'd-game', social: 'd-social', web: 'd-web' };
 export const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
-const ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
-
-export class Grid {
-  constructor(app, page) {
-    const box = document.getElementById('pgrid'), fbox = document.querySelector('.filters');
-    if (!box) return;
-    box.classList.add('is-all');
-    // a gallery: even tiles, the whole cover shown (over a soft blur of
-    // itself, so nothing is cropped), a small caption; the details come up
-    // over the picture on hover or focus
-    box.innerHTML = PROJECTS.map((p, i) => { const src = p.cover.thumb || p.cover.src; return `<article class="pcard" data-tags="${(TAGS[p.id] || []).join(' ')}">
-        <div class="pcard-media"><img class="pcard-bg" src="${src}" alt="" loading="lazy" decoding="async" aria-hidden="true"><img class="shot" src="${src}" alt="${p.title}, cover image" loading="lazy" decoding="async"><b class="pcard-no">${p.no}</b>
-          <div class="pcard-over"><p class="pcard-desc">${p.desc}</p><ul class="pcard-tags">${p.meta.slice(0, 3).map((m) => `<li>${m}</li>`).join('')}</ul>
-          <button class="pcard-open" type="button" data-i="${i}">View project <i>${ARROW_R}</i></button></div></div>
-        <div class="pcard-body"><h4 class="pcard-title">${p.title}</h4><p class="pcard-kind">${p.kind}</p></div></article>`; }).join('');
-    box.querySelectorAll('.pcard-open').forEach((b) => b.addEventListener('click', () => page.open(+b.dataset.i, null)));
-    box.querySelectorAll('.pcard').forEach((c) => {
-      c.addEventListener('click', (e) => { if (!e.target.closest('.pcard-open')) c.querySelector('.pcard-open').click(); });
-    });
-    const count = (k) => PROJECTS.filter((p) => k === 'all' || (TAGS[p.id] || []).includes(k)).length;
-    fbox.innerHTML = FILTERS.map(([k, n], i) => `<button class="filter${i ? '' : ' is-on'}" type="button" data-k="${k}" aria-pressed="${!i}">${n} <small>${count(k)}</small></button>`).join('');
-    fbox.addEventListener('click', (e) => {
-      const b = e.target.closest('.filter'); if (!b) return;
-      fbox.querySelectorAll('.filter').forEach((f) => { const on = f === b; f.classList.toggle('is-on', on); f.setAttribute('aria-pressed', on); });
-      const k = b.dataset.k, shown = [];
-      box.classList.toggle('is-all', k === 'all');
-      box.querySelectorAll('.pcard').forEach((c) => { const on = k === 'all' || c.dataset.tags.split(' ').includes(k); c.classList.toggle('is-hidden', !on); if (on) shown.push(c); });
-      if (!reduced) gsap.fromTo(shown, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 });
-      ScrollTrigger.refresh();
-    });
-    if (!reduced) {
-      const cards = [...box.children];
-      gsap.set(cards, { y: 40, opacity: 0 });
-      ScrollTrigger.batch(cards, { start: 'top 90%', once: true, onEnter: (b) => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.08 }) });
-    }
-  }
-}
-
 // ---------------------------------------------------------------------------
 // The project page: the clicked panel's image flies out to fill the screen,
 // the page wipes up under it, then the title rises letter by letter.
