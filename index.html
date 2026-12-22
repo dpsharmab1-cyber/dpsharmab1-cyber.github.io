@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="assets/theme/components.css?v=132">
 <link rel="stylesheet" href="css/style.css?v=134">
 <link rel="stylesheet" href="css/v2027.css?v=133">
-<link rel="stylesheet" href="css/disc-case.css?v=133">
+<link rel="stylesheet" href="css/disc-case.css?v=138">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -142,10 +142,11 @@
     <div class="wrap sec-head center">
       <p class="eyebrow sec-eyebrow red-ink" data-reveal="words">Five collections</p>
       <h2 class="t-anton sec-title" data-split>Walk the corridor</h2>
-      <p class="sec-lead" data-reveal="lines">Five cases, one for each kind of work. Drag, swipe or pick a colour to move along, then click a case and the projects play inside.</p>
+      <p class="sec-lead" data-reveal="lines">Five cases, one for each kind of work. Drag, swipe or pick a colour to move along, then click a case to open it and see the work.</p>
     </div>
+    <div class="dv-wall" id="dvWall" inert></div>
     <div class="dv" id="dv">
-      <div class="dv-stage"><canvas id="dvC" tabindex="0" role="button" aria-label="Open case"></canvas><img class="dv-flat" id="dvFlat" alt=""></div>
+      <div class="dv-stage"><canvas id="dvC" tabindex="0" role="button" aria-label="Open case"></canvas><img class="dv-flat" id="dvFlat" alt=""><i class="dv-fade"></i><i class="dv-fade is-r"></i></div>
       <div class="dv-dock">
         <div class="dv-row">
           <button type="button" class="dv-ico" id="dvPrev" aria-label="Previous case"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -155,7 +156,7 @@
         </div>
         <p class="dv-now"><span class="dv-m" aria-hidden="true"><i></i><i></i><i></i></span><b id="dvCat">Logo folio</b><span id="dvState"></span></p>
       </div>
-      <ul class="dv-list" id="dvList" aria-label="Projects in this case"></ul>
+      <p class="dv-brief" id="dvBrief"></p>
       <div class="dv-end"><button type="button" class="btn" id="dvGo"><span>Open Logo folio</span><i class="go"><svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg></i></button></div>
     </div>
 
@@ -327,7 +328,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
-<script type="module" src="js/main.js?v=134"></script>
+<script type="module" src="js/main.js?v=137"></script>
 <script defer src="https://squarewoodstudio.com/api/v.js"></script>
 </body>
 </html>

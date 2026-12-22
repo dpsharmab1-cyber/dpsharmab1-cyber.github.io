@@ -3,6 +3,8 @@
 import Lenis from '../vendor/lenis.mjs';
 import { PROJECTS } from './data.js?v=119';
 import { CATS } from './categories.js?v=132';
+import { CaseWall } from './case-wall.js?v=137';
+import { Lightbox } from './lightbox.js?v=137';
 
 const { gsap, ScrollTrigger, SplitText } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,9 +14,10 @@ export class Cards {
   constructor(app) {
     this.page = new ProjectPage(app, this);
     const dv = document.getElementById('dv');
+    this.wall = new CaseWall(app, this.page);
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
     dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=133'); } }, { rootMargin: '900px' }).observe(dv);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=137'); } }, { rootMargin: '900px' }).observe(dv);
   }
 }
 
@@ -77,13 +80,10 @@ class ProjectPage {
     this.lenis = new Lenis({ wrapper: this.scroller, content: this.inner, lerp: 0.085, autoRaf: false });
     gsap.ticker.add((t) => { if (this.open_) this.lenis.raf(t * 1000); });
     this.el.querySelector('.pj-close').addEventListener('click', () => this.close());
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open_) { if (this.zoom?.classList.contains('is-open')) this.zoom.classList.remove('is-open'); else this.close(); } });
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (this.lb.isOpen) this.lb.close(); else if (this.open_) this.close(); });
     addEventListener('popstate', () => { if (this.open_ && !location.hash.startsWith('#work/')) this.close(true); });
-    this.zoom = document.createElement('div');
-    this.zoom.className = 'zoom';
-    this.zoom.innerHTML = '<img alt="">';
-    this.zoom.addEventListener('click', () => this.zoom.classList.remove('is-open'));
-    document.body.append(this.zoom);
+    // the viewer holds the page behind it still
+    this.lb = new Lightbox({ lock: () => { app.lenis.stop(); this.lenis.stop(); }, unlock: () => { this.lenis.start(); if (!this.open_ && !app.cards?.wall.busy) app.lenis.start(); } });
     const m = /^#work\/([\w-]+)$/.exec(location.hash);
     if (m) {
       const c = CATS.findIndex((p) => p.id === m[1]), i = PROJECTS.findIndex((p) => p.id === m[1]);
@@ -95,9 +95,9 @@ class ProjectPage {
   render(i) {
     const L = this.L, p = L[i], next = L[(i + 1) % L.length];
     const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
-    let k = 0;
+    let k = 0; const shots = this.shots = [];
     // every image whole: its box takes the image's own shape
-    const fig = (im, alt) => `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${alt}, image ${++k}" loading="lazy" decoding="async"></figure>`;
+    const fig = (im, alt) => { shots.push({ ...im, cap: alt }); return `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${alt}, image ${++k}" loading="lazy" decoding="async"></figure>`; };
     const block = (t, alt) => {
       const kind = t.small ? 'is-small' : t.cols ? 'is-cols' : 'is-rows';
       const st = t.small ? `--h:${t.small}px` : t.cols ? `--cols:${t.cols}` : `--row:${t.row || 240}px`;
@@ -133,10 +133,7 @@ class ProjectPage {
       </div>`;
     this.inner.querySelector('.pj-next').addEventListener('click', (e) => { e.preventDefault(); this.swap((i + 1) % L.length); });
     this.inner.querySelectorAll('.pj-jump').forEach((b) => b.addEventListener('click', () => this.swap(+b.dataset.i)));
-    this.inner.querySelectorAll('.pj-set figure').forEach((f) => f.addEventListener('click', () => {
-      this.zoom.querySelector('img').src = f.querySelector('img').dataset.full;
-      this.zoom.classList.add('is-open');
-    }));
+    this.inner.querySelectorAll('.pj-set figure').forEach((f, n) => f.addEventListener('click', () => this.lb.open(shots, n)));
     this.reveals();
   }
 

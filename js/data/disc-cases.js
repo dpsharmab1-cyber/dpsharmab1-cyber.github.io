@@ -64,4 +64,4 @@ const LOOK = {
       ['Oaks Cook', 2, 'Learning game', 'game/oaks-cook/00'],
     ] },
 };
-export default CATS.map((c) => ({ id: c.id, name: c.title, short: c.title, note: `${c.count} works`, ...LOOK[c.id] }));
+export default CATS.map((c) => ({ id: c.id, name: c.title, short: c.title, note: `${c.count} works`, brief: c.desc, ...LOOK[c.id] }));
