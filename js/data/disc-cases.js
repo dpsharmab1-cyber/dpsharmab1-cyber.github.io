@@ -52,7 +52,7 @@ const LOOK = {
       ['ColdTrace', 2, 'Cold-chain tracking · 12 screens', 'ui/coldtrace/01'],
       ['Health Tracking', 3, 'Dashboard', 'ui/health/01'],
       ['Carbon Footprint', 3, 'Dashboard', 'ui/carbon/00'],
-      ['Ergon Xlu', 4, 'Website · Live', 'ui/ergonxlu/00'],
+      ['Ergon Xlu', 4, 'Website design', 'ui/ergonxlu/00'],
       ['Web concepts', 5, 'Self-initiated homepage studies', 'ui/concepts/00'],
     ] },
   'screens-assets': { dot: ['#515a6b', '#171b25'],
