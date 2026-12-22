@@ -215,13 +215,20 @@ main { position: relative; z-index: 1; }
 .foot-links .ic { width: 16px; height: 16px; color: var(--red); }
 .foot-links a:hover { color: var(--red); }
 
-/* ---------- cursor: a pocket black hole (drawn on .cursor-cv by js/cursor.js) ---------- */
-.cursor { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity .4s; }
-html.has-cursor .cursor { opacity: 1; }
-.cursor-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cursor-label { position: absolute; left: var(--x, -200px); top: var(--y, -200px); translate: -50% -50%; font: 700 10px/1 var(--font-body); letter-spacing: .14em; color: #fff; opacity: 0; scale: .6; transition: opacity .3s, scale .4s var(--ease); }
-.cursor.is-big .cursor-label { opacity: 1; scale: 1; }
-@media (pointer: fine) { html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; } }
+/* ---------- cursor: a designer's pointer with a follower that changes shape (js/cursor.js) ---------- */
+.cursor { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; contain: strict; opacity: 0; transition: opacity .25s; }
+html.has-cursor .cursor.is-on { opacity: 1; }
+.cur-arrow { position: absolute; left: -3px; top: -3px; width: 26px; height: 26px; overflow: visible; transform-origin: 3px 3px; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.cur-arrow path { fill: var(--red-ink); stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; }
+.is-down .cur-arrow { transform: scale(.8) rotate(-8deg); transition-duration: .1s; }
+/* the follower: every shape keeps a white edge, so it shows on red, black and white alike */
+.cur-fol { position: absolute; left: 0; top: 0; display: grid; place-items: center; background: var(--red-ink); box-shadow: 0 0 0 1.5px #fff, 0 2px 8px rgba(0, 0, 0, .22); transition: background .18s, box-shadow .18s, opacity .2s; will-change: transform; }
+.cur-fol b { font: 700 12px/1 var(--font-body); color: #fff; white-space: nowrap; opacity: 0; transition: opacity .12s; }
+.cursor[data-mode=tag] .cur-fol b { opacity: 1; transition: opacity .2s .06s; }
+.cursor[data-mode=hug] .cur-fol { transition: opacity .2s; background: transparent; box-shadow: inset 0 0 0 2px var(--red), 0 0 0 1px rgba(255, 255, 255, .85); }
+.cursor[data-mode=text] .cur-fol, .cursor[data-mode=text] .cur-arrow { opacity: 0; }
+.cur-ring { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border: 2px solid var(--red); border-radius: 50%; opacity: 0; }
+@media (pointer: fine) { html.has-cursor, html.has-cursor * { cursor: none !important; } html.has-cursor :is(input, textarea) { cursor: text !important; } }
 
 /* ---------- splash ---------- */
 .splash { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; clip-path: circle(150% at 50% 50%); }
