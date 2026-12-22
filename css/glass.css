@@ -1,0 +1,95 @@
+/* The Glass Pack over this site: main buttons, folders and the pointer.
+   Loaded last. The pointer is js/glass/cursors.js. Colours: the pack's red. */
+:root { --ga: #ff6b5e; --gb: #d00a04; --ge: #6e0603;
+  --g-red: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 48%), linear-gradient(170deg, #e3281c, #c00903);
+  --g-red-s: inset 0 0 0 1.4px rgba(255, 255, 255, .42), inset 0 -8px 14px -8px var(--ge), 0 10px 20px -10px rgba(208, 10, 4, .75);
+  --g-frost: linear-gradient(170deg, #fff, #ffe6e2);
+  --g-frost-s: inset 0 0 0 1.4px #fff, 0 0 0 1px rgba(208, 10, 4, .2), 0 10px 18px -12px rgba(110, 6, 3, .75);
+  --g-dark: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08) 55%);
+  --g-dark-s: inset 0 0 0 1.4px rgba(255, 255, 255, .34), inset 0 -8px 14px -10px rgba(255, 255, 255, .3), 0 12px 22px -14px #000; }
+
+/* ---- buttons ---- */
+.btn, .btn:hover { border-color: transparent; background: var(--g-dark); box-shadow: var(--g-dark-s); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.btn:hover { box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .6), 0 14px 26px -12px rgba(255, 40, 30, .7); }
+.btn-solid, .btn-solid:hover, [data-surface="paper"] .btn.send, .nav-resume, .nav-resume:hover, .menu-resume { background: var(--g-red); box-shadow: var(--g-red-s); color: #fff; border-color: transparent; }
+.btn-solid:hover, [data-surface="paper"] .btn.send:hover, .nav-resume:hover { box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .7), inset 0 -8px 14px -8px var(--ge), 0 16px 26px -10px rgba(208, 10, 4, .85); }
+[data-surface="paper"] .btn { background: var(--g-frost); box-shadow: var(--g-frost-s); border-color: transparent; font-weight: 600; }
+[data-surface="paper"] .btn:hover { box-shadow: inset 0 0 0 1.4px #fff, 0 0 0 1.4px rgba(208, 10, 4, .45), 0 16px 24px -12px rgba(110, 6, 3, .8); }
+.btn .go, [data-surface="paper"] .btn .go { background: linear-gradient(165deg, #fff, #ffd9d4); box-shadow: inset 0 0 0 1px #fff, 0 3px 7px -2px rgba(0, 0, 0, .45); }
+[data-surface="paper"] .btn:not(.send) .go { background: var(--g-red); box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .45), 0 4px 8px -3px rgba(110, 6, 3, .8); }
+.btn .go svg { stroke: #a30803; } [data-surface="paper"] .btn:not(.send) .go svg { stroke: #fff; } [data-surface="paper"] .btn.send .go svg { stroke: #a30803; }
+.btn:hover .go svg, [data-surface="paper"] .btn.send:hover .go svg { stroke: #fff; } .btn:hover .go, [data-surface="paper"] .btn.send:hover .go { background: linear-gradient(170deg, #5d677a, #1d222d); }
+.nav-contact.nav-contact { box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .4), 0 10px 18px -12px rgba(0, 0, 0, .7); }
+
+/* ---- the corridor's controls, its viewer and the close buttons ---- */
+.dv-ico, .wl-go, .wl-x { background: var(--g-frost); box-shadow: var(--g-frost-s); color: #a30803; }
+.dv-ico:hover, .wl-go:not(:disabled):hover, .wl-x:hover, .wl-try { background: var(--g-red); box-shadow: var(--g-red-s); color: #fff; }
+.wl-t { background: #f1f2f5; } .wl-t[aria-pressed=true] { background: var(--g-red); box-shadow: var(--g-red-s); color: #fff; }
+.lb-b, .pj-close { border-color: transparent; background: var(--g-dark); box-shadow: var(--g-dark-s); }
+.lb-b:hover, .pj-close:hover { background: var(--g-red); box-shadow: var(--g-red-s); color: #fff; }
+
+.on-paper .nav-contact.is-on.is-on { background: var(--g-red); color: #fff; }
+.topic.is-on { background: var(--g-red); box-shadow: var(--g-red-s); }
+
+/* the pointer only speaks when it has something to say: no badge on plain links and buttons */
+.gcur[data-s=link] .gc-fol { opacity: 0 !important; }
+
+/* ---- folds: the plus that turns into a minus ---- */
+.fold { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .24); transition: background .4s; }
+.fold::before, .fold::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.6px; margin: -.8px 0 0 -6px; border-radius: 2px; background: #fff; transition: rotate .5s var(--ease); }
+.fold::after { rotate: 90deg; } .is-open > h3 .fold::after, details[open] > summary .fold::after { rotate: 0deg; }
+.is-open > h3 .fold, details[open] > summary .fold { background: var(--g-red); box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .4); }
+
+/* ---- what I do: seven glass folders, one open ---- */
+.wd { padding: 10px clamp(16px, 3vw, 44px); border-radius: 30px; color: var(--cream); background: #0d0b0c; box-shadow: 0 30px 70px rgba(0, 0, 0, .22); }
+.wd-row + .wd-row { border-top: 1px solid rgba(255, 255, 255, .12); }
+.wd-row { --a: #6f97ff; --b: #1546c8; } .wd-row[data-k=brand], .wd-row[data-k=social] { --a: #ff7d70; --b: #c30d06; } .wd-row[data-k=print] { --a: #ffd564; --b: #d08d10; } .wd-row[data-k=game], .wd-row[data-k=web] { --a: #b796ff; --b: #5a2cc4; }
+.wd-bar { display: grid; grid-template-columns: 44px 1fr auto 34px; align-items: center; gap: 16px; width: 100%; padding: 17px 0; text-align: left; color: inherit; }
+.wd-n { font: 600 12.5px/1 var(--font-body); letter-spacing: .14em; color: #9a9a9a; transition: color .4s; }
+.wd-bar b { font: 400 clamp(22px, 2.3vw, 34px)/1.05 var(--font-display); text-transform: uppercase; transition: translate .6s var(--ease); }
+.wd-line { font-size: 13.5px; color: #a3a3a3; }
+.wd-bar:hover b { translate: 8px 0; } .wd-row.is-open .wd-n, .wd-row.is-uses .wd-n { color: #ff6a55; } .wd-row.is-uses .wd-n::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: #ff3a2a; }
+.wd-bar:focus-visible, .rs-roles summary:focus-visible, .rs-folder:focus-visible { outline: 2px solid #ff8a7a; outline-offset: 4px; border-radius: 10px; }
+.wd-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); } .is-open > .wd-body { grid-template-rows: 1fr; }
+.wd-clip { min-height: 0; overflow: hidden; }
+.wd-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: clamp(24px, 4vw, 64px); align-items: center; min-height: 418px; padding: 6px 0 34px 60px; opacity: 0; transition: opacity .4s; } .is-open .wd-in { opacity: 1; transition: opacity .6s .15s; }
+.wd-desc { max-width: 46ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; color: #f1e8dc; }
+.wd-does { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; max-width: 560px; margin-top: 22px; font-size: 14.5px; color: #d8d2ca; }
+.wd-tools, .wd-work { display: grid; grid-template-columns: 88px 1fr; gap: 0 18px; align-items: baseline; margin-top: 22px; } .wd-tools p, .wd-work p { display: flex; flex-wrap: wrap; gap: 4px 18px; } .wd-work { margin-top: 10px; }
+.wd-tools span, .wd-work span { font-size: 13px; color: #9a9a9a; }
+.wd-tools button, .wd-work button { padding: 5px 0; font: 600 14px/1.3 var(--font-body); color: var(--cream); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.4px no-repeat; transition: background-size .5s var(--ease), color .3s; }
+.wd-work button { background-size: 100% 1px; } .wd-tools button:hover, .wd-tools button.is-on, .wd-work button:hover { color: #ff8a7a; background-size: 100% 1.4px; }
+
+/* the folder: a back with a tab, real work standing in it, a glass front that leans open */
+.fd { position: relative; width: min(100%, 430px); aspect-ratio: 1.12; margin: 0 auto; perspective: 900px; }
+.fd-b, .fd-f { position: absolute; left: 6%; right: 6%; bottom: 4%; border-radius: 22px; }
+.fd-b { height: 62%; background: linear-gradient(170deg, var(--a), var(--b)); box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .5), 0 40px 50px -34px #000; }
+.fd-b::before { content: ""; position: absolute; left: 0; top: -20px; width: 38%; height: 44px; border-radius: 16px 16px 0 0; background: var(--a); box-shadow: inset 0 1.4px 0 rgba(255, 255, 255, .6); }
+.fd-f { height: 50%; padding: 0 22px 18px; display: flex; align-items: end; transform-origin: 50% 100%; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 46%), linear-gradient(170deg, color-mix(in srgb, var(--a) 62%, transparent), color-mix(in srgb, var(--b) 80%, transparent)); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); box-shadow: inset 0 0 0 1.4px rgba(255, 255, 255, .42), inset 0 -18px 30px -20px #000; pointer-events: none; transition: transform .9s var(--ease) .1s; }
+.fd-f b { font: 600 15px/1.2 var(--font-body); color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); } .is-open .fd-f { transform: rotateX(-16deg); }
+.fd-s { position: absolute; left: calc(50% + var(--x)); top: 14%; width: var(--w); aspect-ratio: var(--r); margin: 0; padding: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 3px #fff, 0 14px 26px -10px rgba(0, 0, 0, .7); transform: translate(-50%, 70%) scale(.86); transition: transform .9s var(--ease); }
+.fd-s img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.fd-s:nth-of-type(2) { top: 7%; z-index: 1; } .fd-f { z-index: 2; } .is-open .fd-s:hover, .is-open .fd-s.is-up { z-index: 1; }
+.is-open .fd-s { transform: translate(-50%, 0) rotate(calc((var(--i) - 1) * 5deg)); transition-delay: calc(.12s + var(--i) * .08s); }
+.is-open .fd-s:hover, .is-open .fd-s.is-up { transform: translate(-50%, -12%) rotate(calc((var(--i) - 1) * 3deg)); transition-delay: 0s; transition-duration: .5s; }
+.fd-case { width: min(100%, 430px); margin: -32px auto; }
+
+.nw { white-space: nowrap; }
+.rs-doc { background: linear-gradient(160deg, #171314, #0b0909); }   /* solid, so no stars show between the words */
+/* ---- resume: the folder opens the PDF, the roles fold ---- */
+.rs-actions { align-items: end; } .rs-folder { display: block; width: clamp(180px, 17vw, 250px); margin: -60px 0 11px; text-align: center; font: 600 14px/1 var(--font-body); color: var(--cream); } .rs-folder span { display: inline-block; margin-top: -14px; padding-bottom: 5px; border-bottom: 1px solid currentColor; } .rs-folder:hover { color: #ff8a7a; }
+.rs-h:has(.rs-all) { align-items: center; } .rs-all { margin-left: auto; padding: 6px 0; font: 600 13px/1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--cream); border-bottom: 1px solid currentColor; } .rs-all:hover { color: #ff8a7a; }
+.rs-roles > li { display: block; padding: 0; } .rs-roles summary { display: grid; grid-template-columns: 82px 1fr 34px; gap: 30px; align-items: center; padding: 16px 0; list-style: none; } .rs-roles summary::-webkit-details-marker { display: none; }
+.rs-roles details > ul { display: grid; gap: 6px; padding: 0 64px 18px 112px; } .rs-roles details > ul li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.6; color: #e1d6c8; } .rs-roles details > ul li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+@supports (interpolate-size: allow-keywords) { .rs-roles { interpolate-size: allow-keywords; } .rs-roles details::details-content { height: 0; overflow: clip; transition: height .55s var(--ease), content-visibility .55s allow-discrete; } .rs-roles details[open]::details-content { height: auto; } }
+
+@media (max-width: 1240px) { .rs-folder { margin-top: 0; } }
+@media (max-width: 1000px) { .wd-line { display: none; } .wd-bar { grid-template-columns: 34px 1fr 34px; gap: 12px; } .wd-in { grid-template-columns: 1fr; min-height: 0; gap: 20px; padding: 0 0 30px; } .fd, .fd-case { order: -1; width: min(100%, 360px); } .fd { margin-top: 6px; } }
+@media (max-width: 700px) { .wd-does { grid-template-columns: 1fr; gap: 7px; } .wd-bar { padding: 15px 0; } .wd-bar b { font-size: 21px; } .wd-tools, .wd-work { grid-template-columns: 1fr; } .wd-tools button, .wd-work button { padding: 8px 0; } .rs-roles summary { grid-template-columns: 1fr 34px; gap: 4px 16px; padding: 16px 0 16px 24px; } .rs-roles .rs-when { grid-column: 1; flex-direction: row; } .rs-roles .rs-what { grid-column: 1; min-width: 0; } .rs-roles .fold { grid-column: 2; grid-row: 1 / 3; } .rs-roles details > ul { padding: 0 0 18px 24px; } .rs-roles::before { left: 4px; } .rs-roles > li::before { left: 0; top: 20px; } .rs-folder { margin: -10px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .wd-body, .wd-in, .fd-f, .fd-s, .rs-roles details::details-content { transition: none !important; } }
+
+/* ---- small things the full scan found ---- */
+@media (min-width: 1300px) { .tb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }   /* 4 + 4 + 3, not one card left alone */
+@media (max-width: 700px) { .pf-cue { font-size: 11px; } .contact-card dd a, .rs-contact a, .foot-links a { padding-block: 6px; margin-block: -4px; } .rs-folder { margin-bottom: 8px; } }
+.pj-no { line-height: 1.6; }
+.project { background: #000; }   /* no stars behind the words */

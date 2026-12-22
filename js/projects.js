@@ -75,12 +75,12 @@ class ProjectPage {
       : p.liveKind === 'site'
         ? `<section class="pj-live-frame"><a class="btn pj-live" href="${p.live}" target="_blank" rel="noopener"><span>VISIT THE LIVE SITE</span><i class="go">${arrow}</i></a></section>`
         : '';
-    const others = L.map((c, j) => (j === i ? '' : `<button type="button" class="pj-jump" data-i="${j}"><img src="assets/icons3d/${c.icon || ICON[(TAGS[c.id] || ['web'])[0]] || 'd-web'}.svg?v=132" alt="">${c.title}</button>`)).join('');
+    const others = L.map((c, j) => (j === i ? '' : `<button type="button" class="pj-jump" data-i="${j}">${c.title}</button>`)).join('');
     this.inner.innerHTML = `
       <div class="pj-wrap">
         <header class="pj-head">
           <p class="pj-no">${p.no} / ${String(L.length).padStart(2, '0')} · ${p.kind}</p>
-          <h2 class="pj-title" id="pj-title"><img class="pj-ic" src="assets/icons3d/${icon}.svg?v=132" alt="">${p.title}</h2>
+          <h2 class="pj-title" id="pj-title">${p.title}</h2>
           <p class="pj-desc">${p.desc}</p>
           <ul class="pj-meta">${p.meta.map((m) => `<li>${m}</li>`).join('')}</ul>
         </header>

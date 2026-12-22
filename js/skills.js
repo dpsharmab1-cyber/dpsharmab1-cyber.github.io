@@ -1,4 +1,4 @@
-// "What I do": seven disciplines as tabs, each with what I deliver, the tools
+// "What I do": seven folders, one open at a time, each with what I deliver, the tools
 // behind it and the projects that show it; under them the toolbox, where a
 // tool lights up the disciplines that use it. Every line comes from the
 // resume, nothing invented.
@@ -51,9 +51,10 @@ const SKILLS = [
     tools: ['wordpress', 'woocommerce', 'ai', 'figma'], work: ['ergonxlu', 'web-concepts'] },
 ];
 
-// a colourful, glossy icon per discipline (assets/icons3d)
-const ic = (k) => `<img src="assets/icons3d/d-${k}.svg?v=132" alt="" width="64" height="64" decoding="async">`;
-
+// what sits in each folder: [project, image number], real work only. 3D has no
+// project on the site yet, so it holds the glass case instead.
+const IN = { ui: [['teacher-app', 0], ['oaks-dashboard', 0], ['coldtrace', 1]], brand: [['momma', 1], ['gaurav', 6], ['momma', 0]], print: [['p7', 4], ['edify-books', 0], ['fibril', 0]],
+  game: [['elixir', 1], ['elixir', 10], ['elixir', 6]], '3d': [], social: [['social', 0], ['social', 40], ['social', 80]], web: [['web-concepts', 1], ['ergonxlu', 5], ['web-concepts', 5]] };
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -62,25 +63,24 @@ export function Skills(app) {
   if (!box || !tb) return;
   const title = (id) => PROJECTS.find((p) => p.id === id)?.title || id;
 
-  box.innerHTML = `
-    <div class="sk-tabs" role="tablist" aria-label="Disciplines">${SKILLS.map((s, i) => `
-      <button class="sk-tab${i ? '' : ' is-on'}" type="button" role="tab" id="sk-t-${s.k}" aria-controls="sk-p-${s.k}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-k="${s.k}">
-        <i class="sk-ic">${ic(s.k)}</i><b>${s.name}</b><span>${s.line}</span><i class="sk-dot" aria-hidden="true"></i>
-      </button>`).join('')}
-    </div>
-    <div class="sk-stage">${SKILLS.map((s, i) => `
-      <article class="sk-panel${i ? '' : ' is-on'}" role="tabpanel" id="sk-p-${s.k}" aria-labelledby="sk-t-${s.k}"${i ? ' hidden' : ''}>
-        <i class="sk-hero" aria-hidden="true">${ic(s.k)}</i>
-        <p class="sk-kicker">${pad(i + 1)} / ${pad(SKILLS.length)}</p>
-        <h3>${s.name}</h3>
-        <p class="sk-desc">${s.desc}</p>
-        <div class="sk-cols">
-          <div><p class="sk-h">What I deliver</p><ul class="sk-does">${s.does.map((d) => `<li>${d}</li>`).join('')}</ul></div>
-          <div><p class="sk-h">Tools</p><ul class="sk-tools">${s.tools.map((t) => `<li><button type="button" data-tool="${t}">${tic(t, 'sk-tic')}${TOOLS[t][0]}</button></li>`).join('')}</ul></div>
+  const sheet = ([id, n], i) => {
+    const im = PROJECTS.find((p) => p.id === id)?.images[n]; if (!im) return '';
+    const r = Math.min(1.35, Math.max(0.74, im.w / im.h)), w = r > 0.95 ? 50 : 38;   // wide sheets are wider, all stay inside the folder
+    return `<button type="button" class="fd-s" tabindex="-1" data-open="${id}" style="--i:${i};--r:${r.toFixed(2)};--w:${w}%;--x:${(i - 1) * (84 - w) / 2}%"><img src="${im.thumb || im.src}" alt="" loading="lazy" decoding="async"></button>`;
+  };
+  box.innerHTML = SKILLS.map((s, i) => `
+    <article class="wd-row${i ? '' : ' is-open'}" data-k="${s.k}">
+      <h3><button class="wd-bar" type="button" id="wd-t-${s.k}" aria-controls="wd-p-${s.k}" aria-expanded="${!i}"><span class="wd-n">${pad(i + 1)}</span><b>${s.name}</b><span class="wd-line">${s.line}</span><i class="fold" aria-hidden="true"></i></button></h3>
+      <div class="wd-body" role="region" id="wd-p-${s.k}" aria-labelledby="wd-t-${s.k}"${i ? ' inert' : ''}><div class="wd-clip"><div class="wd-in">
+        <div class="wd-text">
+          <p class="wd-desc">${s.desc}</p>
+          <ul class="wd-does">${s.does.map((d) => `<li>${d}</li>`).join('')}</ul>
+          <div class="wd-tools"><span>Made with</span><p>${s.tools.map((t) => `<button type="button" data-tool="${t}">${TOOLS[t][0]}</button>`).join('')}</p></div>
+          ${s.work.length ? `<div class="wd-work"><span>In the work</span><p>${s.work.map((id) => `<button type="button" data-open="${id}">${title(id)}</button>`).join('')}</p></div>` : ''}
         </div>
-        ${s.work.length ? `<div class="sk-work"><p class="sk-h">See it in the work</p><div class="sk-links">${s.work.map((id) => `<button type="button" class="sk-link" data-open="${id}">${title(id)} <i>${ARROW}</i></button>`).join('')}</div></div>` : ''}
-      </article>`).join('')}
-    </div>`;
+        ${IN[s.k].length ? `<div class="fd" aria-hidden="true"><i class="fd-b"></i>${IN[s.k].map(sheet).join('')}<i class="fd-f"><b>${s.name}</b></i></div>` : '<i class="gx fd-case" data-gx="case" aria-hidden="true"></i>'}
+      </div></div></div>
+    </article>`).join('');
 
   tb.innerHTML = `
     <div class="tb-head"><h3 class="t-anton">Skill <em>set</em></h3><p class="tb-note" aria-live="polite">Pick a tool to see where I use it.</p><p class="tb-swipe" aria-hidden="true">Swipe <i></i></p></div>
@@ -112,20 +112,24 @@ export function Skills(app) {
       });
     });
   }
-  const tabs = [...box.querySelectorAll('.sk-tab')], panels = [...box.querySelectorAll('.sk-panel')];
+  const rows = [...box.querySelectorAll('.wd-row')];
   const note = tb.querySelector('.tb-note'), tiles = [...tb.querySelectorAll('.tb-tool')];
-  const show = (k, focus) => {
-    tabs.forEach((t) => { const on = t.dataset.k === k; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-    panels.forEach((p) => { const on = p.id === `sk-p-${k}`; p.classList.toggle('is-on', on); p.hidden = !on; });
+  // one folder is always open; the sections below are measured again once it has settled
+  let settle;
+  const show = (k, follow) => {
+    rows.forEach((r) => { const on = r.dataset.k === k; r.classList.toggle('is-open', on); r.querySelector('.wd-bar').setAttribute('aria-expanded', on); r.querySelector('.wd-body').inert = !on; });
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      app.lenis?.resize?.(); window.ScrollTrigger?.refresh();
+      const y = rows.find((r) => r.dataset.k === k).getBoundingClientRect().top;
+      if (follow && y < 90) (app.lenis ? app.lenis.scrollTo(scrollY + y - 110, { duration: 0.9 }) : scrollBy({ top: y - 110 }));
+    }, still ? 0 : 720);
   };
-  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.k)));
-  box.querySelector('.sk-tabs').addEventListener('keydown', (e) => {
-    const i = tabs.findIndex((t) => t.classList.contains('is-on'));
-    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    show(tabs[(i + d + tabs.length) % tabs.length].dataset.k, true);
-  });
+  rows.forEach((r) => r.querySelector('.wd-bar').addEventListener('click', () => show(r.dataset.k, true)));
+  // pointing at a project's name lifts its sheet out of the folder
+  box.querySelectorAll('.wd-work button').forEach((b) => ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach((ev) => b.addEventListener(ev, () => {
+    b.closest('.wd-in').querySelectorAll('.fd-s').forEach((s) => s.classList.toggle('is-up', s.dataset.open === b.dataset.open && (ev === 'pointerenter' || ev === 'focus')));
+  })));
 
   // a tool lights up every discipline that uses it
   let picked = null;
@@ -133,16 +137,16 @@ export function Skills(app) {
     picked = picked === k ? null : k;
     tiles.forEach((b) => { const on = b.dataset.tool === picked; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
     const uses = picked ? SKILLS.filter((s) => s.tools.includes(picked)) : [];
-    tabs.forEach((t) => t.classList.toggle('is-uses', uses.some((s) => s.k === t.dataset.k)));
-    box.querySelectorAll('.sk-tools button').forEach((b) => b.classList.toggle('is-on', b.dataset.tool === picked));
+    rows.forEach((r) => r.classList.toggle('is-uses', uses.some((s) => s.k === r.dataset.k)));
+    box.querySelectorAll('.wd-tools button').forEach((b) => b.classList.toggle('is-on', b.dataset.tool === picked));
     note.textContent = picked ? `${TOOLS[picked][0]} · used in ${uses.map((s) => s.name).join(', ')}` : 'Pick a tool to see where I use it.';
-    if (uses.length && !uses.some((s) => tabs.find((t) => t.dataset.k === s.k).classList.contains('is-on'))) show(uses[0].k);
+    if (uses.length && !uses.some((s) => rows.find((r) => r.dataset.k === s.k).classList.contains('is-open'))) show(uses[0].k);
   };
   tiles.forEach((b) => b.addEventListener('click', () => pick(b.dataset.tool)));
   box.addEventListener('click', (e) => {
-    const tool = e.target.closest('.sk-tools button');
+    const tool = e.target.closest('.wd-tools button');
     if (tool) { pick(tool.dataset.tool); return; }
-    const link = e.target.closest('.sk-link');
+    const link = e.target.closest('[data-open]');
     if (link) { const i = PROJECTS.findIndex((p) => p.id === link.dataset.open); if (i >= 0) app.cards?.page.open(i, null); }
   });
 }

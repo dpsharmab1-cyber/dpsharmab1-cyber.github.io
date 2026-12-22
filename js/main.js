@@ -2,11 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, TAGS, FILTERS } from './projects.js?v=140';
-import { Skills } from './skills.js?v=139';
+import { Cards, TAGS, FILTERS } from './projects.js?v=142';
+import { Skills } from './skills.js?v=142';
 import { BlackHole } from './blackhole.js?v=132';
 import { BlackHoleGL } from './blackhole-gl.js?v=132';
-import { Cursor } from './cursor.js?v=139';
+import { cursor, objects, folds } from './glass.js?v=142';
 import { Aurora } from './aurora.js?v=132';
 import { FooterSky } from './footer-sky.js?v=132';
 
@@ -169,8 +169,8 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------- cursor
-// a designer's pointer: a red arrow and a follower that changes shape (js/cursor.js)
-app.cursor = new Cursor();
+// the Glass Pack pointer, and the glass objects that open as you reach them (js/glass.js)
+app.cursor = cursor(); objects();
 
 // ---------------------------------------------------------------- the solar system round Saturn
 // thin tilted orbits round the ringed world, small planets gliding along
@@ -428,7 +428,7 @@ async function boot() {
 
   // projects: the corridor and the grid
   app.cards = new Cards(app);
-  Skills(app);
+  Skills(app); objects(); folds(app);
   if ($('.orbits')) app.orbits = new Orbits($('.orbits'));
 
   // splits (after layout is final)
@@ -445,7 +445,7 @@ async function boot() {
   else {
     tl.to(bh, { grow: 1, duration: 1.9, ease: 'expo.out' }, 0.05)
       .add(lettersIn(), 0.6)
-      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 2.6);
+      .to('#landing .h-rest, #nav', { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, clearProps: 'transform,opacity' }, 2.6);
     gsap.fromTo(saturn, { y: -6 }, { y: 6, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.fromTo(saturn, { yPercent: 10, scale: 0.94 }, { yPercent: -6, scale: 1, ease: 'none', scrollTrigger: { trigger: '#work', start: 'top bottom', end: 'bottom top', scrub: true } });
     // scroll: fly into the black hole; About comes out of it
@@ -469,8 +469,8 @@ async function boot() {
   lines.forEach(([el, l]) => rise(l, el, { stagger: 0.08, from: 100 }));
   pops($$('.facts li'), '.facts');
   pops($$('.xp-list li'), '.xp-list', { stagger: 0.07 });
-  pops($$('.sk-tab'), '.sk-tabs', { stagger: 0.05 });
-  pops($$('.sk-stage, .tb-head'), '.sk-stage', { stagger: 0.04 });
+  pops($$('.wd-row'), '.wd', { stagger: 0.05 });
+  pops($$('.tb-head'), '.tb-head');
   pops($$('.rs-actions, .rs-doc'), '.rs-head', { stagger: 0.12 });
   pops($$('.cn-btn'), '.cn-btn', { start: 'top 95%' });
   pops($$('.contact-card, .contact-form'), '.contact-grid', { start: 'top 75%', stagger: 0.12 });
