@@ -69,7 +69,7 @@
 .fd-f b { font: 600 15px/1.2 var(--font-body); color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); } .is-open .fd-f { transform: rotateX(-16deg); }
 .fd-s { position: absolute; left: calc(50% + var(--x)); top: 14%; width: var(--w); aspect-ratio: var(--r); margin: 0; padding: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 3px #fff, 0 14px 26px -10px rgba(0, 0, 0, .7); transform: translate(-50%, 70%) scale(.86); transition: transform .9s var(--ease); }
 .fd-s img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
-.fd-s:nth-of-type(2) { top: 7%; }
+.fd-s:nth-of-type(2) { top: 7%; z-index: 1; } .fd-f { z-index: 2; } .is-open .fd-s:hover, .is-open .fd-s.is-up { z-index: 1; }
 .is-open .fd-s { transform: translate(-50%, 0) rotate(calc((var(--i) - 1) * 5deg)); transition-delay: calc(.12s + var(--i) * .08s); }
 .is-open .fd-s:hover, .is-open .fd-s.is-up { transform: translate(-50%, -12%) rotate(calc((var(--i) - 1) * 3deg)); transition-delay: 0s; transition-duration: .5s; }
 .fd-case { width: min(100%, 430px); margin: -32px auto; }

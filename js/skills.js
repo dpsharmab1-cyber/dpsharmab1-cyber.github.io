@@ -53,7 +53,7 @@ const SKILLS = [
 
 // what sits in each folder: [project, image number], real work only. 3D has no
 // project on the site yet, so it holds the glass case instead.
-const IN = { ui: [['teacher-app', 0], ['oaks-dashboard', 0], ['coldtrace', 1]], brand: [['gaurav', 6], ['p7', 0], ['momma', 0]], print: [['p7', 4], ['edify-books', 0], ['fibril', 0]],
+const IN = { ui: [['teacher-app', 0], ['oaks-dashboard', 0], ['coldtrace', 1]], brand: [['momma', 1], ['gaurav', 6], ['momma', 0]], print: [['p7', 4], ['edify-books', 0], ['fibril', 0]],
   game: [['elixir', 1], ['elixir', 10], ['elixir', 6]], '3d': [], social: [['social', 0], ['social', 40], ['social', 80]], web: [['web-concepts', 1], ['ergonxlu', 5], ['web-concepts', 5]] };
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
