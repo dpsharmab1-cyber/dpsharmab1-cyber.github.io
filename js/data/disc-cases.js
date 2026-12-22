@@ -3,7 +3,7 @@
 // plastic's colour and the slides.
 // Slide: [project, section of the collection it opens (0 = first), line under it,
 //         image in assets/works/, optional {fit:'contain', mat:'#colour'}]
-import { CATS } from '../categories.js?v=132';
+import { CATS } from '../categories.js?v=139';
 
 const whole = (mat) => ({ fit: 'contain', mat });
 const LOOK = {

@@ -23,6 +23,7 @@ export class Lightbox {
     addEventListener('keydown', (e) => {
       if (!this.isOpen) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.i + (e.key === 'ArrowRight' ? 1 : -1)); }
+      if (/^(Page|Home|End|ArrowUp|ArrowDown)/.test(e.key) && !this.main.classList.contains('is-tall')) e.preventDefault();   // the page behind stays put
       if (e.key === 'Tab') {                                // keep the keyboard inside
         const f = [...el.querySelectorAll('button')], a = f[0], z = f.at(-1);
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
@@ -44,7 +45,7 @@ export class Lightbox {
       this.strip.innerHTML = list.map((im, k) => `<button type="button" data-k="${k}" class="${DARK.test(im.src) ? 'is-dark' : ''}" style="--a:${Math.min(2.2, Math.max(.6, im.w / im.h)).toFixed(3)}" aria-label="Image ${k + 1}, ${im.cap || ''}"><img src="${im.thumb || im.src}" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('');
     }
     this.el.classList.toggle('is-one', list.length < 2);
-    this.isOpen = true; this.el.inert = false; this.el.classList.add('is-open'); this.lock();
+    this.isOpen = true; this.el.inert = false; this.el.classList.add('is-open'); document.documentElement.classList.add('lb-on'); this.lock();
     this.go(i, true); this.x.focus({ preventScroll: true });
   }
   go(i, first) {
@@ -64,6 +65,6 @@ export class Lightbox {
   }
   close() {
     if (!this.isOpen) return;
-    this.isOpen = false; this.el.classList.remove('is-open'); this.el.inert = true; this.unlock(); this.back?.focus?.({ preventScroll: true });
+    this.isOpen = false; this.el.classList.remove('is-open'); this.el.inert = true; document.documentElement.classList.remove('lb-on'); this.unlock(); this.back?.focus?.({ preventScroll: true });
   }
 }
