@@ -1,0 +1,40 @@
+/* Walk the corridor: five glass disc cases, one per collection (js/disc-case.js) */
+.dv { position: relative; margin-top: -20px; }
+.dv-stage { position: relative; height: clamp(400px, 46vw, 620px); }
+/* taller than the stage (ROOM in disc-case.js) so the side shadows are never cut; fades out at the very bottom */
+.dv-stage canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 130%; touch-action: pan-y; outline: 0; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+.dv-stage:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0 12px; border: 2px solid var(--red); border-radius: 24px; pointer-events: none; }
+.dv-flat { display: none; height: 100%; margin: auto; max-width: 90%; object-fit: contain; border-radius: 18px; }
+.dv.nogl canvas { display: none; }
+.dv.nogl .dv-flat { display: block; }
+.dv-dock, .dv-list, .dv-end { position: relative; z-index: 1; }
+.dv-dock { width: max-content; max-width: 100%; margin: 4px auto 0; display: grid; justify-items: center; gap: 10px; }
+.dv-row { display: flex; align-items: center; gap: 14px; }
+.dv button { touch-action: manipulation; }
+.dv-dots { position: relative; display: flex; min-width: 220px; min-height: 44px; }
+.dv-dots button { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.dv-dots button::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, var(--a), var(--b)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .13), inset 0 1px 2px #ffffff90, 0 3px 8px rgba(0, 0, 0, .16); transition: transform .3s var(--ease); }
+.dv-dots button:hover::before { transform: scale(1.1); }
+.dv-dots i { position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 50%; pointer-events: none; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
+.dv-ico { width: 46px; height: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #f3f3f3; color: var(--ink); transition: background .4s, color .4s; }
+.dv-ico:hover { background: var(--ink); color: #fff; }
+.dv-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dv-now { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 24px; margin: 0; font: 500 14px/1.4 var(--font-body); color: var(--muted-ink); }
+.dv-now b { color: var(--ink); font-weight: 700; }
+.dv-m { display: none; gap: 2px; height: 11px; align-items: end; }
+.dv.play .dv-m { display: inline-flex; }
+.dv-m i { width: 2px; height: 100%; border-radius: 2px; background: var(--red); transform: scaleY(.25); transform-origin: 50% 100%; animation: dvm .9s ease-in-out infinite alternate; }
+.dv-m i:nth-child(2) { animation-duration: .62s; }
+.dv-m i:nth-child(3) { animation-duration: .76s; }
+@keyframes dvm { to { transform: scaleY(1); } }
+.dv-list { display: flex; gap: 8px; min-height: 52px; margin: 14px 0 0; padding: 5px max(18px, calc((100% - 1244px) / 2)); list-style: none; overflow-x: auto; scrollbar-width: none; }
+.dv-list::-webkit-scrollbar { display: none; }
+.dv-list li { flex: none; }
+.dv-list li:first-child { margin-left: auto; }
+.dv-list li:last-child { margin-right: auto; }
+.dv-list button { height: 42px; padding: 0 16px; border-radius: 999px; font: 600 13px/1 var(--font-body); color: var(--ink); background: #f1f1f1; white-space: nowrap; transition: background .4s, color .4s; }
+.dv-list button:hover { background: #e4e4e4; }
+.dv-list button[aria-current=true] { background: var(--ink); color: #fff; }
+.dv-end { display: flex; justify-content: center; margin-top: 16px; }
+@media (max-width: 600px) { .dv-stage { height: min(420px, 104vw); } .dv-row { gap: 2px; } }
+@media (prefers-reduced-motion: reduce) { .dv * { transition: none !important; animation: none !important; } }

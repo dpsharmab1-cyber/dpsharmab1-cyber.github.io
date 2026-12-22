@@ -139,20 +139,6 @@ main { position: relative; z-index: 1; }
 
 /* ---------- projects ---------- */
 .projects { padding-bottom: calc(var(--sec-pad) * .9); }
-.cards { position: relative; height: var(--box-h, 560px); margin-top: -10px; overflow: hidden; touch-action: pan-y; user-select: none; transform-style: flat; }
-.card { position: absolute; left: 0; top: 0; width: var(--cw, 280px); height: var(--ch, 420px); aspect-ratio: auto; transform-origin: 50% 50%; will-change: transform, opacity; outline-offset: 6px; border-radius: calc(var(--cw, 280px) * .05); }
-.card-in { inset: 0; border-radius: calc(var(--cw, 280px) * .05); background: #0d0b0c; box-shadow: 0 26px 44px rgba(0, 0, 0, .28), 0 6px 14px rgba(0, 0, 0, .16); transition: box-shadow .6s var(--ease); }
-.card-in .poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.card-in::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(0, 0, 0, .28); opacity: 1; transition: opacity .7s var(--ease); pointer-events: none; }
-.card.is-centre .card-in::after { opacity: 0; }
-.card.is-centre .card-in { box-shadow: 0 34px 60px rgba(0, 0, 0, .32), 0 0 0 1px rgba(255, 0, 0, .0), 0 0 46px rgba(232, 70, 30, .22); }
-.cards-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
-.cn-arrow { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #f3f3f3; color: var(--ink); transition: background .4s, color .4s, transform .6s var(--ease); }
-.cn-arrow:hover { background: var(--ink); color: #fff; }
-.cn-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cn-count { min-width: 70px; text-align: center; font: 600 14px/1 var(--font-body); color: var(--muted-ink); font-variant-numeric: tabular-nums; }
-.cn-count b { color: var(--red-ink); font-size: 18px; }
-.cn-open { margin-left: 10px; }
 /* the grid of all projects */
 .grid-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-top: clamp(60px, 7vw, 110px); padding-top: 34px; border-top: 1px solid var(--rule-light); }
 .grid-title { font-size: clamp(40px, 5vw, 72px); }
