@@ -2,7 +2,7 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, TAGS, FILTERS } from './projects.js?v=139';
+import { Cards, TAGS, FILTERS } from './projects.js?v=140';
 import { Skills } from './skills.js?v=139';
 import { BlackHole } from './blackhole.js?v=132';
 import { BlackHoleGL } from './blackhole-gl.js?v=132';
