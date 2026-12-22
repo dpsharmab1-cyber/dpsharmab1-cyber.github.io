@@ -165,8 +165,6 @@
   .rs-roles > li { grid-template-columns: 1fr; gap: 8px; padding-left: 26px; }
   .rs-roles > li::before { left: 1px; top: 22px; }
   .rs-when { flex-direction: row; gap: 6px; }
-  .cn-open { margin-left: 0; flex-basis: 100%; max-width: 260px; justify-content: space-between; }
-  .cards-nav { row-gap: 16px; }
   .orbits { width: 240%; height: 240%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -179,38 +177,10 @@
   .hero-kicker { white-space: normal; flex-wrap: wrap; line-height: 1.5; }
 }
 
-/* corridor: room under the cards so their shadows are never cut */
-.cards { margin-bottom: -60px; }
-.cards-nav { position: relative; z-index: 1; }
-.card-in { box-shadow: 0 22px 36px -10px rgba(0, 0, 0, .35), 0 6px 14px rgba(0, 0, 0, .14); transition: box-shadow .8s var(--ease); }
-.card.is-centre .card-in { box-shadow: 0 30px 46px -12px rgba(0, 0, 0, .4), 0 0 40px rgba(232, 70, 30, .18); }
-
 /* nav: no section links on desktop (brand, Contact and Resume only); phones keep the menu button */
 .nav-pill { display: none; }
 .nav-contact { margin-left: auto; }
 
-/* ---------- corridor cards as tall doors ----------
-   every size is a share of the card width (--cw), so the margins and type
-   line up the same on every door at every screen size */
-.card { --pad: calc(var(--cw) * .1); }
-.card-in { display: flex; flex-direction: column; background: #0d0b0c url(../assets/theme/elements/starfield.svg) 0 0 / calc(var(--cw) * 1.2); border-radius: calc(var(--cw) * .045); }
-.card-in::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255, 255, 255, .16); pointer-events: none; z-index: 3; }
-.card-spine { width: 4%; }
-.door-top { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: calc(var(--pad) * .9) var(--pad) 0; }
-.door-top b { font: 700 calc(var(--cw) * .05)/1 var(--font-body); color: #ff0000; letter-spacing: .02em; }
-.door-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(var(--cw) * .032)/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
-.door-art { position: relative; flex: none; height: calc(var(--cw) * .84); margin-top: calc(var(--cw) * .05); overflow: hidden; }
-.door-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0d0b0c, transparent 14%, transparent 72%, #0d0b0c); pointer-events: none; }
-.door-art .poster { position: static; display: block; width: 104%; max-width: none; height: auto; margin: calc(var(--cw) * -.135) 0 0 -2%; object-fit: initial; }
-.door-foot { position: relative; z-index: 2; margin-top: auto; padding: 0 var(--pad) var(--pad); }
-.door-foot h4 { font: 400 calc(var(--cw) * .125)/.98 var(--font-display); color: var(--cream); letter-spacing: .005em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.door-rule { display: block; width: calc(var(--cw) * .1); height: 2px; margin: calc(var(--cw) * .045) 0 calc(var(--cw) * .05); background: #ff0000; }
-.door-foot ul { display: flex; flex-wrap: wrap; gap: calc(var(--cw) * .022); max-width: calc(100% - var(--cw) * .14); }
-.door-foot li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: calc(var(--cw) * .018) calc(var(--cw) * .04); border-radius: 999px; border: 1px solid rgba(185, 174, 164, .45); font: 600 calc(var(--cw) * .032)/1.2 var(--font-body); color: var(--cream); }
-.door-go { position: absolute; right: var(--pad); bottom: var(--pad); width: calc(var(--cw) * .11); height: calc(var(--cw) * .11); border-radius: 50%; display: grid; place-items: center; background: #ff0000; transition: transform .7s var(--ease); }
-.door-go svg { width: 46%; height: 46%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.card.is-centre:hover .door-go { transform: rotate(-12deg) scale(1.06); }
-.cn-count i { font-style: normal; }
 .pgrid { grid-auto-flow: dense; }
 .pj-grid.is-tall figure { aspect-ratio: 7 / 9; }
 
@@ -466,18 +436,6 @@ html.gl .sp-hole .sp-ring { display: none; }
 .sk-morph { position: absolute; top: 0; right: 0; width: min(42%, 300px); aspect-ratio: 1; pointer-events: none; z-index: 1; border-top-right-radius: 28px; }
 @media (max-width: 700px) { .sk-morph { width: 150px; } }
 
-/* Work: the corridor's lock-on brackets (Tracking boxes asset, js/projects.js) */
-.cards-lock { position: absolute; left: 0; top: 0; width: var(--lw, 0); height: var(--lh, 0); transform: translate(var(--lx, 0), var(--ly, 0)); opacity: var(--lk, 0); pointer-events: none; z-index: 400; }
-.cards-lock i { position: absolute; width: 22px; height: 22px; border: 0 solid #111; }
-.cards-lock i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
-.cards-lock i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
-.cards-lock i:nth-child(3) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
-.cards-lock i:nth-child(4) { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
-.cards-lock b { position: absolute; font: 600 10px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
-.cl-tag { left: 0; top: -18px; color: var(--muted-ink); }
-.cl-tag span { color: var(--red); margin-left: .4em; }
-.cl-go { right: 0; bottom: -18px; color: var(--muted-ink); }
-@media (max-width: 760px) { .cards-lock b { display: none; } .cards-lock i { width: 16px; height: 16px; } }
 /* Work: tracking brackets on three moons (Orbits in js/main.js) */
 .orb-hud { pointer-events: none; }
 .oh-box, .oh-lead { fill: none; stroke: #fff; stroke-width: 1.3; }
