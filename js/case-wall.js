@@ -7,20 +7,20 @@
 //   logos            even tiles in three lines
 //   posts, prints    every piece whole, in lines that swipe sideways
 //   game screens     the same, with a card about each game
-//   interfaces       the working prototypes, one at a time
+//   interfaces       every screen in its phone or monitor, playing by itself
 //
 // The height and the page's scroll move in one tween, so nothing jumps: every
 // frame sets the height, then scrolls so the row sits on its own eased path.
-import { CATS } from './categories.js?v=150';
-import { DARK } from './lightbox.js?v=150';
+import { CATS } from './categories.js?v=151';
+import { DARK } from './lightbox.js?v=151';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const TOP = 72, GAP = 10;                    // the wall starts under the nav pills
+const TOP = 72, GAP = 10, DRIFT = 360;                    // the wall starts under the nav pills
 const phone = () => innerWidth < 700;
 const IC = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-// [name on the disc case, images it owns, about it, prototype]
+// [name on the disc case, images it owns, about it, how it is laid out]
 const ABOUT = {
   'screens-assets': [
     ['Elements Defense', /game\/elixir/, 'A tower-defence game with five elemental heroes. Characters, battle UI, store banners and icons that stay readable at 32px.'],
@@ -29,18 +29,21 @@ const ABOUT = {
     ['Oaks Cook', /game\/oaks-cook/, 'A cosy kitchen time-management game: take orders, cook on the stove and serve before the timer runs out.'],
   ],
   'user-interface': [
-    ['Oaks Dashboard', /ui\/oaks-dashboard/, 'Turns game play from thousands of students into clear signals for teachers. Click around, it works.', 'live/oaks-dashboard.html'],
-    ['Teacher’s app', /ui\/teacher-app/, 'Teachers upload worksheets, follow evaluation and review each student’s score. Click around, it works.', 'live/teacher-app.html'],
-    ['ColdTrace', /ui\/coldtrace/, 'Live protection for refrigerated fleets: equipment health, diagnostics and spoilage prevention. Click around, it works.', 'live/coldtrace.html'],
-    ['Health Tracking', /ui\/health/, 'Steps, sleep and heart rate from a smart watch, as soft cards you read at a glance. Click around, it works.', 'live/health.html'],
-    ['Carbon Footprint', /ui\/carbon/, 'A calm daily tracker for transport, food and energy, with budgets and goals. Click around, it works.', 'live/carbon.html'],
-    ['Ergon Xlu', /ui\/ergonxlu/, 'Website design for a premium seating brand: dark editorial pages, products by category and a journal.'],
-    ['Web concepts', /ui\/concepts|concepts/, 'Self-initiated homepage studies for brands I admire. Not commissioned, and not their official pages.'],
+    ['Oaks Dashboard', /ui\/oaks-dashboard/, 'Turns game play from thousands of students into clear signals for teachers: performance, progress, activity and every student.'],
+    ['Medicover', /ui\/medicover/, 'A hospital website that leads with its five-second heart scan, then walks you through a visit. Self-initiated, not their official page.'],
+    ['Teacher’s app', /ui\/teacher-app/, 'Teachers scan worksheets, follow evaluation and review each student’s score, on the phone they already carry.'],
+    ['Azure', /ui\/azure/, 'A restaurant group you leaf through like a menu, with every city on one map. Self-initiated, not their official page.'],
+    ['Health Tracking', /ui\/health/, 'Steps, sleep and heart rate from a smart watch, as soft cards you read at a glance.'],
+    ['EIMOR Customs', /ui\/eimor/, 'A motorcycle studio where you follow one bike through 21 days in the paint booth. Self-initiated, not their official page.'],
+    ['ColdTrace', /ui\/coldtrace/, 'Live protection for refrigerated fleets: equipment health, routes, alerts and spoilage prevention.'],
+    ['Carbon Footprint', /ui\/carbon/, 'A calm daily tracker for transport, food and energy, with budgets and goals.'],
+    ['Ergon Xlu', /ui\/ergonxlu/, 'Website design for a premium seating brand: dark editorial pages, products by category and a journal.', 'pages'],
   ],
 };
 // every image of a collection, each with the name of the project it belongs to
 const listOf = (c) => {
   const about = ABOUT[c.id], out = c.sections.flatMap((s) => s.sets.flatMap((t) => t.images.map((im) => ({ ...im, small: t.small, grid: t.cols === 3 && t.images.length === 9 ? t : null, cap: im.cap || about?.find((a) => a[1].test(im.src))?.[0] || [s.title, s.sub].filter(Boolean).join(' · ') }))));
+  if (c.wall) { const by = new Map(out.map((im) => [im.src, im])); return c.wall().map((im) => ({ ...by.get(im.src), grid: null })); }   // its own order
   return c.id === 'logo-folio' ? out.map((im) => ({ ...im, mark: im.src.includes('logo-grid') ? 'fill' : 'sheet' })) : out;   // the small logos first, then the identity sheets
 };
 
@@ -56,7 +59,6 @@ export class CaseWall {
       if (b.matches('.wl-x')) this.dv.dispatchEvent(new Event('dv:shut'));
       else if (b.matches('.wl-go')) this.slide(+b.dataset.d);
       else if (b.matches('.wl-t')) this.pick(+b.dataset.k);
-      else if (b.matches('.wl-try')) this.run();
       else if (b.matches('.wl-i')) page.lb.open(this.lists[this.i], +b.dataset.n);
     });
     this.drag();
@@ -114,28 +116,28 @@ export class CaseWall {
   // the pieces in lines that swipe sideways
   lay(items, kind) {
     const body = this.el.querySelector('.wl-body'), all = this.lists[this.i], H = body.clientHeight, W = body.clientWidth;
-    const rows = kind === 'pages' ? 1 : kind === 'concepts' ? 2 : kind === 'logos' ? clamp(Math.round(H / 98), 4, 7) : H < 300 ? 2 : 3;
+    const rows = kind === 'pages' || kind === 'screens' ? 1 : kind === 'logos' ? clamp(Math.round(H / 98), 4, 7) : H < 300 ? 2 : 3;
     let rh = (H - GAP * (rows - 1)) / rows, lw = 0;
     if (kind === 'logos') lw = rh * 1.5;                    // small tiles, many at once
     const lines = Array.from({ length: rows }, () => ({ w: 0, h: '' })), put = (l, im) => {
-      const a = kind === 'pages' ? .78 : kind === 'logos' ? lw / rh : im.w / im.h; l.w += rh * a + GAP;
-      l.h += `<button type="button" class="wl-i${im.mark ? ` is-${im.mark}` : ''}${im.small ? ' is-small' : ''}${DARK.test(im.src) ? ' is-dark' : ''}" style="width:${(rh * a).toFixed(2)}px" data-n="${all.indexOf(im)}"${im.vid ? ` data-v="${im.vid}"` : ''} aria-label="See ${im.cap}, image ${all.indexOf(im) + 1}"><img data-src="${kind === 'pages' ? im.src : im.thumb || im.src}" alt="" decoding="async" draggable="false"></button>`;
+      const a = kind === 'pages' ? (phone() ? .78 : Math.min(.78, (W - 60 - 26 * (items.length - 1)) / items.length / rh)) : kind === 'logos' ? lw / rh : im.w / im.h; l.w += rh * a + GAP;
+      l.h += `<button type="button" class="wl-i${im.mark ? ` is-${im.mark}` : ''}${im.small ? ' is-small' : ''}${im.dev ? ' is-dev' : ''}${DARK.test(im.src) ? ' is-dark' : ''}" style="width:${(rh * a).toFixed(2)}px" data-n="${all.indexOf(im)}"${im.vid && !(im.dev && phone()) ? ` data-v="${im.vid}"` : ''} aria-label="See ${im.cap}, image ${all.indexOf(im) + 1}"><img data-src="${kind === 'pages' || kind === 'screens' ? im.src : im.thumb || im.src}" alt="" decoding="async" draggable="false"></button>`;
     };
     for (let k = 0; k < items.length; k++) {
       const im = items[k];
       if (rows === 3 && im.grid && items[k + 8]?.grid === im.grid) { for (let n = 0; n < 9; n++) put(lines[Math.floor(n / 3)], items[k + n]); k += 8; continue; }   // nine posts planned as one grid stay that grid
       put(lines.reduce((a, b) => (b.w < a.w - 1 ? b : a)), im);
     }
-    body.innerHTML = `<div class="wl-rail is-${kind || 'flow'}" style="--rh:${rh.toFixed(2)}px">${lines.map((l) => `<div class="wl-r">${l.h}</div>`).join('')}</div>`;
+    body.innerHTML = `<div class="wl-rail is-${kind || 'flow'}" style="--rh:${rh.toFixed(2)}px">${lines.map((l, n) => `<div class="wl-r"${CATS[this.i].id === 'social-posters' && !reduced && n % 2 ? ` style="transform:translateX(-${DRIFT}px)"` : ''}>${l.h}</div>`).join('')}</div>`;
     this.rail.addEventListener('scroll', () => { this.fill(1.5); this.where(); }, { passive: true });
     this.fill(0); this.where();
   }
   // give the pictures up to `ahead` screens to the right their source
   fill(ahead) {
-    const r = this.rail; if (!r) return; const to = r.scrollLeft + r.clientWidth * (1 + ahead) + 40;
+    const r = this.rail; if (!r) return; const to = r.scrollLeft + r.clientWidth * (1 + ahead) + 40 + DRIFT;
     r.querySelectorAll('img[data-src]').forEach((im) => { if (im.parentNode.offsetLeft < to) { im.src = im.dataset.src; im.removeAttribute('data-src'); } });
   }
-  seen() { const r = this.rail; return r ? [...r.querySelectorAll('.wl-i')].filter((b) => b.offsetLeft + b.offsetWidth > r.scrollLeft && b.offsetLeft < r.scrollLeft + r.clientWidth) : [...this.el.querySelectorAll('.wl-stage')]; }
+  seen() { const r = this.rail; if (!r) return []; const x = new Map([...r.children].map((l) => [l, new DOMMatrix(getComputedStyle(l).transform).e])); return [...r.querySelectorAll('.wl-i')].filter((b) => { const l = b.offsetLeft + x.get(b.parentNode); return l + b.offsetWidth > r.scrollLeft && l < r.scrollLeft + r.clientWidth; }); }
   // arrows on or off, and which project's card is lit
   where() {
     const r = this.rail, nav = this.el.querySelector('.wl-nav'); if (!nav) return;
@@ -147,7 +149,7 @@ export class CaseWall {
     this.lit(end ? about.length - 1 : k);
   }
   lit(k) { this.panes[this.i].k = k; this.el.querySelectorAll('.wl-t').forEach((b, n) => b.setAttribute('aria-pressed', n === k)); }
-  slide(d) { const r = this.rail; this.spin = 0; r?.scrollBy({ left: d * r.clientWidth * .8, behavior: reduced ? 'auto' : 'smooth' }); }
+  slide(d) { const r = this.rail; this.spin = 0; if (r?.matches('.is-screens')) { this.walk?.kill(); this.walk = null; } r?.scrollBy({ left: d * r.clientWidth * .8, behavior: reduced ? 'auto' : 'smooth' }); }
   // a project's card: its prototype, or its first picture
   pick(k) {
     const a = ABOUT[CATS[this.i].id][k]; this.lit(k); this.dv.dispatchEvent(new CustomEvent('dv:show', { detail: a[0] }));
@@ -158,25 +160,28 @@ export class CaseWall {
 
   // ------------------------------------------------------------ interfaces
   stage(k) {
-    const a = ABOUT['user-interface'][k], mine = this.lists[this.i].filter((im) => im.cap === a[0]), body = this.el.querySelector('.wl-body');
-    this.panes[this.i].k = k;
-    if (!a[3]) { this.lay(mine, k === 5 ? 'pages' : 'concepts'); return; }
-    body.innerHTML = `<div class="wl-stage"><img src="${mine[0].thumb || mine[0].src}" alt="">${phone() ? `<button type="button" class="wl-try">Try the live ${a[0]}</button>` : ''}</div>`; this.where();
-  }
-  // the prototype itself, once nothing is moving
-  run() {
-    const box = this.el.querySelector('.wl-stage'), a = ABOUT['user-interface'][this.panes[this.i].k]; if (!box || box.querySelector('iframe')) return;
-    const f = document.createElement('iframe'); f.title = a[0] + ', live prototype'; f.src = a[3];
-    const need = 480; if (a[3].includes('coldtrace') && box.clientWidth < need) { const z = box.clientWidth / need; f.style.cssText = `width:${need}px;height:${box.clientHeight / z}px;transform:scale(${z})`; }
-    f.onload = () => box.classList.add('is-live'); box.querySelector('.wl-try')?.remove(); box.append(f);
+    const a = ABOUT['user-interface'][k]; this.panes[this.i].k = k;
+    this.lay(this.lists[this.i].filter((im) => im.cap === a[0]), a[3] || 'screens');
   }
   // after the motion: load what comes next
-  settle() { this.fill(1.5); this.where(); this.play(); if (this.el.querySelector('.wl-stage') && !phone()) this.run(); }
+  settle() { this.fill(1.5); this.where(); this.play(); this.stroll(); }
+  // Lines that move by themselves: posts drift in opposite directions, a row of
+  // screens passes slowly from end to end. A pointer or a finger holds them still.
+  stroll() {
+    this.walk?.kill(); this.walk = null; const r = this.rail, id = CATS[this.i].id; if (reduced || !r || !this.open) return;
+    const rows = [...r.children], dev = r.matches('.is-screens'), over = r.scrollWidth - r.clientWidth;
+    if (dev && !phone() && over > 40) this.walk = gsap.fromTo(r, { scrollLeft: r.scrollLeft }, { scrollLeft: over, duration: (over - r.scrollLeft) / 42, ease: 'sine.inOut', delay: 1.6, repeat: -1, yoyo: true, repeatDelay: 1.6 });
+    else if (id === 'social-posters') this.walk = gsap.timeline().add(rows.map((l, n) => gsap.fromTo(l, { x: n % 2 ? -DRIFT : 0 }, { x: n % 2 ? 0 : -DRIFT, duration: 17 + n * 3, ease: 'sine.inOut', repeat: -1, yoyo: true })), 0);
+    if (!this.walk || r.dataset.held) return; r.dataset.held = 1;
+    r.addEventListener('pointerenter', () => this.walk?.pause()); r.addEventListener('pointerdown', () => { clearTimeout(this.back); this.walk?.pause(); }); r.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this.walk?.pause(); });
+    const go = () => { clearTimeout(this.back); this.back = setTimeout(() => { if (!this.open || !this.walk || this.rail !== r) return; if (r.matches('.is-screens')) this.stroll(); else this.walk.play(); }, 900); };
+    r.addEventListener('pointerleave', go); r.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') go(); }); r.addEventListener('pointercancel', go); r.addEventListener('focusout', go);
+  }
 
   // the logos that move: one after another once the case is open, again when pointed at
   play() {
     if (reduced) return;
-    const go = (b) => { const v = b.querySelector('video'); v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    const go = (b) => { const v = b.querySelector('video'); v.loop = b.matches('.is-dev'); if (v.loop && !v.paused) return; v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
     this.el.querySelectorAll('.wl-i[data-v]').forEach((b, n) => {
       if (!b.querySelector('video')) {
         const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'none'; v.src = b.dataset.v; b.append(v);
@@ -240,12 +245,11 @@ export class CaseWall {
   hide() {
     const home = this.home ?? this.dv.getBoundingClientRect().top;
     const items = [...this.el.querySelectorAll('.wl-h > *, .wl-t'), ...this.seen()]; this.spin = 0;
-    gsap.killTweensOf([...items, ...this.el.querySelectorAll('.wl-i')]);
+    this.walk?.pause(); gsap.killTweensOf([...items, ...this.el.querySelectorAll('.wl-i')]);
     if (!reduced) gsap.to(items, { opacity: 0, y: 60, scale: .9, duration: .5, ease: 'power2.in' });
     this.move(0, home, this.page.open_ ? 0 : 1.1, () => {
       this.home = null; gsap.killTweensOf(items); gsap.set([...items, ...this.el.querySelectorAll('.wl-i')], { clearProps: 'transform,opacity' });
-      this.el.querySelector('iframe')?.remove(); this.el.querySelector('.wl-stage')?.classList.remove('is-live');
-      if (this.rail) this.rail.scrollLeft = 0;
+      if (this.rail) this.rail.scrollLeft = 0; this.el.querySelectorAll('video').forEach((v) => v.pause());
       if (CATS[this.i]?.id === 'user-interface' && this.panes[this.i]?.k) { this.panes[this.i] = null; }      // starts on the first one again
       this.ready();
     });

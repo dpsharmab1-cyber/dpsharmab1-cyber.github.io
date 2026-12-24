@@ -1,10 +1,10 @@
 // The work: the corridor of disc cases (js/disc-case.js, loaded when it is
 // near), and the page a project or collection opens.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=150';
-import { CATS } from './categories.js?v=150';
-import { CaseWall } from './case-wall.js?v=150';
-import { Lightbox } from './lightbox.js?v=150';
+import { PROJECTS } from './data.js?v=151';
+import { CATS } from './categories.js?v=151';
+import { CaseWall } from './case-wall.js?v=151';
+import { Lightbox } from './lightbox.js?v=151';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,9 +15,17 @@ export class Cards {
     this.page = new ProjectPage(app, this);
     const dv = document.getElementById('dv');
     this.wall = new CaseWall(app, this.page);
+    // clicked before the 3D cases have arrived: remember it, js/disc-case.js opens the case as soon as it is built
+    const cv = document.getElementById('dvC'), wait = (e) => {
+      if (dv.dataset.early === 'done') { cv.removeEventListener('click', wait); cv.removeEventListener('keydown', wait); return; }
+      if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') { dv.dataset.early = dv.dataset.early === '1' ? '' : '1'; if (e.key) e.preventDefault(); }
+    };
+    cv.addEventListener('click', wait); cv.addEventListener('keydown', wait);
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
     dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=150'); } }, { rootMargin: '900px' }).observe(dv);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=151'); } }, { rootMargin: '1800px' }).observe(dv);
+    const early = () => (window.requestIdleCallback || setTimeout)(() => ['vendor/three.module.min.js', 'js/disc-case.js?v=151'].forEach((href) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }))));
+    if (!navigator.connection?.saveData) { if (document.readyState === 'complete') setTimeout(early, 1200); else addEventListener('load', () => setTimeout(early, 1200), { once: true }); }
   }
 }
 
@@ -25,7 +33,7 @@ export class Cards {
 // What kind of work each project is.
 export const TAGS = { 'oaks-dashboard': ['ui'], gaurav: ['brand', 'packaging'], elixir: ['game'], coldtrace: ['ui'], p7: ['brand', 'print'],
   momma: ['packaging', 'brand'], social: ['social'], ergonxlu: ['ui', 'brand'], fibril: ['packaging', 'print'], 'teacher-app': ['ui'],
-  'web-concepts': ['ui'], 'edify-books': ['print'] };
+  websites: ['ui'], 'edify-books': ['print'] };
 const ICON = { ui: 'd-ui', brand: 'd-brand', packaging: 'd-print', print: 'd-print', game: 'd-game', social: 'd-social', web: 'd-web' };
 export const FILTERS = [['all', 'All'], ['ui', 'UI / UX'], ['brand', 'Branding'], ['packaging', 'Packaging'], ['print', 'Print'], ['game', 'Game art'], ['social', 'Social']];
 // ---------------------------------------------------------------------------
@@ -58,9 +66,9 @@ class ProjectPage {
     const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
     let k = 0; const shots = this.shots = [];
     // every image whole: its box takes the image's own shape
-    const fig = (im, alt) => { const name = im.cap || `${alt}, image ${k + 1}`; k++; shots.push({ ...im, cap: im.cap || alt }); return `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${name}" loading="lazy" decoding="async">${im.vid && !reduced ? `<video data-src="${im.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}</figure>`; };
+    const fig = (im, alt) => { const name = im.cap || `${alt}, image ${k + 1}`; k++; shots.push({ ...im, cap: im.cap || alt }); return `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${name}" loading="lazy" decoding="async">${im.vid && !reduced && !(im.dev && innerWidth < 700) ? `<video data-src="${im.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}</figure>`; };
     const block = (t, alt) => {
-      const kind = t.small ? 'is-small' : t.cols ? `is-cols c${t.cols}` : 'is-rows';
+      const kind = (t.dev ? 'is-dev ' : '') + (t.small ? 'is-small' : t.cols ? `is-cols c${t.cols}` : 'is-rows');
       const st = t.small ? `--h:${t.small}px` : t.cols ? `--cols:${t.cols}` : `--row:${t.row || 240}px`;
       return `<div class="pj-set ${kind}${t.top ? ' is-top' : ''}" style="${st}">${t.images.map((im) => fig(im, alt)).join('')}</div>`;
     };
@@ -103,7 +111,7 @@ class ProjectPage {
   motion() {
     this.mio?.disconnect();
     const vids = [...this.inner.querySelectorAll('.pj-set video')]; if (!vids.length) return;
-    const play = (v) => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    const play = (v) => { if (!v.src) v.src = v.dataset.src; v.loop = !!v.closest('.is-dev'); v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
     this.mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { this.mio.unobserve(e.target); setTimeout(() => play(e.target), 500 + vids.indexOf(e.target) * 90); } }), { root: this.scroller, threshold: 0.4 });
     vids.forEach((v) => { this.mio.observe(v); v.closest('figure').addEventListener('pointerenter', () => { if (v.ended) play(v); }); });
   }

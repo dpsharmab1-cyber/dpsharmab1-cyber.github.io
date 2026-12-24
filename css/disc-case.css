@@ -79,20 +79,20 @@ html.lenis.lenis-stopped:is(.wall-moves, .lb-on) { overflow: visible; overflow-x
 .wl-i.is-small img { object-fit: scale-down; }
 .wl-rail:not(.is-drag) .wl-i:hover img { transform: scale(1.03); }
 /* whole web pages: the top shows, hover rolls down the page */
-.wl-rail.is-pages .wl-i img { object-fit: cover; object-position: 50% 0; transition: object-position 5s linear; }
-.wl-rail.is-pages:not(.is-drag) .wl-i:hover img { transform: none; object-position: 50% 100%; }
+.wl-rail.is-pages .wl-i img { object-fit: cover; object-position: 50% 0; }
+.dv-wall:not([inert]) .wl-rail.is-pages .wl-i img { animation: wl-pan 15s cubic-bezier(.45, 0, .55, 1) 1.6s infinite alternate; }
+.wl-rail.is-pages .wl-i:nth-child(even) img { animation-delay: 2.6s; animation-duration: 18s; }
+@keyframes wl-pan { to { object-position: 50% 100%; } }
+/* screens in their phone or monitor: the picture is the object, no card around it */
+.wl-rail.is-screens .wl-r, .wl-rail.is-pages .wl-r { gap: 26px; margin: 0 auto; }
+.wl-i.is-dev { background: none; border-radius: 0; }
+.wl-i.is-dev::after { display: none; }
+.wl-rail:not(.is-drag) .wl-i.is-dev:hover img, .wl-rail.is-pages:not(.is-drag) .wl-i:hover img { transform: none; }
 /* a working prototype */
-.wl-stage { position: absolute; inset: 0 24px; overflow: hidden; border-radius: 14px; background: #f3f3f3; display: grid; place-items: center; }
-.wl-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); pointer-events: none; }
-.wl-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: blur(12px) saturate(.9); opacity: .55; transform: scale(1.05); }
-.wl-stage iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; opacity: 0; transition: opacity .6s; }
-.wl-stage.is-live iframe { opacity: 1; }
-.wl-try { position: relative; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 14px/1 var(--font-body); }
 @media (max-width: 1100px) { .wl-h { flex-wrap: wrap; } .wl-h p { order: 5; flex: 1 0 100%; } }
 @media (max-width: 700px) {
   .wl-h { padding: 0 16px; gap: 6px 8px; } .wl-h h3 { font-size: 22px; } .wl-h p { font-size: 13px; line-height: 1.45; } .wl-go { display: none; } .wl-x { margin-left: auto; padding: 0 14px; }
-  .wl-tabs { padding: 2px 16px; } .wl-rail { padding: 0 12px; gap: 8px; } .wl-stage { inset: 0 12px; }
-}
+  .wl-tabs { padding: 2px 16px; } .wl-rail { padding: 0 12px; gap: 8px; } }
 
 /* the image viewer (js/lightbox.js) */
 .lb { position: fixed; inset: 0; z-index: 95; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
@@ -121,4 +121,5 @@ html.lenis.lenis-stopped:is(.wall-moves, .lb-on) { overflow: visible; overflow-x
 .lb-strip img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lb.is-one .lb-strip, .lb.is-one .lb-prev, .lb.is-one .lb-next { display: none; }
 @media (max-width: 700px) { .lb-main { margin: 0 10px; } .lb-prev, .lb-next { top: auto; bottom: 108px; } .lb-main { margin-bottom: 60px; } .lb-strip button { height: 58px; } }
-@media (prefers-reduced-motion: reduce) { .lb, .lb *, .dv-wall * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lb, .lb *, .dv-wall * { transition: none !important; animation: none !important; } }
+@media (max-width: 699px) { .dv-wall .wl-rail.is-pages .wl-i img { animation: none !important; } }

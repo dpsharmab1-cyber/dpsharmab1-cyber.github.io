@@ -3,8 +3,9 @@
 // each opens straight into its own project page.
 //   - Ergon Xlu is one project: the live website, then the brand work.
 //   - Every social-media client shares one card, shown as a mixed grid.
-import { WORKS } from './data/works.js?v=150';
-import { EXTRA } from './data/extra-works.js?v=150';
+import { WORKS } from './data/works.js?v=151';
+import { EXTRA } from './data/extra-works.js?v=151';
+import { SCREENS } from './data/screens.js?v=151';
 
 const find = (cat, id) => WORKS[cat].find((x) => x.id === id);
 const imgs = (w) => (w.images || []).map((im) => ({ ...im }));
@@ -29,10 +30,10 @@ const ergonSite = find('ui', 'ergonxlu'), ergonBrand = find('brand', 'ergon');
 const social = WORKS.social;
 
 const LIST = [
-  work('ui', 'oaks-dashboard', 'UI / UX · Dashboard'),
+  work('ui', 'oaks-dashboard', 'UI / UX · Dashboard', { live: null, liveKind: null, images: SCREENS['oaks-dashboard'].map((im) => ({ ...im })) }),
   work('brand', 'gaurav', 'Brand & Packaging'),
   work('game', 'elixir', 'Game Art'),
-  work('ui', 'coldtrace', 'Product Design'),
+  work('ui', 'coldtrace', 'Product Design', { live: null, liveKind: null, images: SCREENS['coldtrace'].map((im) => ({ ...im })) }),
   work('art', 'p7', 'Logo & Print'),
   work('brand', 'momma', 'Packaging System'),
   {
@@ -57,16 +58,16 @@ const LIST = [
     images: [...imgs(ergonSite), ...imgs(ergonBrand)],
   },
   work('art', 'fibril', 'Packaging & Print'),
-  work('ui', 'teacher-app', 'UI / UX · Mobile App'),
+  work('ui', 'teacher-app', 'UI / UX · Mobile App', { live: null, liveKind: null, images: SCREENS['teacher-app'].map((im) => ({ ...im })) }),
   {
-    id: 'web-concepts',
-    title: 'Web Concepts',
-    kind: 'UI / UX · Homepage Concepts',
-    desc: 'Eight self-initiated homepage concepts for brands I admire: Medicover, FLY91, NephroPlus, zingbus, VRL Logistics, Honest Farms, Azure Hospitality and Cafe Sofi. Each one rethinks the first screen around what a visitor came to do: book a scan, find a route, track a parcel, reserve a table. These are unsolicited design studies, not commissioned work and not official pages of those brands.',
-    meta: ['Self-initiated', 'Homepage UI', 'Responsive web', '8 brands'],
+    id: 'websites',
+    title: 'Websites',
+    kind: 'UI / UX · Website design',
+    desc: 'Whole websites designed and built to move: a hospital that leads with its five-second heart scan, a restaurant group you leaf through like a menu, and a motorcycle studio where you follow a bike through the paint booth. Self-initiated designs, not the official pages of those brands.',
+    meta: ['Self-initiated', 'Website design', 'Responsive web', 'Motion'],
     live: null,
     liveKind: null,
-    images: EXTRA.concepts,
+    images: [...SCREENS.medicover, ...SCREENS.azure, ...SCREENS.eimor],
   },
   {
     id: 'edify-books',

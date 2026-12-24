@@ -6,7 +6,7 @@
 // The row turns slowly by itself while every case is shut; hold and drag to
 // spin it. Moving never opens a case.
 import * as T from '../vendor/three.module.min.js';
-import CASES from './data/disc-cases.js?v=150';
+import CASES from './data/disc-cases.js?v=151';
 
 const BASE = new URL('../assets/works/', import.meta.url).href;
 const $ = id => document.getElementById(id);
@@ -416,7 +416,9 @@ async function start() {
   size(); controls(); new ResizeObserver(() => { size(); draw(); wake(); }).observe(canvas);   // a new size empties the canvas: draw in the same frame, or it flashes white
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); }, { threshold: .15 }).observe(canvas);
   canvas.addEventListener('webglcontextrestored', () => { size(); wake(); });
+  const early = root.dataset.early === '1'; root.dataset.early = 'done';      // clicked before the cases were built (js/projects.js)
   wake(); say('rest');
+  if (early) Promise.race([deal(at), new Promise((r) => setTimeout(r, 900))]).then(() => { if (!wantOpen) flip(true); });
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-row'] });
   window.discCases = { state: () => ({ at, wantOpen, playing, open: S[at].p, slide: S[at].i, title: CASES[at].slides[S[at].i][0], pull: S[at].pull, pos, goal, cruise, unit }),
     // Jump the clock forward (used for tests and for recording clips).

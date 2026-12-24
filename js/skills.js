@@ -1,7 +1,7 @@
 // "What I do": one section, three clean parts. Left, the services (words only).
 // Right, the folder of the open service with real work in it, and under it the
 // skill set, which stands on its own. Every line comes from the resume.
-import { PROJECTS } from './data.js?v=150';
+import { PROJECTS } from './data.js?v=151';
 
 const TOOLS = {
   figma: ['Figma', 'UI screens, wireframes, responsive layouts and clickable prototypes.'],
@@ -23,7 +23,7 @@ const SKILLS = [
   { k: 'ui', name: 'UI / UX Design', line: 'Dashboards · Apps · Prototypes',
     desc: 'User-centred web and app interfaces, built around clear flows and high engagement.',
     does: ['Dashboards and admin panels', 'Mobile app screens', 'Wireframes and clickable prototypes', 'Responsive websites'],
-    work: ['oaks-dashboard', 'teacher-app', 'coldtrace', 'ergonxlu', 'web-concepts'] },
+    work: ['oaks-dashboard', 'teacher-app', 'coldtrace', 'ergonxlu', 'websites'] },
   { k: 'brand', name: 'Branding & Packaging', line: 'Identity · Logos · Packs',
     desc: 'Memorable identities and packaging that stay consistent from a business card to the shelf.',
     does: ['Logo and identity systems', 'Packaging and labels', 'Brand kits that teams can follow', 'Promotional kits'],
@@ -47,13 +47,13 @@ const SKILLS = [
   { k: 'web', name: 'Web, AI & Teams', line: 'WordPress · AI · Leadership',
     desc: 'Websites that ship and stay looked after, AI where it saves real time, and teams that deliver.',
     does: ['WordPress sites', 'WooCommerce stores', 'AI-assisted design workflows', 'Cross-functional leadership'],
-    work: ['ergonxlu', 'web-concepts'] },
+    work: ['ergonxlu', 'websites'] },
 ];
 
 // what sits in each folder: [project, image number], real work only. 3D has no
 // project on the site yet, so it holds the glass case instead.
 const IN = { ui: [['teacher-app', 0], ['oaks-dashboard', 0], ['coldtrace', 1]], brand: [['momma', 1], ['gaurav', 6], ['momma', 0]], print: [['p7', 4], ['edify-books', 0], ['fibril', 0]],
-  game: [['elixir', 1], ['elixir', 10], ['elixir', 6]], '3d': [], social: [['social', 0], ['social', 40], ['social', 80]], web: [['web-concepts', 1], ['ergonxlu', 5], ['web-concepts', 5]] };
+  game: [['elixir', 1], ['elixir', 10], ['elixir', 6]], '3d': [], social: [['social', 0], ['social', 40], ['social', 80]], web: [['websites', 0], ['ergonxlu', 5], ['websites', 4]] };
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
 
