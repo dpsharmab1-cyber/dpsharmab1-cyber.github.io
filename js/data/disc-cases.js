@@ -3,7 +3,7 @@
 // plastic's colour and the slides.
 // Slide: [project, section of the collection it opens (0 = first), line under it,
 //         image in assets/works/, optional {fit:'contain', mat:'#colour'}]
-import { CATS } from '../categories.js?v=139';
+import { CATS } from '../categories.js?v=141';
 
 const whole = (mat) => ({ fit: 'contain', mat });
 const LOOK = {
@@ -19,6 +19,8 @@ const LOOK = {
       ['Cake Studio', 0, 'Bakery emblem', 'art/cake-studio/00', whole('#FBEBDD')],
       ['Riot', 0, 'Bar & kitchen logo', 'art/riot/00', whole('#130C0C')],
       ['Fortunevybx', 0, 'Wordmark', 'art/riot/02', whole('#ffffff')],
+      ['Say Again', 6, 'Language lessons · Symbol', 'brand/symbols/07', whole('#f0dfc0')],
+      ['Ek Chai Thi', 6, 'Assam tea · Stamp', 'brand/symbols/09', whole('#efe0c4')],
     ] },
   'social-posters': { dot: ['#b08cff', '#6a35dc'],
     glass: { tint: '#ab88ff', body: '#7c48e8', edge: '#35138a', haze: .44, ink: '#ffffff' }, card: { paper: '#17102A', ink: '#FFFFFF' },
@@ -31,6 +33,7 @@ const LOOK = {
       ['Morismedia', 8, 'Healthcare marketing posts', 'social/moris/00'],
       ['Mock & Proper', 8, 'Brand posts', 'social/mock/00'],
       ['Riot', 10, 'Event posters', 'art/riot/03'],
+      ['Own brands', 11, 'Self-initiated posts · 20', 'social/own/00'],
     ] },
   'prints-labels': { dot: ['#fbdf7c', '#e3ae27'],
     glass: { tint: '#ffd75a', body: '#efc044', edge: '#a8720c', haze: .38, ink: '#2a1c04' }, card: { paper: '#FDFAF0', ink: '#1D1608' },
@@ -43,6 +46,7 @@ const LOOK = {
       ['S.I.R Infra Projects', 5, 'Stationery', 'art/sir-infra/08', whole('#DDE8E8')],
       ['Cake Studio', 6, 'Menu & stationery', 'art/cake-studio/01'],
       ['Edify content books', 8, 'Grade 2 mathematics', 'print/edify-books/00'],
+      ['Own brands', 9, 'Self-initiated packaging', 'print/own-packs/00'],
     ] },
   'user-interface': { dot: ['#5b8bff', '#0a45cf'],
     glass: { tint: '#5e8dff', body: '#1f5bea', edge: '#0a2f94', haze: .42, ink: '#ffffff' }, card: { paper: '#0D1330', ink: '#FFFFFF' },

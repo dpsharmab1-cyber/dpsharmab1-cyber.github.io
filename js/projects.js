@@ -1,10 +1,10 @@
 // The work: the corridor of disc cases (js/disc-case.js, loaded when it is
 // near), and the page a project or collection opens.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=139';
-import { CATS } from './categories.js?v=139';
-import { CaseWall } from './case-wall.js?v=139';
-import { Lightbox } from './lightbox.js?v=139';
+import { PROJECTS } from './data.js?v=141';
+import { CATS } from './categories.js?v=141';
+import { CaseWall } from './case-wall.js?v=141';
+import { Lightbox } from './lightbox.js?v=141';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@ export class Cards {
     this.wall = new CaseWall(app, this.page);
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
     dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=140'); } }, { rootMargin: '900px' }).observe(dv);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=141'); } }, { rootMargin: '900px' }).observe(dv);
   }
 }
 
