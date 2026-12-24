@@ -118,6 +118,7 @@ export class CaseWall {
     const body = this.el.querySelector('.wl-body'), all = this.lists[this.i], H = body.clientHeight, W = body.clientWidth;
     const rows = kind === 'pages' || kind === 'screens' ? 1 : kind === 'logos' ? clamp(Math.round(H / 98), 4, 7) : H < 300 ? 2 : 3;
     let rh = (H - GAP * (rows - 1)) / rows, lw = 0;
+    if (kind === 'screens' && phone()) rh = Math.min(rh, (W - 40) * items[0].h / items[0].w);      // a whole monitor on a phone
     if (kind === 'logos') lw = rh * 1.5;                    // small tiles, many at once
     const lines = Array.from({ length: rows }, () => ({ w: 0, h: '' })), put = (l, im) => {
       const a = kind === 'pages' ? (phone() ? .78 : Math.min(.78, (W - 60 - 26 * (items.length - 1)) / items.length / rh)) : kind === 'logos' ? lw / rh : im.w / im.h; l.w += rh * a + GAP;
@@ -166,11 +167,14 @@ export class CaseWall {
   // after the motion: load what comes next
   settle() { this.fill(1.5); this.where(); this.play(); this.stroll(); }
   // Lines that move by themselves: posts drift in opposite directions, a row of
-  // screens passes slowly from end to end. A pointer or a finger holds them still.
+  // screens stops at each one and starts again after the last. A pointer or a finger holds them still.
   stroll() {
     this.walk?.kill(); this.walk = null; const r = this.rail, id = CATS[this.i].id; if (reduced || !r || !this.open) return;
     const rows = [...r.children], dev = r.matches('.is-screens'), over = r.scrollWidth - r.clientWidth;
-    if (dev && !phone() && over > 40) this.walk = gsap.fromTo(r, { scrollLeft: r.scrollLeft }, { scrollLeft: over, duration: (over - r.scrollLeft) / 42, ease: 'sine.inOut', delay: 1.6, repeat: -1, yoyo: true, repeatDelay: 1.6 });
+    if (dev && !phone() && over > 40) {
+      const b = [...r.querySelectorAll('.wl-i')], to = b.map((x) => Math.min(over, x.offsetLeft - b[0].offsetLeft)).find((x) => x > r.scrollLeft + 12) ?? 0;
+      this.walk = gsap.to(r, { scrollLeft: to, duration: to ? 1.1 : 1.5, ease: 'power3.inOut', delay: 2.6, onComplete: () => this.stroll() });
+    }
     else if (id === 'social-posters') this.walk = gsap.timeline().add(rows.map((l, n) => gsap.fromTo(l, { x: n % 2 ? -DRIFT : 0 }, { x: n % 2 ? 0 : -DRIFT, duration: 17 + n * 3, ease: 'sine.inOut', repeat: -1, yoyo: true })), 0);
     if (!this.walk || r.dataset.held) return; r.dataset.held = 1;
     r.addEventListener('pointerenter', () => this.walk?.pause()); r.addEventListener('pointerdown', () => { clearTimeout(this.back); this.walk?.pause(); }); r.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) this.walk?.pause(); });
@@ -180,13 +184,16 @@ export class CaseWall {
 
   // the logos that move: one after another once the case is open, again when pointed at
   play() {
-    if (reduced) return;
-    const go = (b) => { const v = b.querySelector('video'); v.loop = b.matches('.is-dev'); if (v.loop && !v.paused) return; v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    this.eye?.disconnect(); if (reduced) return;
+    // screens play only while they are on the page and in view
+    this.eye = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target.querySelector('video'); if (!v) return; if (e.isIntersecting && this.open) v.play().then(() => v.classList.add('is-on')).catch(() => {}); else v.pause(); }), { threshold: 0.1 });
+    const go = (b) => { const v = b.querySelector('video'); v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
     this.el.querySelectorAll('.wl-i[data-v]').forEach((b, n) => {
       if (!b.querySelector('video')) {
         const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'none'; v.src = b.dataset.v; b.append(v);
         b.addEventListener('pointerenter', () => { if (v.ended) go(b); });
       }
+      if (b.matches('.is-dev')) { b.querySelector('video').loop = true; this.eye.observe(b); return; }
       setTimeout(() => { if (this.open) go(b); }, 200 + n * 110);
     });
   }
@@ -249,7 +256,7 @@ export class CaseWall {
     if (!reduced) gsap.to(items, { opacity: 0, y: 60, scale: .9, duration: .5, ease: 'power2.in' });
     this.move(0, home, this.page.open_ ? 0 : 1.1, () => {
       this.home = null; gsap.killTweensOf(items); gsap.set([...items, ...this.el.querySelectorAll('.wl-i')], { clearProps: 'transform,opacity' });
-      if (this.rail) this.rail.scrollLeft = 0; this.el.querySelectorAll('video').forEach((v) => v.pause());
+      if (this.rail) this.rail.scrollLeft = 0; this.eye?.disconnect(); this.el.querySelectorAll('video').forEach((v) => v.pause());
       if (CATS[this.i]?.id === 'user-interface' && this.panes[this.i]?.k) { this.panes[this.i] = null; }      // starts on the first one again
       this.ready();
     });

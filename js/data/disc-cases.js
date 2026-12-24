@@ -59,7 +59,7 @@ const LOOK = {
       ['Teacher’s app', 0, 'Mobile app', 'ui/teacher-app/s1', whole('#ffffff')],
       ['Azure', 0, 'Restaurant group, self-initiated', 'ui/azure/s1', whole('#ffffff')],
       ['Health Tracking', 0, 'Mobile app', 'ui/health/s0', whole('#ffffff')],
-      ['EIMOR Customs', 0, 'Motorcycle studio, self-initiated', 'ui/eimor/s2', whole('#ffffff')],
+      ['EIMOR Customs', 0, 'Motorcycle studio, self-initiated', 'ui/eimor/s0', whole('#ffffff')],
       ['ColdTrace', 0, 'Cold-chain tracking', 'ui/coldtrace/s1', whole('#ffffff')],
       ['Carbon Footprint', 0, 'Mobile app', 'ui/carbon/s0', whole('#ffffff')],
       ['Ergon Xlu', 0, 'Website design', 'ui/ergonxlu/00'],

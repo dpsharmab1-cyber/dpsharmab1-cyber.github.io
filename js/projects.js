@@ -111,9 +111,11 @@ class ProjectPage {
   motion() {
     this.mio?.disconnect();
     const vids = [...this.inner.querySelectorAll('.pj-set video')]; if (!vids.length) return;
-    const play = (v) => { if (!v.src) v.src = v.dataset.src; v.loop = !!v.closest('.is-dev'); v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
-    this.mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { this.mio.unobserve(e.target); setTimeout(() => play(e.target), 500 + vids.indexOf(e.target) * 90); } }), { root: this.scroller, threshold: 0.4 });
-    vids.forEach((v) => { this.mio.observe(v); v.closest('figure').addEventListener('pointerenter', () => { if (v.ended) play(v); }); });
+    const play = (v) => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    this.mio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.target.loop) { if (!e.isIntersecting) e.target.pause(); else { if (!e.target.src) e.target.src = e.target.dataset.src; e.target.play().then(() => e.target.classList.add('is-on')).catch(() => {}); } return; }      // app and website screens: only while in view
+      if (e.isIntersecting) { this.mio.unobserve(e.target); setTimeout(() => play(e.target), 500 + vids.indexOf(e.target) * 90); } }), { root: this.scroller, threshold: 0.4 });
+    vids.forEach((v) => { v.loop = !!v.closest('.is-dev'); this.mio.observe(v); v.closest('figure').addEventListener('pointerenter', () => { if (v.ended) play(v); }); });
   }
 
   // each set fades up, whole, as it scrolls into view
