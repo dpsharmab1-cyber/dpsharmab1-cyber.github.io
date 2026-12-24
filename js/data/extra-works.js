@@ -173,154 +173,6 @@ export const EXTRA = {
    "h": 1236
   }
  ],
- "symbols": [
-  {
-   "src": "assets/works/brand/symbols/00.webp",
-   "thumb": "assets/works/brand/symbols/00-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/01.webp",
-   "thumb": "assets/works/brand/symbols/01-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/02.webp",
-   "thumb": "assets/works/brand/symbols/02-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/03.webp",
-   "thumb": "assets/works/brand/symbols/03-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/04.webp",
-   "thumb": "assets/works/brand/symbols/04-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/05.webp",
-   "thumb": "assets/works/brand/symbols/05-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/06.webp",
-   "thumb": "assets/works/brand/symbols/06-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/07.webp",
-   "thumb": "assets/works/brand/symbols/07-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/08.webp",
-   "thumb": "assets/works/brand/symbols/08-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/09.webp",
-   "thumb": "assets/works/brand/symbols/09-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/10.webp",
-   "thumb": "assets/works/brand/symbols/10-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/symbols/11.webp",
-   "thumb": "assets/works/brand/symbols/11-t.webp",
-   "w": 1200,
-   "h": 825
-  }
- ],
- "wordmarks": [
-  {
-   "src": "assets/works/brand/wordmarks/00.webp",
-   "thumb": "assets/works/brand/wordmarks/00-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/01.webp",
-   "thumb": "assets/works/brand/wordmarks/01-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/02.webp",
-   "thumb": "assets/works/brand/wordmarks/02-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/03.webp",
-   "thumb": "assets/works/brand/wordmarks/03-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/04.webp",
-   "thumb": "assets/works/brand/wordmarks/04-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/05.webp",
-   "thumb": "assets/works/brand/wordmarks/05-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/06.webp",
-   "thumb": "assets/works/brand/wordmarks/06-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/07.webp",
-   "thumb": "assets/works/brand/wordmarks/07-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/08.webp",
-   "thumb": "assets/works/brand/wordmarks/08-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/09.webp",
-   "thumb": "assets/works/brand/wordmarks/09-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/10.webp",
-   "thumb": "assets/works/brand/wordmarks/10-t.webp",
-   "w": 1200,
-   "h": 825
-  },
-  {
-   "src": "assets/works/brand/wordmarks/11.webp",
-   "thumb": "assets/works/brand/wordmarks/11-t.webp",
-   "w": 1200,
-   "h": 825
-  }
- ],
  "ownPosts": [
   {
    "src": "assets/works/social/own/00.webp",
@@ -565,6 +417,411 @@ export const EXTRA = {
    "thumb": "assets/works/print/own-layouts/05-t.webp",
    "w": 1400,
    "h": 1050
+  }
+ ],
+ "logoGrid": [
+  {
+   "src": "assets/works/brand/logo-grid/00.webp",
+   "thumb": "assets/works/brand/logo-grid/00-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Fluke · Harbour book stall, self-initiated",
+   "vid": "assets/works/brand/logo-grid/00.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/01.webp",
+   "thumb": "assets/works/brand/logo-grid/01-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Kiln Street · Roadside potter, self-initiated",
+   "vid": "assets/works/brand/logo-grid/01.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/02.webp",
+   "thumb": "assets/works/brand/logo-grid/02-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Lantern Rock · Evening tuition, self-initiated",
+   "vid": "assets/works/brand/logo-grid/02.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/03.webp",
+   "thumb": "assets/works/brand/logo-grid/03-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Oakhold · Key maker, self-initiated",
+   "vid": "assets/works/brand/logo-grid/03.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/04.webp",
+   "thumb": "assets/works/brand/logo-grid/04-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Soft Day · Umbrella mender, self-initiated",
+   "vid": "assets/works/brand/logo-grid/04.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/05.webp",
+   "thumb": "assets/works/brand/logo-grid/05-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Pith · Juice stall, self-initiated",
+   "vid": "assets/works/brand/logo-grid/05.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/06.webp",
+   "thumb": "assets/works/brand/logo-grid/06-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Say Again · Spoken language class, self-initiated",
+   "vid": "assets/works/brand/logo-grid/06.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/07.webp",
+   "thumb": "assets/works/brand/logo-grid/07-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Minding Mog · Cat minder, self-initiated",
+   "vid": "assets/works/brand/logo-grid/07.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/08.webp",
+   "thumb": "assets/works/brand/logo-grid/08-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Ek Chai Thi · Tea seller, self-initiated",
+   "vid": "assets/works/brand/logo-grid/08.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/09.webp",
+   "thumb": "assets/works/brand/logo-grid/09-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Slowpoke · Clothes mender, self-initiated",
+   "vid": "assets/works/brand/logo-grid/09.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/10.webp",
+   "thumb": "assets/works/brand/logo-grid/10-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Prickle & Shine · Home nursery, self-initiated",
+   "vid": "assets/works/brand/logo-grid/10.mp4"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/11.webp",
+   "thumb": "assets/works/brand/logo-grid/11-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Latecomer · Station guest house, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/12.webp",
+   "thumb": "assets/works/brand/logo-grid/12-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "First Molar · Children's dentist, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/13.webp",
+   "thumb": "assets/works/brand/logo-grid/13-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Far & Further · Goods carrier, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/14.webp",
+   "thumb": "assets/works/brand/logo-grid/14-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "हासिल Haasil · Maths tuition, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/15.webp",
+   "thumb": "assets/works/brand/logo-grid/15-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Half Landing · Staircase builder, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/16.webp",
+   "thumb": "assets/works/brand/logo-grid/16-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Many Baskets · Egg seller, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/17.webp",
+   "thumb": "assets/works/brand/logo-grid/17-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Ekdhaar · Knife sharpener, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/18.webp",
+   "thumb": "assets/works/brand/logo-grid/18-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Noonward · Solar lamp fitter, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/19.webp",
+   "thumb": "assets/works/brand/logo-grid/19-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Tall Order · Back pain clinic, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/20.webp",
+   "thumb": "assets/works/brand/logo-grid/20-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Quarter Turn · Village hall, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/21.webp",
+   "thumb": "assets/works/brand/logo-grid/21-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Last Bus · Mountain guide, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/22.webp",
+   "thumb": "assets/works/brand/logo-grid/22-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Nearly dark · Lamp maker, self-initiated"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/23.webp",
+   "thumb": "assets/works/brand/logo-grid/23-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "MAIWIR Group · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/24.webp",
+   "thumb": "assets/works/brand/logo-grid/24-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "P7 Architecture · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/25.webp",
+   "thumb": "assets/works/brand/logo-grid/25-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Ergon Xlu · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/26.webp",
+   "thumb": "assets/works/brand/logo-grid/26-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Gaurav · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/27.webp",
+   "thumb": "assets/works/brand/logo-grid/27-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Fibril · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/28.webp",
+   "thumb": "assets/works/brand/logo-grid/28-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Grandpa Organic · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/29.webp",
+   "thumb": "assets/works/brand/logo-grid/29-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "S.I.R Infra Projects · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/30.webp",
+   "thumb": "assets/works/brand/logo-grid/30-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Cake Studio · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/31.webp",
+   "thumb": "assets/works/brand/logo-grid/31-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Tuber · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/32.webp",
+   "thumb": "assets/works/brand/logo-grid/32-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Riot · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/33.webp",
+   "thumb": "assets/works/brand/logo-grid/33-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Qubits · Client work"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/34.webp",
+   "thumb": "assets/works/brand/logo-grid/34-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Fortunevybx · Wordmark"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/35.webp",
+   "thumb": "assets/works/brand/logo-grid/35-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Au Pif · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/36.webp",
+   "thumb": "assets/works/brand/logo-grid/36-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Baal Ki Khaal · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/37.webp",
+   "thumb": "assets/works/brand/logo-grid/37-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Chispazo · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/38.webp",
+   "thumb": "assets/works/brand/logo-grid/38-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Daechung · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/39.webp",
+   "thumb": "assets/works/brand/logo-grid/39-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Dhaniyawaad · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/40.webp",
+   "thumb": "assets/works/brand/logo-grid/40-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Hawabaaz · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/41.webp",
+   "thumb": "assets/works/brand/logo-grid/41-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Hummock · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/42.webp",
+   "thumb": "assets/works/brand/logo-grid/42-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Jhaagriti · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/43.webp",
+   "thumb": "assets/works/brand/logo-grid/43-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Kararnama · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/44.webp",
+   "thumb": "assets/works/brand/logo-grid/44-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Kuløs · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/45.webp",
+   "thumb": "assets/works/brand/logo-grid/45-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Kwijt · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/46.webp",
+   "thumb": "assets/works/brand/logo-grid/46-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Mawid · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/47.webp",
+   "thumb": "assets/works/brand/logo-grid/47-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Mehakma · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/48.webp",
+   "thumb": "assets/works/brand/logo-grid/48-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Morgen · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/49.webp",
+   "thumb": "assets/works/brand/logo-grid/49-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Nemukunai · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/50.webp",
+   "thumb": "assets/works/brand/logo-grid/50-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Ojeras · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/51.webp",
+   "thumb": "assets/works/brand/logo-grid/51-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Riveting · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/52.webp",
+   "thumb": "assets/works/brand/logo-grid/52-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Sardónica · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/53.webp",
+   "thumb": "assets/works/brand/logo-grid/53-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Small Claims · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/54.webp",
+   "thumb": "assets/works/brand/logo-grid/54-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Deceptively Spacious · Self-initiated brand"
+  },
+  {
+   "src": "assets/works/brand/logo-grid/55.webp",
+   "thumb": "assets/works/brand/logo-grid/55-t.webp",
+   "w": 1000,
+   "h": 667,
+   "cap": "Uffa! · Self-initiated brand"
   }
  ]
 };

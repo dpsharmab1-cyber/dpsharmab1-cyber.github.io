@@ -1,10 +1,10 @@
 // The work: the corridor of disc cases (js/disc-case.js, loaded when it is
 // near), and the page a project or collection opens.
 import Lenis from '../vendor/lenis.mjs';
-import { PROJECTS } from './data.js?v=141';
-import { CATS } from './categories.js?v=141';
-import { CaseWall } from './case-wall.js?v=141';
-import { Lightbox } from './lightbox.js?v=141';
+import { PROJECTS } from './data.js?v=150';
+import { CATS } from './categories.js?v=150';
+import { CaseWall } from './case-wall.js?v=150';
+import { Lightbox } from './lightbox.js?v=150';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@ export class Cards {
     this.wall = new CaseWall(app, this.page);
     dv.addEventListener('dv:open', (e) => this.page.open(e.detail.i, null, CATS, e.detail.sec));
     dv.addEventListener('dv:hover', (e) => app.cursor?.state(e.detail ? 'big' : '', e.detail));
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=141'); } }, { rootMargin: '900px' }).observe(dv);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./disc-case.js?v=150'); } }, { rootMargin: '900px' }).observe(dv);
   }
 }
 
@@ -58,9 +58,9 @@ class ProjectPage {
     const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5"/></svg>';
     let k = 0; const shots = this.shots = [];
     // every image whole: its box takes the image's own shape
-    const fig = (im, alt) => { shots.push({ ...im, cap: alt }); return `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${alt}, image ${++k}" loading="lazy" decoding="async"></figure>`; };
+    const fig = (im, alt) => { const name = im.cap || `${alt}, image ${k + 1}`; k++; shots.push({ ...im, cap: im.cap || alt }); return `<figure style="--a:${(im.w / im.h).toFixed(4)}"><img src="${im.thumb || im.src}" data-full="${im.src}" width="${im.w}" height="${im.h}" alt="${name}" loading="lazy" decoding="async">${im.vid && !reduced ? `<video data-src="${im.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}</figure>`; };
     const block = (t, alt) => {
-      const kind = t.small ? 'is-small' : t.cols ? 'is-cols' : 'is-rows';
+      const kind = t.small ? 'is-small' : t.cols ? `is-cols c${t.cols}` : 'is-rows';
       const st = t.small ? `--h:${t.small}px` : t.cols ? `--cols:${t.cols}` : `--row:${t.row || 240}px`;
       return `<div class="pj-set ${kind}${t.top ? ' is-top' : ''}" style="${st}">${t.images.map((im) => fig(im, alt)).join('')}</div>`;
     };
@@ -96,6 +96,16 @@ class ProjectPage {
     this.inner.querySelectorAll('.pj-jump').forEach((b) => b.addEventListener('click', () => this.swap(+b.dataset.i)));
     this.inner.querySelectorAll('.pj-set figure').forEach((f, n) => f.addEventListener('click', () => this.lb.open(shots, n)));
     this.reveals();
+    this.motion();
+  }
+
+  // logos that move: each plays once when it comes into view, and again when pointed at
+  motion() {
+    this.mio?.disconnect();
+    const vids = [...this.inner.querySelectorAll('.pj-set video')]; if (!vids.length) return;
+    const play = (v) => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    this.mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { this.mio.unobserve(e.target); setTimeout(() => play(e.target), 500 + vids.indexOf(e.target) * 90); } }), { root: this.scroller, threshold: 0.4 });
+    vids.forEach((v) => { this.mio.observe(v); v.closest('figure').addEventListener('pointerenter', () => { if (v.ended) play(v); }); });
   }
 
   // each set fades up, whole, as it scrolls into view

@@ -6,7 +6,7 @@
 // The row turns slowly by itself while every case is shut; hold and drag to
 // spin it. Moving never opens a case.
 import * as T from '../vendor/three.module.min.js';
-import CASES from './data/disc-cases.js?v=141';
+import CASES from './data/disc-cases.js?v=150';
 
 const BASE = new URL('../assets/works/', import.meta.url).href;
 const $ = id => document.getElementById(id);

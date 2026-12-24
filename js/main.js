@@ -2,11 +2,11 @@
 // (assets/theme). GSAP drives the motion, Lenis the scroll. Every reveal
 // plays once, so nothing disappears while you read it.
 import Lenis from '../vendor/lenis.mjs';
-import { Cards, TAGS, FILTERS } from './projects.js?v=143';
-import { Skills } from './skills.js?v=143';
+import { Cards, TAGS, FILTERS } from './projects.js?v=150';
+import { Skills } from './skills.js?v=150';
 import { BlackHole } from './blackhole.js?v=132';
 import { BlackHoleGL } from './blackhole-gl.js?v=132';
-import { cursor, objects, folds } from './glass.js?v=142';
+import { cursor, objects, folds } from './glass.js?v=150';
 import { Aurora } from './aurora.js?v=132';
 import { FooterSky } from './footer-sky.js?v=132';
 
@@ -481,14 +481,6 @@ async function boot() {
     if (reduced) return;
     ScrollTrigger.create({ trigger: el, start: 'top 95%', once: true, onEnter: () => gsap.fromTo(o, { v: 0 }, { v: end, duration: 1.8, delay: 0.9, ease: 'expo.out', onUpdate: () => { el.textContent = Math.round(o.v) + suf; } }) });
   });
-
-  // marquee: an endless, unhurried run that leans on the scroll speed
-  const track = $('.mq-track');
-  const unit = track.innerHTML, unitW = track.scrollWidth;
-  while (track.scrollWidth < track.parentElement.offsetWidth + unitW * 2) track.insertAdjacentHTML('beforeend', unit);
-  let mx = -unitW * 0.4, boost = 0;
-  lenis.on('scroll', (l) => { boost = Math.min(5, Math.abs(l.velocity) * 0.2); });
-  gsap.ticker.add((t, dt) => { if (reduced) return; boost *= 0.94; mx -= (0.7 + boost) * (dt / 16.7); if (mx < -unitW) mx += unitW; track.style.transform = `translate3d(${mx.toFixed(2)}px,0,0)`; });
 
   measure();
   let rt;

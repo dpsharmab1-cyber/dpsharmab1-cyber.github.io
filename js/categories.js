@@ -3,8 +3,8 @@
 // A section holds one or more sets; a set is shown as one piece:
 //   - posts of one size sit edge to edge in columns, like one Instagram grid
 //   - anything else is laid in justified rows, every image whole, never cropped
-import { WORKS } from './data/works.js?v=141';
-import { EXTRA } from './data/extra-works.js?v=141';
+import { WORKS } from './data/works.js?v=150';
+import { EXTRA } from './data/extra-works.js?v=150';
 
 const W = (cat, id) => WORKS[cat].find((x) => x.id === id);
 const file = (im) => +im.src.split('/').pop().split('.')[0];
@@ -28,16 +28,14 @@ const LIST = [
     icon: 'd-brand',
     kind: 'Logos · Identity systems',
     desc: 'Marks and the identity systems around them: logos, colourways, brand sheets and the first pieces they were tried on.',
-    meta: ['Logo design', 'Brand identity', '34 logos'],
+    meta: ['Logo design', 'Brand identity', '56 logos'],
     sections: [
-      { title: 'Marks', sets: [set([...pick('art', 'p7', [0]), ...pick('brand', 'gaurav', [0]), ...pick('art', 'cake-studio', [0]), ...pick('art', 'fibril', [0]), ...pick('brand', 'ergon', [0]), ...pick('brand', 'grandpa', [0]), ...pick('art', 'sir-infra', [0]), ...pick('art', 'riot', [0, 1]), ...pick('art', 'riot', [2]), ...pick('brand', 'gaurav', [12])], { row: 170 })] },
+      { title: 'Logos', sub: 'Own brands and client work', sets: [set(EXTRA.logoGrid.map((im) => ({ ...im })), { cols: 8 })] },
       { title: 'Ergon Xlu', sub: 'Premium seating', sets: [set(pick('brand', 'ergon', [2, 3, 1, 4]))] },
       { title: 'Grandpa Organic', sub: 'Organic foods', sets: [set(pick('brand', 'grandpa', [1, 2, 3]))] },
       { title: 'Sir Infra', sub: 'Infrastructure', sets: [set(pick('art', 'sir-infra', [1, 2, 3, 4, 5, 10, 11]))] },
       { title: 'P7', sub: 'Construction', sets: [set(pick('art', 'p7', [1, 2, 3, 8]))] },
       { title: 'Fibril', sub: 'Flour mills', sets: [set(pick('art', 'fibril', [9, 10]))] },
-      { title: 'Symbols & characters', sub: 'Self-initiated', sets: [set(EXTRA.symbols.map((im) => ({ ...im })), { cols: 3 })] },
-      { title: 'Wordmarks', sub: 'Self-initiated', sets: [set(EXTRA.wordmarks.map((im) => ({ ...im })), { cols: 3 })] },
     ],
   },
   {

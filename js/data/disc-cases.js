@@ -3,13 +3,16 @@
 // plastic's colour and the slides.
 // Slide: [project, section of the collection it opens (0 = first), line under it,
 //         image in assets/works/, optional {fit:'contain', mat:'#colour'}]
-import { CATS } from '../categories.js?v=141';
+import { CATS } from '../categories.js?v=150';
 
 const whole = (mat) => ({ fit: 'contain', mat });
 const LOOK = {
   'logo-folio': { dot: ['#ff6b5e', '#d00a04'],
     glass: { tint: '#ff7468', body: '#e3221a', edge: '#6e0603', haze: .42, ink: '#ffffff' }, card: { paper: '#FAFAF8', ink: '#0D0B0C' },
     slides: [
+      ['Say Again', 0, 'Spoken language class · Symbol', 'brand/logo-grid/06', whole('#f0dfc0')],
+      ['Minding Mog', 0, 'Cat minder · Symbol', 'brand/logo-grid/07', whole('#d98b2b')],
+      ['Ek Chai Thi', 0, 'Tea seller · Symbol', 'brand/logo-grid/08', whole('#efe0c4')],
       ['P7 Architecture', 4, 'Logo & colourways', 'art/p7/00'],
       ['Ergon Xlu', 1, 'Seal, mark & brand sheet', 'brand/ergon/03', whole('#E6F0F1')],
       ['Grandpa Organic', 2, 'Organic foods · Emblem', 'brand/grandpa/00', whole('#F3E6CF')],
@@ -19,8 +22,6 @@ const LOOK = {
       ['Cake Studio', 0, 'Bakery emblem', 'art/cake-studio/00', whole('#FBEBDD')],
       ['Riot', 0, 'Bar & kitchen logo', 'art/riot/00', whole('#130C0C')],
       ['Fortunevybx', 0, 'Wordmark', 'art/riot/02', whole('#ffffff')],
-      ['Say Again', 6, 'Language lessons · Symbol', 'brand/symbols/07', whole('#f0dfc0')],
-      ['Ek Chai Thi', 6, 'Assam tea · Stamp', 'brand/symbols/09', whole('#efe0c4')],
     ] },
   'social-posters': { dot: ['#b08cff', '#6a35dc'],
     glass: { tint: '#ab88ff', body: '#7c48e8', edge: '#35138a', haze: .44, ink: '#ffffff' }, card: { paper: '#17102A', ink: '#FFFFFF' },

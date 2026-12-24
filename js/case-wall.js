@@ -11,8 +11,8 @@
 //
 // The height and the page's scroll move in one tween, so nothing jumps: every
 // frame sets the height, then scrolls so the row sits on its own eased path.
-import { CATS } from './categories.js?v=141';
-import { DARK } from './lightbox.js?v=141';
+import { CATS } from './categories.js?v=150';
+import { DARK } from './lightbox.js?v=150';
 
 const { gsap } = window;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,8 +20,6 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TOP = 72, GAP = 10;                    // the wall starts under the nav pills
 const phone = () => innerWidth < 700;
 const IC = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-// the logo tiles start with one mark per brand; P7's gold fills its tile
-const MARKS = ['art/p7/00', 'brand/gaurav/00', 'art/cake-studio/00', 'art/fibril/00', 'brand/ergon/00', 'brand/grandpa/00', 'art/sir-infra/00', 'art/riot/00', 'art/riot/02', 'brand/ergon/03', 'art/riot/01'];
 // [name on the disc case, images it owns, about it, prototype]
 const ABOUT = {
   'screens-assets': [
@@ -42,10 +40,8 @@ const ABOUT = {
 };
 // every image of a collection, each with the name of the project it belongs to
 const listOf = (c) => {
-  const about = ABOUT[c.id], out = c.sections.flatMap((s) => s.sets.flatMap((t) => t.images.map((im) => ({ ...im, small: t.small, grid: t.cols === 3 && t.images.length === 9 ? t : null, cap: about?.find((a) => a[1].test(im.src))?.[0] || [s.title, s.sub].filter(Boolean).join(' · ') }))));
-  if (c.id !== 'logo-folio') return out;
-  const rank = (im) => { const k = MARKS.findIndex((m) => im.src.includes(m + '.')); return k < 0 ? 99 : k; };
-  return out.map((im) => ({ ...im, mark: rank(im) < 99 ? (rank(im) ? 'mark' : 'fill') : 'sheet' })).sort((a, b) => rank(a) - rank(b));
+  const about = ABOUT[c.id], out = c.sections.flatMap((s) => s.sets.flatMap((t) => t.images.map((im) => ({ ...im, small: t.small, grid: t.cols === 3 && t.images.length === 9 ? t : null, cap: im.cap || about?.find((a) => a[1].test(im.src))?.[0] || [s.title, s.sub].filter(Boolean).join(' · ') }))));
+  return c.id === 'logo-folio' ? out.map((im) => ({ ...im, mark: im.src.includes('logo-grid') ? 'fill' : 'sheet' })) : out;   // the small logos first, then the identity sheets
 };
 
 export class CaseWall {
@@ -118,12 +114,12 @@ export class CaseWall {
   // the pieces in lines that swipe sideways
   lay(items, kind) {
     const body = this.el.querySelector('.wl-body'), all = this.lists[this.i], H = body.clientHeight, W = body.clientWidth;
-    const rows = kind === 'pages' ? 1 : kind === 'concepts' ? 2 : H < 300 ? 2 : 3;
+    const rows = kind === 'pages' ? 1 : kind === 'concepts' ? 2 : kind === 'logos' ? clamp(Math.round(H / 98), 4, 7) : H < 300 ? 2 : 3;
     let rh = (H - GAP * (rows - 1)) / rows, lw = 0;
-    if (kind === 'logos') { const n = Math.max(2, Math.round((W - 40) / (rh * 1.5 + GAP))); lw = (W - 40 - GAP * (n - .35)) / (n + (phone() ? .3 : 0)); lw = Math.max(lw, 96); }
+    if (kind === 'logos') lw = rh * 1.5;                    // small tiles, many at once
     const lines = Array.from({ length: rows }, () => ({ w: 0, h: '' })), put = (l, im) => {
       const a = kind === 'pages' ? .78 : kind === 'logos' ? lw / rh : im.w / im.h; l.w += rh * a + GAP;
-      l.h += `<button type="button" class="wl-i${im.mark ? ` is-${im.mark}` : ''}${im.small ? ' is-small' : ''}${DARK.test(im.src) ? ' is-dark' : ''}" style="width:${(rh * a).toFixed(2)}px" data-n="${all.indexOf(im)}" aria-label="See ${im.cap}, image ${all.indexOf(im) + 1}"><img data-src="${kind === 'pages' ? im.src : im.thumb || im.src}" alt="" decoding="async" draggable="false"></button>`;
+      l.h += `<button type="button" class="wl-i${im.mark ? ` is-${im.mark}` : ''}${im.small ? ' is-small' : ''}${DARK.test(im.src) ? ' is-dark' : ''}" style="width:${(rh * a).toFixed(2)}px" data-n="${all.indexOf(im)}"${im.vid ? ` data-v="${im.vid}"` : ''} aria-label="See ${im.cap}, image ${all.indexOf(im) + 1}"><img data-src="${kind === 'pages' ? im.src : im.thumb || im.src}" alt="" decoding="async" draggable="false"></button>`;
     };
     for (let k = 0; k < items.length; k++) {
       const im = items[k];
@@ -175,7 +171,20 @@ export class CaseWall {
     f.onload = () => box.classList.add('is-live'); box.querySelector('.wl-try')?.remove(); box.append(f);
   }
   // after the motion: load what comes next
-  settle() { this.fill(1.5); this.where(); if (this.el.querySelector('.wl-stage') && !phone()) this.run(); }
+  settle() { this.fill(1.5); this.where(); this.play(); if (this.el.querySelector('.wl-stage') && !phone()) this.run(); }
+
+  // the logos that move: one after another once the case is open, again when pointed at
+  play() {
+    if (reduced) return;
+    const go = (b) => { const v = b.querySelector('video'); v.currentTime = 0; v.play().then(() => v.classList.add('is-on')).catch(() => {}); };
+    this.el.querySelectorAll('.wl-i[data-v]').forEach((b, n) => {
+      if (!b.querySelector('video')) {
+        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'none'; v.src = b.dataset.v; b.append(v);
+        b.addEventListener('pointerenter', () => { if (v.ended) go(b); });
+      }
+      setTimeout(() => { if (this.open) go(b); }, 200 + n * 110);
+    });
+  }
 
   // ------------------------------------------------------------ hold and drag
   drag() {
